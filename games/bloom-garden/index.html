@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bloom: Five Gardens</title>
+<title>Bloom: Fifteen Gardens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap">
 <style>
@@ -66,7 +66,7 @@ canvas{display:block;width:100%;aspect-ratio:476/306;touch-action:none;cursor:cr
 <body>
 <div class="wrap">
   <div class="top">
-    <h1><span>Bloom</span> · Five Gardens</h1>
+    <h1><span>Bloom</span> · Fifteen Gardens</h1>
     <div class="lvlname" id="lvlName">Level 1</div>
   </div>
   <div class="almanac">
@@ -131,7 +131,47 @@ const LEVELS=[
   {name:'The Frozen Heart',frost:'ice',target:100,beetles:true,
    map:['..............','..............','..............','.....****.....','....******....','.....****.....','..............','..............','..............'],
    desc:'A frozen lake sits in the heart of the garden and the cold spreads outward. Cover every tile.',
-   neu:'Every flower is yours. Win it all.'}
+   neu:'Every flower is yours. Win it all.'},
+  {name:'The Hedge Maze',frost:'edges',target:80,beetles:true,
+   map:['..............','.####.####.##.','......#.......','.##.#.#.####..','....#...#.....','..###.###.#.#.','..........#...','.####.###.###.','..............'],
+   desc:'Stone hedges wind through the garden. Frost and beetles both have to find their way through the maze.',
+   neu:'Tip: the walls slow the frost, so warm the gaps.'},
+  {name:'Between Two Winds',frost:'sides',target:85,beetles:true,
+   map:['..............','......~~......','......~~......','..#...~~...#..','..............','..#...~~...#..','......~~......','......~~......','..............'],
+   desc:'Cold winds blow in from the west and the east. A stream splits the garden down the middle.',
+   neu:'Fight on two fronts at once.'},
+  {name:'The Moat',frost:'edges',target:78,beetles:true,
+   map:['..............','..~~~~~~~~~~..','..~........~..','..~..#..#..~..','..............','..~..#..#..~..','..~........~..','..~~~~~~~~~~..','..............'],
+   desc:'A moat rings the inner garden. The frost can only get in over the two bridges.',
+   neu:'Hold the bridges and the island stays green.'},
+  {name:'Glacier Creep',frost:'west',target:85,beetles:true,hard:1.35,
+   map:['..............','....#.........','....#....#....','.........#....','..#...........','.........#....','....#....#....','....#.........','..............'],
+   desc:'A glacier grinds in from the west, faster than any frost so far.',
+   neu:'The frost moves 35% faster here.'},
+  {name:'The Eternal Winter',frost:'edgesice',target:100,beetles:true,hard:1.2,minFrost:1,
+   map:['..............','..*........*..','..............','.....#..#.....','......**......','.....#..#.....','..............','..*........*..','..............'],
+   desc:'Frost pours in from every edge and from the frozen pools scattered through the garden. Cover every tile.',
+   neu:'Even summer can\'t fully melt this frost: only warm soil will.'},
+  {name:'Hot Springs',frost:'edges',target:85,beetles:true,hard:1.15,
+   map:['..............','..^.......^...','..............','......^.......','..#.......#...','.......^......','..............','...^.......^..','..............'],
+   desc:'Steaming hot springs dot the garden. The soil around each one starts warm and never freezes.',
+   neu:'New: hot springs. Grow outward from them.'},
+  {name:'The Spiral',frost:'edges',target:80,beetles:true,hard:1.2,
+   map:['..............','.############.','.#............','.#.########.#.','.#.#......#.#.','.#.#.######.#.','.#.#........#.','.############.','..............'],
+   desc:'Stone walls coil into a spiral. Frost snakes in through one narrow opening.',
+   neu:'Plug the entrance and the spiral is safe.'},
+  {name:'Checkerboard',frost:'corners',target:85,beetles:true,hard:1.25,
+   map:['..............','.#.#.#..#.#.#.','..............','..#.#....#.#..','..............','..#.#....#.#..','..............','.#.#.#..#.#.#.','..............'],
+   desc:'Rows of boulders break up the garden while frost pours in from all four corners.',
+   neu:'The frost moves 25% faster here.'},
+  {name:'Frost Rivers',frost:'ice',target:85,beetles:true,hard:1.15,
+   map:['..............','...*..........','...*.....*....','...*.....*....','..........*...','....*.....*...','....*.........','....*.....*...','..............'],
+   desc:'Frozen streams cut through the middle of the garden and leak cold in every direction.',
+   neu:'No safe edges here: the danger starts in the middle.'},
+  {name:'The Last Frontier',frost:'edgesice',target:100,beetles:true,hard:1.4,minFrost:1,
+   map:['..............','......~~......','...*......*...','.....#..#.....','......**......','.....#..#.....','...*......*...','......~~......','..............'],
+   desc:'Frost from every edge and from a ring of frozen pools in the middle, with the fastest frost in the game. Cover every tile.',
+   neu:'The true final garden. Summer won\'t save you: only warm soil will.'}
 ];
 
 const $=id=>document.getElementById(id);
@@ -150,7 +190,7 @@ const inB=(r,c)=>r>=0&&r<ROWS&&c>=0&&c<COLS;
 const N4=[[0,-1],[0,1],[-1,0],[1,0]];
 function nbrs(r,c){const o=[];for(const d of N4){const a=r+d[0],b=c+d[1];if(inB(a,b))o.push([a,b]);}return o;}
 
-let lvl=1,L,tile,ftype,growT,armor,warm,damp,golden,boost,prodT,fdist,maxDist,pondAdj,plantable;
+let lvl=1,L,hot,tile,ftype,growT,armor,warm,damp,golden,boost,prodT,fdist,maxDist,pondAdj,plantable;
 let banks={},regenT={},mode='basic',state='intro',paused=false,elapsed=0,peak=0,milestones={},shooed=0;
 let frostLevel,frostTimer,seasonIdx,seasonT,year,weather,weatherTimer,beetleTimer,sunTimer,spreadTimer;
 let beetles=[],bees=[],parts=[],splashes=[],popups=[],sunPatches=[],banner=null,hover=null;
@@ -159,7 +199,7 @@ const isPlant=(r,c)=>tile[r][c]!==ROCK&&tile[r][c]!==POND&&tile[r][c]!==ICE;
 const isFlower=(r,c)=>tile[r][c]===FLOWER;
 const unlocked=t=>lvl>=UNLOCK[t];
 const S=()=>SEASONS[seasonIdx];
-const esc=()=>1+0.18*(year-1);
+const esc=()=>(1+0.18*(year-1))*(L.hard||1);
 const wx=t=>weather&&weather.type===t&&elapsed<weather.until;
 
 function popup(x,y,text,color){if(popups.length>14)popups.shift();popups.push({x:Math.max(34,Math.min(W-34,x)),y:Math.max(14,y),text,color,life:1});}
@@ -168,16 +208,17 @@ function showBanner(title,sub){banner={title,sub,life:1};}
 
 function loadLevel(n){
   lvl=n;L=LEVELS[n-1];
-  tile=grid(EMPTY);ftype=grid(null);growT=grid(0);armor=grid(false);warm=grid(false);damp=grid(0);golden=grid(false);boost=grid(0);prodT=grid(0);pondAdj=grid(false);
+  tile=grid(EMPTY);ftype=grid(null);growT=grid(0);armor=grid(false);warm=grid(false);damp=grid(0);golden=grid(false);boost=grid(0);prodT=grid(0);pondAdj=grid(false);hot=grid(false);
   plantable=0;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=L.map[r][c];tile[r][c]=ch==='#'?ROCK:ch==='~'?POND:ch==='*'?ICE:EMPTY;}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const ch=L.map[r][c];tile[r][c]=ch==='#'?ROCK:ch==='~'?POND:ch==='*'?ICE:EMPTY;if(ch==='^')hot[r][c]=true;}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(hot[r][c]){warm[r][c]=true;for(const [a,b] of nbrs(r,c))if(isPlant(a,b))warm[a][b]=true;}
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(isPlant(r,c)){plantable++;if(nbrs(r,c).some(([a,b])=>tile[a][b]===POND))pondAdj[r][c]=true;}}
   computeFrostDist();
   beetles=[];parts=[];splashes=[];popups=[];sunPatches=[];banner=null;
   bees=[{x:100,y:100,tr:4,tc:4,speed:.03},{x:300,y:180,tr:4,tc:9,speed:.026}];
   TOOLS.forEach(t=>{banks[t]=unlocked(t)?FT[t].start:0;regenT[t]=0;});
   mode='basic';elapsed=0;peak=0;milestones={};shooed=0;
-  frostLevel=0;frostTimer=0;seasonIdx=0;seasonT=0;year=1;weather=null;weatherTimer=0;beetleTimer=0;sunTimer=0;spreadTimer=0;
+  frostLevel=0;frostTimer=-15000;seasonIdx=0;seasonT=0;year=1;weather=null;weatherTimer=0;beetleTimer=0;sunTimer=0;spreadTimer=0;
   ui.lvl.textContent='Level '+n+': '+L.name;
   ui.target.textContent=L.target===100?'Bloom (goal: all)':'Bloom (goal '+L.target+'%)';
   renderTools();renderLevels();updateStats();
@@ -189,6 +230,10 @@ function computeFrostDist(){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     if(L.frost==='edges'&&(r===0||c===0||r===ROWS-1||c===COLS-1))src(r,c);
     if(L.frost==='north'&&r===0)src(r,c);
+    if(L.frost==='west'&&c===0)src(r,c);
+    if(L.frost==='sides'&&(c===0||c===COLS-1))src(r,c);
+    if(L.frost==='edgesice'&&(r===0||c===0||r===ROWS-1||c===COLS-1))src(r,c);
+    if(L.frost==='edgesice'&&isPlant(r,c)&&nbrs(r,c).some(([a,b])=>tile[a][b]===ICE))src(r,c);
     if(L.frost==='corners'&&(r===0||r===ROWS-1)&&(c===0||c===COLS-1))src(r,c);
     if(L.frost==='ice'&&isPlant(r,c)&&nbrs(r,c).some(([a,b])=>tile[a][b]===ICE))src(r,c);
   }
@@ -197,7 +242,7 @@ function computeFrostDist(){
 }
 
 function setFrost(n){
-  n=Math.max(0,Math.min(maxDist+1,n));
+  n=Math.max(frostLevel>0?(L.minFrost||0):0,Math.min(maxDist+1,n));
   const up=n>frostLevel,down=n<frostLevel;frostLevel=n;
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     if(!isPlant(r,c))continue;
@@ -399,7 +444,7 @@ function endLevel(win){
     persist();renderLevels();
     const t=ui.time.textContent,last=lvl===LEVELS.length;
     overlay('<h2>'+(last?'Every garden blooms!':'Garden in bloom!')+'</h2><p>'+L.name+(L.target===100?' fully covered':' at '+L.target+'%+ through the winter')+' in '+t+'. Beetles shooed: '+shooed+'.</p>'+
-      (last?'<p class="new">You beat all five gardens. The frost is beaten for good.</p>':'<p class="new">Unlocked: '+LEVELS[lvl].name+'</p>')+
+      (last?'<p class="new">You beat all fifteen gardens. The frost is beaten for good.</p>':'<p class="new">Unlocked: '+LEVELS[lvl].name+'</p>')+
       '<p>'+(last?'':'<button class="btn go" data-a="next">Next garden</button> ')+'<button class="btn" data-a="retry">Play again</button></p>');
     say('Garden complete!');
   }else{
@@ -519,6 +564,7 @@ function drawTile(r,c){
   }else{
     ctx.fillStyle=warm[r][c]?'rgba(226,87,47,0.16)':'rgba(255,255,255,0.035)';ctx.fillRect(x+1,y+1,CELL-2,CELL-2);
     if(damp[r][c]>elapsed){ctx.fillStyle='rgba(94,201,201,0.16)';ctx.fillRect(x+1,y+1,CELL-2,CELL-2);}
+    if(hot[r][c]){ctx.fillStyle='rgba(240,150,90,0.22)';ctx.beginPath();ctx.ellipse(x+17,y+20,11,7,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,240,230,0.35)';ctx.lineWidth=1.2;ctx.beginPath();for(let k=-1;k<=1;k++){const o=(elapsed*.01+k*7+c*3)%14;ctx.moveTo(x+17+k*6,y+22-o);ctx.quadraticCurveTo(x+20+k*6,y+18-o,x+17+k*6,y+14-o);}ctx.stroke();}
     if(pondAdj[r][c]){ctx.fillStyle='rgba(94,160,220,0.06)';ctx.fillRect(x+1,y+1,CELL-2,CELL-2);}
   }
   if(v===EMPTY&&sunAt(r,c)>=0){const p=.5+.5*Math.sin(elapsed*.006);ctx.fillStyle='rgba(240,192,74,'+(.2+.16*p).toFixed(2)+')';ctx.fillRect(x+1,y+1,CELL-2,CELL-2);}
