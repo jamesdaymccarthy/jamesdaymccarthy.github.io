@@ -7,7 +7,6 @@
   {"title": "Image Mashup", "folder": "image-mashup", "blurb": "Mashup images to create strange abominations", "fave": false, "date": "2026-07-13"},
   {"title": "Pipe Game", "folder": "pipe-game", "blurb": "Connect the pipes!", "fave": false, "date": "2026-07-14"},
   {"title": "Maze", "folder": "maze", "blurb": "Wander around the maze, find the exit, certain keys do certain things", "fave": false, "date": "2026-07-16"},
-  {"title": "Gravity Golf", "folder": "gravity-golf", "blurb": "Golf with Solar Systems. Golf with Stars.", "fave": true, "date": "2026-07-17"},
   {"title": "This Little Toe", "folder": "this-little-toe", "blurb": "This little piggy went to market, this little piggy stayed home.", "fave": false, "date": "2026-07-18"},
   {"title": "Fishing", "folder": "fishing", "blurb": "\"Fish\"", "fave": true, "date": "2026-07-21"},
   {"title": "I am Dung", "folder": "i-am-dung", "blurb": "You are not the beetle. You are what the beetle rolls.", "fave": false, "date": "2026-08-12"},
@@ -31,5 +30,6 @@
   {"title": "Pondlife", "folder": "pondlife", "blurb": "Have you ever wondered what it feels like to be a frog? Well, no more wondering now.", "fave": true, "date": "2026-11-29"},
   {"title": "Bloom Garden", "folder": "bloom-garden", "blurb": "a game about gardening. with fire flowers", "fave": false, "date": "2026-11-30"},
   {"title": "Brick Breaker", "folder": "brick-breaker", "blurb": "break teh bricks", "fave": false, "date": "2026-11-30"},
-  {"title": "Knowledge Quiz", "folder": "knowledge-quiz", "blurb": "The Things Knowbody Noes", "fave": true, "date": "2026-11-30"}
+  {"title": "Knowledge Quiz", "folder": "knowledge-quiz", "blurb": "The Things Knowbody Noes", "fave": true, "date": "2026-11-30"},
+  {"title": "Gravity Golf", "folder": "gravity-golf", "blurb": "Golf with Solar Systems. Golf with Stars.", "fave": true, "date": "2026-12-01"}
 ]
