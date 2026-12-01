@@ -1,0 +1,277 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Knowledge Quiz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Layout: a single game-show "stage" card centered on a dark backdrop with marquee bulbs; one question per screen */
+:root{
+  --stage:#12163a; --stage2:#1c2257; --card:#fdf8ea; --ink:#1b1d33; --muted:#6a6c80;
+  --gold:#ffc83d; --gold-ink:#3a2a00; --ok:#1f9d55; --bad:#d6452f; --line:#d9d2bd; --blue:#3a54d6;
+  --display:"Bowlby One","Arial Black",Impact,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,var(--stage2),var(--stage) 70%);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;margin-bottom:12px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-size:22px;letter-spacing:.02em;color:var(--gold)}
+.score{font-family:var(--display);background:var(--gold);color:var(--gold-ink);border-radius:999px;padding:4px 14px;font-variant-numeric:tabular-nums}
+.prog{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.card{background:var(--card);border-radius:18px;padding:22px;position:relative;box-shadow:0 0 0 6px var(--gold),0 0 0 9px var(--stage),0 0 0 12px rgba(255,200,61,.35)}
+.bulbs{position:absolute;inset:-6px;border-radius:22px;pointer-events:none;background:
+  radial-gradient(circle,#fff6c9 2.5px,transparent 3px) 0 0/22px 22px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-mask:linear-gradient(#000 0 0) content-box xor,linear-gradient(#000 0 0);padding:6px}
+@media (prefers-reduced-motion:no-preference){.bulbs{animation:blink 1.2s steps(2) infinite}@keyframes blink{50%{opacity:.4}}}
+.qn{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-family:var(--display);font-size:clamp(40px,10vw,72px);line-height:.95;margin:6px 0 10px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(22px,5vw,30px);line-height:1.1;margin:8px 0 6px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px}
+.word{font-family:var(--display);font-size:clamp(30px,8vw,44px);color:var(--blue);margin:6px 0 4px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;font-weight:600}
+.opt:hover{border-color:var(--blue)}
+.opt .b{flex:none;width:22px;height:22px;border:2.5px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-size:13px}
+.opt.sq .b{border-radius:6px}
+.opt.sel{border-color:var(--blue);background:#eef1ff}.opt.sel .b{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.right{border-color:var(--ok);background:#e6f6ec}.opt.wrong{border-color:var(--bad);background:#fbe9e5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{margin-top:18px;font-family:var(--display);font-size:20px;background:var(--gold);color:var(--gold-ink);border:0;border-radius:14px;padding:12px 26px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600}
+.fb.ok{background:#e6f6ec;color:#11602f}.fb.no{background:#fbe9e5;color:#8a2414}.fb.meh{background:#fff3cc;color:#5a4300}
+.txt{width:100%;font:inherit;font-size:18px;border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;background:#fff;color:var(--ink)}
+.count{font-size:13px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.gridq{overflow-x:auto;margin-top:12px}
+.gridq table{border-collapse:collapse;width:100%;min-width:360px}
+.gridq th,.gridq td{padding:10px 6px;text-align:center;border-bottom:1.5px solid var(--line)}
+.gridq th:first-child,.gridq td:first-child{text-align:left;font-weight:600}
+.gridq input{width:20px;height:20px;accent-color:var(--blue)}
+.gridq td.right{background:#e6f6ec}.gridq td.wrong{background:#fbe9e5}
+.match{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,90px) minmax(0,1fr);margin-top:16px}
+.mcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mi{display:flex;align-items:center;gap:8px;min-width:0}
+.mi span{flex:1;min-width:0;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600;overflow-wrap:anywhere}
+.mcol.r .mi span{text-align:center;font-family:var(--display);font-size:20px;padding:4px 10px}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;border:3.5px solid var(--blue);background:#fff;padding:0;touch-action:none;cursor:pointer;position:relative;z-index:2}
+.dot.on{background:var(--blue)}.dot.lock{border-color:var(--gold);background:var(--gold);cursor:default}
+.dot.armed{box-shadow:0 0 0 5px var(--gold)}
+svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
+.ln{stroke:var(--blue);stroke-width:4;stroke-linecap:round}
+.ln.lock{stroke:var(--gold);stroke-width:5}
+.ln.tmp{stroke:var(--muted);stroke-dasharray:7 6}
+.ln.ok{stroke:var(--ok)}.ln.no{stroke:var(--bad)}.ln.miss{stroke:var(--ok);stroke-dasharray:4 7;opacity:.8}
+.hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+.big{font-family:var(--display);font-size:clamp(56px,16vw,110px);line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
+.center{text-align:center}
+</style>
+
+<div class="wrap">
+  <div class="top"><div class="logo">KNOWLEDGE</div><div class="score" id="score">0 pts</div></div>
+  <div class="prog"><i id="bar"></i></div>
+  <div class="card"><div class="bulbs"></div><div id="screen"></div></div>
+</div>
+
+<script>
+const E40 = "p" + "e".repeat(40);
+const QUIZ = [
+  {type:"mc", text:"Is this word made up?", word:"Ytterbium", options:["Yes","No"], correct:["No"], points:1, fb:"It's real! Ytterbium is element number 70, named after a village in Sweden."},
+  {type:"cb", text:"Which of these are palindromes?", options:["Borrow or rob","Taco cat","Bagel","Mom","Wood","Saippuakivikauppias"], correct:["Borrow or rob","Taco cat","Mom","Saippuakivikauppias"], points:2, fb:"Saippuakivikauppias is Finnish for “soapstone seller.” Obviously."},
+  {type:"cb", text:"Question", options:["None of the below","Option 1","Option 2","Option 3","None of the above","Option 5"], correct:["None of the above","Option 5"], points:1, fb:"None of the above (Options 1 to 3 are wrong) and Option 5. Obviously."},
+  {type:"mc", text:"What is the scientific name for the common vole?", options:["Microtus arvalis","Microtus alvaris","Microtus alavris"], correct:["Microtus arvalis"], points:1, fb:"Microtus arvalis. The other two were typos wearing a disguise."},
+  {type:"mc", text:"What is the date that I wrote this question?", options:["2026 June 23 3:44 PM","2027 August 12 4:25 PM","1914 May 1 3:00 AM","2026 July 23 3:48 PM","HOW AM I SUPPOSED TO KNOW THAT?","3000 BC 6:70 PM"], correct:["HOW AM I SUPPOSED TO KNOW THAT?"], points:1, fb:"Exactly. Nobody could know that."},
+  {type:"grid", text:"ANSWER", rows:["ant queeeeeeeen","ant queeeeeeen","ant queeeeeeeeeen"], cols:["male?","female?","dead?"], correct:[0,1,2], points:1, fb:"Male, female, dead. A perfect diagonal. Science."},
+  {type:"mc", text:"pee poo", options:["live","die"], correct:["die"], points:1, fb:"die."},
+  {type:"cb", text:"Which numbers?", options:["1","2","3","4","5","6","7"], correct:["6","7"], points:1, fb:"6 and 7. The chosen numbers."},
+  {type:"mc", text:"Which number?", options:["1","5","7","13"], correct:["13"], points:1, fb:"13. The only number."},
+  {type:"match", text:"Function", sub:"Some lines are already drawn. Figure out the rule and draw the rest.",
+    left:["Tomato","Strawberry","Potato","Apple","Cucumber","Carrot"], right:["5","4","3","2","1"],
+    lines:[[0,0,1],[1,0,1],[2,1,1],[3,0,0],[4,0,0],[5,1,0]], points:10},
+  {type:"short", text:"Type in pee with 40 E's", answers:[E40], points:41, fb:"p + 40 E's. Every single E counts."}
+];
+const TOTAL = QUIZ.reduce((s,q)=>s+q.points,0);
+
+let i = -1, score = 0, answered = false, state = {};
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs={}, ...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(k==="on") for(const [ev,fn] of Object.entries(v)) e.addEventListener(ev,fn);
+    else if(k==="class") e.className=v; else if(v!==false&&v!=null) e.setAttribute(k,v===true?"":v);
+  }
+  for(const k of kids) if(k!=null) e.append(k);
+  return e;
+}
+function setScore(){ $("score").textContent = score+" pts"; $("bar").style.width = (Math.max(0,i)/QUIZ.length*100)+"%"; }
+
+function intro(){
+  i=-1; score=0; setScore();
+  $("screen").replaceChildren(
+    el("div",{class:"qn"}, el("span",{},QUIZ.length+" questions"), el("span",{},TOTAL+" points up for grabs")),
+    el("h1",{},"Knowledge"),
+    el("p",{class:"sub"},"The things you definitely, absolutely should know. Probably."),
+    el("button",{class:"go",on:{click:next}},"Start"));
+}
+function next(){ i++; answered=false; state={}; setScore(); if(i>=QUIZ.length) return end(); show(QUIZ[i]); }
+
+function show(q){
+  const s = $("screen");
+  const go = el("button",{class:"go",id:"go",on:{click:()=> answered ? next() : check(q)}},"Check answer");
+  const parts = [el("div",{class:"qn"}, el("span",{},"Question "+(i+1)+" of "+QUIZ.length), el("span",{},q.points+(q.points===1?" point":" points"))),
+    el("h2",{},q.text)];
+  if(q.word) parts.push(el("div",{class:"word"},q.word));
+  if(q.sub) parts.push(el("p",{class:"sub"},q.sub));
+  let body;
+  if(q.type==="mc"||q.type==="cb"){
+    state.sel=new Set();
+    body = el("div",{class:"opts"});
+    q.options.forEach(o=>{
+      const b = el("button",{class:"opt"+(q.type==="cb"?" sq":""),type:"button","aria-pressed":"false",on:{click:()=>{
+        if(answered) return;
+        if(q.type==="mc"){ state.sel=new Set([o]); body.querySelectorAll(".opt").forEach(x=>{x.classList.remove("sel");x.setAttribute("aria-pressed","false");x.firstChild.textContent="";}); }
+        else if(state.sel.has(o)){ state.sel.delete(o); b.classList.remove("sel"); b.setAttribute("aria-pressed","false"); b.firstChild.textContent=""; updateGo(); return; }
+        else state.sel.add(o);
+        b.classList.add("sel"); b.setAttribute("aria-pressed","true"); b.firstChild.textContent="✓"; updateGo();
+      }}}, el("span",{class:"b"}), o);
+      b.dataset.o=o; body.append(b);
+    });
+    state.ready=()=>state.sel.size>0;
+  } else if(q.type==="short"){
+    const inp = el("input",{class:"txt",id:"ans",autocomplete:"off",placeholder:"Type here…"});
+    const cnt = q.counter ? el("div",{class:"count"},"E's: 0") : null;
+    inp.addEventListener("input",()=>{ if(cnt) cnt.textContent="E's: "+(inp.value.match(/e/gi)||[]).length; updateGo(); });
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); go.click(); }});
+    body = el("div",{}, inp, cnt); state.inp=inp;
+    state.ready=()=>inp.value.trim().length>0;
+    setTimeout(()=>inp.focus());
+  } else if(q.type==="grid"){
+    state.g={};
+    const t = el("table",{}, el("tr",{}, el("th",{}), ...q.cols.map(c=>el("th",{},c))));
+    q.rows.forEach((r,ri)=> t.append(el("tr",{}, el("td",{},r), ...q.cols.map((c,ci)=>el("td",{}, el("input",{type:"radio",name:"g"+ri,"aria-label":r+" "+c,on:{change:()=>{state.g[ri]=ci;updateGo();}}}))))));
+    body = el("div",{class:"gridq"}, t);
+    state.ready=()=>Object.keys(state.g).length===q.rows.length;
+  } else if(q.type==="match"){
+    body = buildMatch(q);
+  }
+  s.replaceChildren(...parts, body, go);
+  updateGo();
+}
+function updateGo(){ const g=$("go"); if(g && !answered) g.disabled = !(state.ready && state.ready()); }
+
+/* ---------- matching ---------- */
+function buildMatch(q){
+  state.links = {}; // left index -> right index (player)
+  q.lines.forEach(([l,r,g])=>{ if(g) state.links[l]=r; });
+  const locked = new Set(q.lines.filter(x=>x[2]).map(x=>x[0]));
+  const wrap = el("div",{class:"match"});
+  const svg = document.createElementNS(NS,"svg"); svg.setAttribute("class","lines");
+  const L = el("div",{class:"mcol"}), R = el("div",{class:"mcol r",style:"grid-column:3"});
+  q.left.forEach((t,ix)=> L.append(el("div",{class:"mi"}, el("span",{},t), el("button",{type:"button",class:"dot"+(locked.has(ix)?" lock":""),"data-s":"L","data-i":String(ix),"aria-label":t+(locked.has(ix)?" (already connected)":"")}))));
+  q.right.forEach((t,ix)=> R.append(el("div",{class:"mi"}, el("button",{type:"button",class:"dot","data-s":"R","data-i":String(ix),"aria-label":"Right item "+t}), el("span",{},t))));
+  wrap.append(L,R,svg);
+  const hint = el("p",{class:"hint"},"Drag from a left item's dot to a number's dot (or tap one, then the other). Tap a blue left dot to erase its line.");
+  let armed=null;
+  const dot=(s,ix)=>wrap.querySelector('.dot[data-s="'+s+'"][data-i="'+ix+'"]');
+  const C=d=>{const a=wrap.getBoundingClientRect(),b=d.getBoundingClientRect();return [b.left+b.width/2-a.left,b.top+b.height/2-a.top];};
+  const draw=(temp)=>{
+    svg.replaceChildren();
+    const line=(p,q2,cls)=>{const l=document.createElementNS(NS,"line");l.setAttribute("x1",p[0]);l.setAttribute("y1",p[1]);l.setAttribute("x2",q2[0]);l.setAttribute("y2",q2[1]);l.setAttribute("class",cls);svg.append(l);};
+    for(const [l,r] of Object.entries(state.links)){
+      let cls="ln";
+      if(locked.has(+l)) cls+=" lock";
+      else if(answered){ const want=q.lines.find(x=>x[0]===+l); cls += (want && want[1]===r) ? " ok" : " no"; }
+      line(C(dot("L",l)),C(dot("R",r)),cls);
+    }
+    if(answered) q.lines.forEach(([l,r,g])=>{ if(!g && state.links[l]!==r) line(C(dot("L",l)),C(dot("R",r)),"ln miss"); });
+    q.left.forEach((_,ix)=>{ const d=dot("L",ix); if(!locked.has(ix)) d.classList.toggle("on", state.links[ix]!=null); });
+    const used=new Set(Object.values(state.links)); q.right.forEach((_,ix)=>dot("R",ix).classList.toggle("on",used.has(ix)));
+    if(temp) line(temp[0],temp[1],"ln tmp");
+  };
+  const connect=(s,a,b)=>{ const l=s==="L"?a:b, r=s==="L"?b:a; if(locked.has(l)) return; state.links[l]=r; armed=null; wrap.querySelectorAll(".armed").forEach(x=>x.classList.remove("armed")); draw(); updateGo(); };
+  const tap=d=>{
+    if(answered) return;
+    const s=d.dataset.s, ix=+d.dataset.i;
+    if(s==="L" && locked.has(ix)) return;
+    if(armed && armed.s!==s){ connect(armed.s,armed.ix,ix); return; }
+    if(s==="L" && state.links[ix]!=null){ delete state.links[ix]; armed=null; draw(); updateGo(); return; }
+    wrap.querySelectorAll(".armed").forEach(x=>x.classList.remove("armed"));
+    armed={s,ix}; d.classList.add("armed");
+  };
+  wrap.addEventListener("click",e=>{ const d=e.target.closest(".dot"); if(d && e.detail===0) tap(d); });
+  wrap.addEventListener("pointerdown",e=>{
+    const d=e.target.closest(".dot"); if(!d||answered) return; e.preventDefault();
+    const s=d.dataset.s, ix=+d.dataset.i; if(s==="L"&&locked.has(ix)) return;
+    const st=C(d); let moved=false;
+    const mv=ev=>{const a=wrap.getBoundingClientRect(),p=[ev.clientX-a.left,ev.clientY-a.top]; if(Math.hypot(p[0]-st[0],p[1]-st[1])>6) moved=true; if(moved) draw([st,p]);};
+    const up=ev=>{ removeEventListener("pointermove",mv); removeEventListener("pointerup",up); removeEventListener("pointercancel",up);
+      if(!moved){ tap(d); return; }
+      const t=document.elementFromPoint(ev.clientX,ev.clientY), td=t&&t.closest?t.closest(".dot"):null;
+      if(td && wrap.contains(td) && td.dataset.s!==s) connect(s,ix,+td.dataset.i); else draw(); };
+    addEventListener("pointermove",mv); addEventListener("pointerup",up); addEventListener("pointercancel",up);
+  });
+  state.redraw=draw;
+  state.ready=()=>q.lines.every(([l])=>state.links[l]!=null);
+  requestAnimationFrame(()=>draw());
+  return el("div",{},wrap,hint);
+}
+addEventListener("resize",()=>state.redraw&&state.redraw());
+if(document.fonts) document.fonts.ready.then(()=>state.redraw&&state.redraw());
+
+/* ---------- grading ---------- */
+function check(q){
+  answered=true; let got=0, msg="", kind="ok";
+  if(q.type==="mc"||q.type==="cb"){
+    const sel=[...state.sel];
+    if(!q.correct.length){ got=q.points; }
+    else {
+      const ok = sel.length===q.correct.length && sel.every(s=>q.correct.includes(s));
+      got = ok ? q.points : 0;
+      document.querySelectorAll(".opt").forEach(b=>{ const o=b.dataset.o;
+        if(q.correct.includes(o)) b.classList.add("right"); else if(state.sel.has(o)) b.classList.add("wrong"); });
+    }
+  } else if(q.type==="short"){
+    const v=state.inp.value.trim().toLowerCase(); state.inp.readOnly=true;
+    got = q.answers.some(a=>a.toLowerCase()===v) ? q.points : 0;
+    if(!got && q.counter){ const n=(v.match(/e/g)||[]).length; msg = "You typed "+n+" E's. The answer needed exactly 40. "; }
+  } else if(q.type==="grid"){
+    const rows=[...document.querySelectorAll(".gridq tr")].slice(1);
+    let ok=true;
+    rows.forEach((tr,ri)=>{ const tds=tr.querySelectorAll("td"); const pick=state.g[ri], want=q.correct[ri];
+      if(pick!==want){ ok=false; tds[pick+1].classList.add("wrong"); }
+      tds[want+1].classList.add("right"); });
+    got = ok ? q.points : 0;
+    document.querySelectorAll(".gridq input").forEach(x=>x.disabled=true);
+  }
+  else if(q.type==="match"){
+    const todo=q.lines.filter(x=>!x[2]); const right=todo.filter(([l,r])=>state.links[l]===r).length;
+    got = Math.round(q.points*right/todo.length);
+    msg = right+" of "+todo.length+" lines right. ";
+    if(right<todo.length) msg += "The dotted green lines show the right answers. ";
+    msg += "The rule: fruits go to 5, vegetables go to 4. (Yes, tomatoes and cucumbers are fruits.)";
+    state.redraw();
+  }
+  score+=got; setScore();
+  if(got===q.points) kind="ok"; else if(got>0) kind="meh"; else kind="no";
+  const head = got===q.points ? "Correct! +"+got : got>0 ? "Partly right. +"+got : "Nope. +0";
+  $("screen").insertBefore(el("div",{class:"fb "+kind,role:"status"}, head+". "+msg+(q.fb||"")), $("go"));
+  const g=$("go"); g.disabled=false; g.textContent = i===QUIZ.length-1 ? "See results" : "Next question"; g.focus();
+}
+
+function end(){
+  $("bar").style.width="100%";
+  const pct = score/TOTAL;
+  const rank = pct>=0.9 ? ["Certified Genius","You know the things. All of them. Suspicious."]
+    : pct>=0.6 ? ["Pretty Knowledgeable","You know most of the things. The ant queens are proud."]
+    : pct>=0.3 ? ["Knows Some Things","Some of the things are now known to you."]
+    : ["Knows Nothing","Honestly? Respect. That takes skill."];
+  $("screen").replaceChildren(el("div",{class:"center"},
+    el("div",{class:"qn",style:"justify-content:center"},"Final score"),
+    el("div",{class:"big"},score+" / "+TOTAL),
+    el("h2",{},rank[0]), el("p",{class:"sub"},rank[1]),
+    el("button",{class:"go",on:{click:intro}},"Play again")));
+}
+intro();
+</script>
+
+</body></html>
