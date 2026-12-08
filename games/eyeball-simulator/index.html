@@ -5056,7 +5056,7 @@ const OUTFITS = {
   classic: ['Classic', '👁️', 'linear-gradient(135deg,#7cc3ee,#f3ece4)', { pattern: 'radial', color: 'blue', pupil: 'round', sclera: 'healthy', trail: 'none', lids: 'classic', nerve: 'classic' }],
   void: ['The Void', '🌌', 'linear-gradient(135deg,#020208,#2a2050,#6050c0)', { pattern: 'ring', color: 'void', pupil: 'slit', sclera: 'nebula', trail: 'startrail', lids: 'obsidian', nerve: 'void' }],
   lava: ['Lava', '🌋', 'linear-gradient(135deg,#1e0603,#ff6020,#ffd070)', { pattern: 'lava', color: 'orange', pupil: 'slit', sclera: 'lava', trail: 'embers', lids: 'lava', nerve: 'lava' }],
-  watcher: ['The Watcher', '👀', 'radial-gradient(circle,#6050c0,#141433)', { pattern: 'galaxy', color: 'void', pupil: 'ring', sclera: 'nebula', trail: 'none', lids: 'obsidian', nerve: 'void' }],
+  watcher: ['The Watcher', '👀', 'radial-gradient(circle,#6050c0,#141433)', { pattern: 'galaxy', color: 'void', pupil: 'ring', sclera: 'nebula', trail: 'none', lids: 'classic', nerve: 'classic' }],
   candy: ['Candy Shop', '🍬', 'repeating-linear-gradient(45deg,#fff 0 8px,#e83050 8px 16px)', { pattern: 'candy', color: 'pink', pupil: 'heart', sclera: 'candy', trail: 'hearts', lids: 'rosy', nerve: 'candy' }],
   frost: ['Frostbite', '❄️', 'linear-gradient(135deg,#ffffff,#9fd8ff,#5a7a9a)', { pattern: 'fractal', color: 'ice', pupil: 'diamond', sclera: 'frost', trail: 'snow', lids: 'frost', nerve: 'glow' }],
   golden: ['Golden Idol', '🏆', 'linear-gradient(135deg,#fff1b0,#c89a20)', { pattern: 'sunburst', color: 'gold', pupil: 'star', sclera: 'golden', trail: 'sparkles', lids: 'gold', nerve: 'gold' }],
@@ -5605,7 +5605,6 @@ nerveStyleMat = function (k) {
   if (k === 'twine') { const key = '__nerve_twine'; if (!MATS[key]) MATS[key] = new THREE.MeshStandardMaterial({ roughness: 1, map: canvasTex('ntwine', 64, 256, (g, w, h) => { g.fillStyle = '#9a7440'; g.fillRect(0, 0, w, h); for (let y = -w; y < h; y += 10) { g.strokeStyle = y % 20 ? '#c09a60' : '#6a4a24'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w); g.stroke(); } }, 1) }); return MATS[key]; }
   return _nerveStyleMat3(k);
 };
-OUTFITS.watcher[3].sclera = 'starfield';
 OUTFITS.tinytown = ['Tiny Citizen', '🏘️', 'linear-gradient(135deg,#f4ead0,#c03030,#9a7440)', { pattern: 'marble', color: 'amber', pupil: 'round', sclera: 'newsprint', trail: 'confetti', lids: 'stamp', nerve: 'twine' }];
 
 /* ---------------- stage + people ---------------- */
@@ -5948,7 +5947,7 @@ EXT_POST.body = function (S) {
 QUESTS.q_watcher2 = { title: 'The Watcher\'s Secret', stage: null, giver: null, desc: 'The Watcher has offered to tell you what it really is — but first you must find its reflection in three shiny things: the bathroom mirror, the kitchen toaster and the optometrist\'s aquarium. Then meet it behind your eyelid.', obj: [['mirror', 'Find the Watcher\'s reflection (mirror, toaster, aquarium)', 3], ['meet', 'Meet the Watcher behind your eyelid (hold blink on the bedroom rug)', 1]], reward: { xp: 400, cosmetic: [['sclera', 'starfield']] } };
 const _watcherTalk = TALK.watcher;
 TALK.watcher = (G, mem) => {
-  if (G.flagged('watcherpal')) return [{ t: 'Want me to come with you? I follow you anyway. This way you can see me do it.', opts: [{ l: 'Come with me.', f: () => { G.flag('watcherpalon'); spawnWatcherPal(G); } }, { l: 'Tell me your secret again.', f: () => { delete G.save.flags.w2_part2; G.flag('w2_replay'); G.loadStage('eyelid'); } }, { l: 'Keep hiding. It is more fun.', f: () => { } }] }];
+  if (G.flagged('watcherpal')) return [{ t: 'Want me to come with you? I follow you anyway. This way you can see me do it.', opts: [{ l: 'Come with me.', f: () => { G.flag('watcherpalon'); spawnWatcherPal(G); } }, { l: 'Tell me your secret again.', f: () => { delete G.save.flags.w2_part2; G.flag('w2_replay'); G.loadStage('eyelid'); } }, { l: 'Keep hiding. It is more fun.', f: () => { } }, { l: 'Actually Watcher, let\'s not be friends.', f: () => watcherUnfriend(G) }] }];
   if (G.qs('q_watcher') === 'done' && !G.qs('q_watcher2')) return [{ t: 'Five times. You found me five times. Nobody has ever looked that hard.' }, { t: 'You want to know who I am. I can see it in your pupil. Very well — but you must SEE me first. Find my reflection in three shiny things: the bathroom mirror, the kitchen toaster, the optometrist\'s fish tank.' }, { t: 'Then close your eye on the rug, and meet me behind your eyelid. I will tell you everything.', opts: [{ l: 'I will find you.', f: () => G.startQuest('q_watcher2') }, { l: 'Not yet…', f: () => { } }] }];
   if (G.qs('q_watcher2') === 'active') { const p = G.save.quests.q_watcher2.prog; return [{ t: (p.mirror || 0) < 3 ? `Mirror, toaster, fish tank. You have seen me in ${p.mirror || 0}. Keep looking.` : 'Close your eye on the round rug. I am waiting behind your eyelid.' }]; }
   return _watcherTalk(G, mem);
@@ -5994,11 +5993,20 @@ function spawnGiantEye(G) {
   S.updaters.push((dt) => { if (!G.giantEye) return; const e = G.giantEye; e.open = e.closing ? Math.max(0, e.open - dt * 0.6) : Math.min(1, e.open + dt * 0.5); e.eye.lidBase = 1 - e.open; e.eye.lookTarget.copy(G.player.pos).sub(e.pos).normalize(); e.eye.pupilTarget = 0.35 + Math.sin(G.t * 0.7) * 0.1;
     if (e.closing && e.open <= 0) { e.eye.root.visible = false; G.giantEye = null; } });
 }
-TALK.watcherpal = (G, mem) => [{ t: ['Depth! See? Everything looks better with two of us.', 'I am right here. Well. Left here.', 'Remember the pillow? It was so soft. I miss the pillow.', 'Blink. I moved. Did you see? No. Nobody ever does.'][mem.met % 4], opts: [{ l: 'Keep following me.', f: () => { } }, { l: 'Tell me your secret again.', f: () => { delete G.save.flags.w2_part2; G.flag('w2_replay'); G.loadStage('eyelid'); } }, { l: 'Go hide for a while.', f: () => { G.unflag ? G.unflag('watcherpalon') : delete G.save.flags.watcherpalon; if (G.watcherPal) { G.watcherPal.followPlayer = false; G.watcherPal.eye.root.visible = false; G.watcherPal.col.enabled = false; G.watcherPal = null; } } }] }];
+TALK.watcherpal = (G, mem) => [{ t: ['Depth! See? Everything looks better with two of us.', 'I am right here. Well. Left here.', 'Remember the pillow? It was so soft. I miss the pillow.', 'Blink. I moved. Did you see? No. Nobody ever does.'][mem.met % 4], opts: [{ l: 'Keep following me.', f: () => { } }, { l: 'Tell me your secret again.', f: () => { delete G.save.flags.w2_part2; G.flag('w2_replay'); G.loadStage('eyelid'); } }, { l: 'Actually Watcher, let\'s not be friends.', f: () => watcherUnfriend(G) }, { l: 'Go hide for a while.', f: () => { G.unflag ? G.unflag('watcherpalon') : delete G.save.flags.watcherpalon; if (G.watcherPal) { G.watcherPal.followPlayer = false; G.watcherPal.eye.root.visible = false; G.watcherPal.col.enabled = false; G.watcherPal = null; } } }] }];
 function spawnWatcherPal(G) {
   const S = G.stage; if (G.watcherPal && S.npcs.includes(G.watcherPal)) return;
   const P = G.player.pos; const n = new NPC(S, { ...NPCS.watcher, id: 'watcherpal', name: 'The Watcher', talkId: 'watcherpal', behave: 'idle' }, [P.x + 2, P.y, P.z + 2]); n.followPlayer = true; G.watcherPal = n;
   if (G.watcher && G.watcher !== n) { G.watcher.eye.root.visible = false; if (G.watcher.col) G.watcher.col.enabled = false; G.watcher = null; }
+}
+
+function watcherUnfriend(G) {
+  for (const k of Object.keys(G.save.flags)) if (/^(watcherpal|watcherpalon|w2_part2|w2_replay|wreflect_)/.test(k)) delete G.save.flags[k];
+  delete G.save.quests.q_watcher2;
+  if (G.watcherPal) { G.watcherPal.followPlayer = false; G.watcherPal.eye.root.visible = false; if (G.watcherPal.col) G.watcherPal.col.enabled = false; G.watcherPal = null; }
+  G.autosave();
+  const pos = G.player.pos.clone();
+  setTimeout(() => { G.loadStage(G.stage.id, pos); setTimeout(() => G.showBig('…fine.', 'The Watcher slips back into the shadows. It is watching again.', 3000), 1200); }, 300);
 }
 
 boot();
