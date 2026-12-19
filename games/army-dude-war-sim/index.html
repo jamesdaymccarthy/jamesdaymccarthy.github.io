@@ -583,7 +583,7 @@ const Input = {
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === Game.canvas; if (this.locked) { this.lockT = performance.now(); this.mdx = this.mdy = 0; }
       if (!this.locked) this.unlockT = performance.now();
-      if (this.locked) { this.lockFails = 0; if (this.noLock) { this.noLock = false; document.body.classList.remove('nolock'); } }
+      if (this.locked) { this.lockFails = 0; }
       if (!this.locked && Game.playing && !Game.paused && !UI.anyOpen()) Game.pause(true);
       $('#clickhint').classList.toggle('hidden', this.locked || this.noLock || !Game.playing || Game.paused || UI.anyOpen());
     });
@@ -593,7 +593,9 @@ const Input = {
     addEventListener('pagehide', release); addEventListener('beforeunload', release); addEventListener('blur', release); document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
     addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyW' || e.code === 'KeyQ')) release(); }, true);
   },
-  lock() { if (Touch.on || Pad.active) return; this.lockTry = (this.lockTry || 0) + 1; try { let p; try { p = Game.canvas.requestPointerLock({ unadjustedMovement: true }); /* raw mouse: no OS acceleration */ } catch (e0) { p = null; }
+  /* mouse look works the same everywhere (claude.ai and your website): the cursor stays free, push it to the screen edge to keep turning. Settings can switch on full mouse capture. */
+  freeMode() { const on = !(SAVE && SAVE.settings && SAVE.settings.captureMouse); this.noLock = on; document.body.classList.toggle('nolock', on); if (on) this.unlock(); const h = $('#clickhint'); if (h && on) h.classList.add('hidden'); },
+  lock() { this.freeMode(); if (this.noLock || Touch.on || Pad.active) return; this.lockTry = (this.lockTry || 0) + 1; try { let p; try { p = Game.canvas.requestPointerLock({ unadjustedMovement: true }); /* raw mouse: no OS acceleration */ } catch (e0) { p = null; }
       if (p && p.catch) p.catch(e => { if (e && e.name === 'NotSupportedError') { try { const p2 = Game.canvas.requestPointerLock(); if (p2 && p2.catch) p2.catch(e2 => { if (!e2 || e2.name !== 'AbortError') this.lockFailed(); }); } catch (e3) { this.lockFailed(); } } else if (!e || e.name !== 'AbortError') this.lockFailed(); });
       else if (!p) Game.canvas.requestPointerLock(); } catch (e) { this.lockFailed(); } },
   // some websites (iframes without pointer-lock permission) block mouse capture: fall back to free-cursor mouse look
@@ -6640,6 +6642,7 @@ const UI = {
       <label class="row">Screen shake <select id="sshake">${['off', 'low', 'full'].map(k => `<option ${S.shake === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
       <label class="row"><input type="checkbox" id="sassist" ${S.assist ? 'checked' : ''}> Aim assist (shots snap to a mouse right next to your crosshair)</label>
       <label class="row"><input type="checkbox" id="shqc" ${S.hqCalls !== false ? 'checked' : ''}> HQ mission calls during Free Patrol</label>
+      <label class="row"><input type="checkbox" id="scap" ${S.captureMouse ? 'checked' : ''}> Capture the mouse (hide the cursor, shooter-style). Off = free cursor, push it to the screen edge to keep turning</label>
       <label class="row"><input type="checkbox" id="sqs" ${S.quickSwap ? 'checked' : ''}> Quick gun-switch keys (Q, scroll wheel, number keys)</label>
       <label class="row"><input type="checkbox" id="smus" ${S.music ? 'checked' : ''}> Music</label>
       <label class="row">Music volume <input type="range" id="smv" min="0" max="1.5" step=".05" value="${S.musVol == null ? 1 : S.musVol}"> <span id="smvv">${Math.round((S.musVol == null ? 1 : S.musVol) * 100)}%</span></label>
@@ -6659,6 +6662,7 @@ const UI = {
       $('#smv').oninput = e => { S.musVol = +e.target.value; $('#smvv').textContent = Math.round(S.musVol * 100) + '%'; Audio_.setVol(S.vol); save(); };
       $('#shqc').onchange = e => { S.hqCalls = e.target.checked; save(); };
       $('#sqs').onchange = e => { S.quickSwap = e.target.checked; save(); };
+      $('#scap').onchange = e => { S.captureMouse = e.target.checked; save(); Input.freeMode(); };
       $('#smus').onchange = e => { S.music = e.target.checked; save(); if (S.music) Music.auto(); else Music.stop(); };
       $('#sexp').onclick = async () => { const code = exportSave(); $('#scode').value = code; $('#scode').select(); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { } } $('#smsg').textContent = ok ? '✅ Save code copied! Paste it somewhere safe (like a note).' : 'Select the code in the box and copy it (Ctrl+C).'; };
       $('#simp').onclick = () => { const r = importSave($('#scode').value); $('#smsg').textContent = r === true ? '✅ Progress loaded!' : '❌ ' + r; if (r === true) { this.refreshWho && this.refreshWho(); setTimeout(() => this.settingsPanel(), 900); } };
@@ -7138,7 +7142,7 @@ async function boot() {
   try {
     loadSave(); Input.init();
     buildCollision(); initRenderer(); FX.init(); Emplacement.build(); Fortress.build(); Yard.build(); Crowd.init(); Bubbles.init(); Chat.init(); Battle.setDoor(1);
-    Daily.restoreDiff(); UI.init(); Touch.init(); Pad.init(); Spy.init(); Xmas.init(); Music.init(); Turrets.rebuild(); refreshHQVisuals(); Pickups.build();
+    Daily.restoreDiff(); UI.init(); Touch.init(); Pad.init(); Spy.init(); Xmas.init(); Music.init(); Input.freeMode(); Turrets.rebuild(); refreshHQVisuals(); Pickups.build();
     $('#loading').classList.add('hidden'); $('#menu').classList.remove('hidden');
     requestAnimationFrame(t => Game.frame(t));
     Net.init(); CloudSave.init(); Hot.init();
