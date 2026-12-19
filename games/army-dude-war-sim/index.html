@@ -196,7 +196,7 @@ body.nolock canvas{cursor:crosshair}
   <button class="mbtn" data-p="settings">SETTINGS</button>
   <button class="mbtn alt" data-p="quit">LEAVE BATTLE</button>
   <div class="muted" style="margin-top:10px;line-height:1.6">
-   <span class="kbd">WASD</span> move <span class="kbd">Mouse</span> look <span class="kbd">Shift</span> run <span class="kbd">Space</span> jump/swim up <span class="kbd">C</span> crouch/dive <span class="kbd">E</span> interact/vehicle <span class="kbd">LMB</span> fire <span class="kbd">RMB</span> aim <span class="kbd">R</span> reload <span class="kbd">1-3</span>/<span class="kbd">G</span> grenade <span class="kbd">T</span> squad orders <span class="kbd">F</span> role ability / charge <span class="kbd">L</span> loadout &amp; change gun <span class="kbd">B</span> nuke <span class="kbd">Enter</span> chat <span class="kbd">M</span> map <span class="kbd">Esc</span> pause
+   <span class="kbd">WASD</span> move <span class="kbd">Mouse</span> look <span class="kbd">Shift</span> run <span class="kbd">Space</span> jump/swim up <span class="kbd">C</span> crouch/dive <span class="kbd">E</span> interact/vehicle <span class="kbd">LMB</span> fire <span class="kbd">RMB</span> aim <span class="kbd">R</span> reload <span class="kbd">1-3</span>/<span class="kbd">G</span> grenade <span class="kbd">T</span> squad orders <span class="kbd">F</span> role ability / charge <span class="kbd">K</span> accuse a spy <span class="kbd">L</span> loadout &amp; change gun <span class="kbd">B</span> nuke <span class="kbd">N</span> Geodie (hold to aim) <span class="kbd">H</span> Robuster <span class="kbd">Enter</span> chat <span class="kbd">M</span> map <span class="kbd">Esc</span> pause
   </div>
 </div></div>
 
@@ -319,6 +319,7 @@ const WEAPONS = {
   ducky: { n: 'Rubber Ducky Launcher', dmg: 75, rate: .8, recoil: .04, mag: 5, reload: 2, spread: 0, pellets: 1, range: 120, ducky: true, cost: 380, rank: 2, d: 'Launches squeaky rubber ducks that bounce around, then KABOOM.' },
   firework: { n: 'Firework Launcher', dmg: 45, rate: .9, recoil: .05, mag: 4, reload: 2.2, spread: 0, pellets: 1, range: 140, fireworks: 5, cost: 460, rank: 3, d: 'Shoots 5 mini rockets at once that burst in colorful explosions.' },
   shock: { n: 'Battery Shock Rifle', dmg: 22, rate: .32, recoil: .015, mag: 20, reload: 2, spread: 0, pellets: 1, range: 90, chain: 5, stun: true, cost: 560, rank: 4, d: 'Lightning jumps between up to 5 mice and stuns them in place.' },
+  laserbox: { n: 'Laser Box', dmg: 0, rate: .5, recoil: 0, mag: 1, reload: 0, spread: 0, pellets: 1, range: 160, lbox: true, lab: true, cost: 0, rank: 0, d: "Bob's glass box weapon. Click to unleash a HUGE fiery laser for 10 seconds that pierces everything. Bought at the Tech Lab of Bob; recharge it on the Box Charger." },
   railgun: { n: 'Charge Railgun', dmg: 260, rate: .6, recoil: .1, mag: 4, reload: 2.6, spread: 0, pellets: 1, range: 260, charge: true, pierce: 8, cost: 900, rank: 7, d: 'Hold to charge, release for a giant beam through up to 8 mice.' }
 };
 const DIFFS = {
@@ -336,12 +337,12 @@ const EXPANSIONS = [
   { id: 'hospital', n: 'Field Hospital', icon: '🏥', coins: 2000, sup: 200, rank: 3, d: 'Heal twice as fast and get back up faster when you go down.' },
   { id: 'factory', n: 'Supply Factory', icon: '🏭', coins: 2500, sup: 250, rank: 4, d: 'Makes 60 coins and 20 supplies every 2 minutes while you play.' },
   { id: 'airbase', n: 'Air Base', icon: '🚁', coins: 3000, sup: 300, rank: 5, d: 'Two extra army helicopters join every battle and bombers come more often.' },
-  { id: 'plant', n: 'Nuclear Power Plant', icon: '☢️', coins: 8000, sup: 800, rank: 7, d: 'Lets you buy NUCLEAR BOMBS (6000🪙 + 400📦 each, carry 1). Press B to drop one.' }
+  { id: 'plant', n: 'Tech Lab of Bob', icon: '🔬', coins: 8000, sup: 800, rank: 7, d: 'Bob\'s secret lab. Buy NUCLEAR BOMBS (B), GEODIES (N) and ROBUSTER robot spiders (H) inside.' }
 ];
 const NUKE_COST = { coins: 6000, sup: 400 };
 const GADGET_LV = {
   trap: [{ n: 'Mouse Trap', cost: 150, d: 'A classic snap trap. Press V to set one (4 per life).' }, { n: 'Big Mouse Trap', cost: 300, d: 'Bigger, snaps a wider area and hits much harder.' }, { n: 'Cheese Lure Trap', cost: 550, d: 'Smelly cheese pulls nearby mice right onto it, and it snaps twice.' }, { n: 'Walking Trap', cost: 900, d: 'Mechanical legs! It walks after the nearest mouse and snaps 3 times.' }],
-  sentry: [{ n: 'Sentry Turret', cost: 300, d: 'Press X to deploy a machine-gun turret for 50 seconds.' }, { n: 'Rapid Sentry', cost: 550, d: 'Shoots twice as fast, with armor plates and twin barrels.' }, { n: 'Laser Sentry', cost: 900, d: 'Glowing core and a radar dish — it shoots LASERS. Lasts 70s.' }, { n: 'Quad Laser Sentry', cost: 1400, d: '4 laser turrets mounted on one base, each shooting a different mouse.' }]
+  sentry: [{ n: 'Sentry Turret', cost: 300, d: 'Press X to deploy a machine-gun turret for 50 seconds.' }, { n: 'Rapid Sentry', cost: 550, d: 'Shoots twice as fast, with armor plates and twin barrels.' }, { n: 'Laser Sentry', cost: 900, d: 'Glowing core and a radar dish — it shoots LASERS. Lasts 70s.' }, { n: 'Quad Sentry', cost: 1400, d: 'From the Tech Lab of Bob: a reactor core and a spinning crown of 4 laser turrets, each shooting a different mouse.' }]
 };
 const VEHICLES = {
   jeep: { n: 'Army Jeep', rank: 0, cost: 0, max: 17, acc: 12, hp: 260, land: true, seat: 1.3 },
@@ -566,7 +567,11 @@ const Input = {
     });
     addEventListener('keyup', e => { this.keys[e.code] = false; });
     addEventListener('blur', () => { this.keys = {}; this.lmb = this.rmb = false; });
-    addEventListener('mousemove', e => { this.cx = e.clientX; this.cy = e.clientY; if (this.locked || (this.noLock && Game.playing && !Game.paused && !UI.anyOpen())) { this.mdx += clamp(e.movementX || 0, -200, 200); this.mdy += clamp(e.movementY || 0, -200, 200); } });
+    addEventListener('mousemove', e => { this.cx = e.clientX; this.cy = e.clientY; if (this.locked || (this.noLock && Game.playing && !Game.paused && !UI.anyOpen())) {
+      /* browsers sometimes send a huge bogus jump (right after capture, or a random spike): skip the first few moves after locking and throw away jumps far bigger than the recent movement */
+      const t = performance.now(); if (this.locked && t - (this.lockT || 0) < 120) return; let mx = e.movementX || 0, my = e.movementY || 0; const big = Math.max(Math.abs(mx), Math.abs(my)), avg = this.mAvg || 20;
+      if (big > 150 && big > avg * 6) { this.mAvg = avg * .9 + 40 * .1; return; } this.mAvg = avg * .85 + Math.max(8, big) * .15;
+      this.mdx += clamp(mx, -250, 250); this.mdy += clamp(my, -250, 250); } });
     addEventListener('mousedown', e => {
       if (!Game.playing) return; Audio_.init();
       if (!this.locked && Game.playing && !Game.paused && !UI.anyOpen()) { this.lock(); if (!this.noLock) return; }
@@ -576,7 +581,7 @@ const Input = {
     addEventListener('contextmenu', e => { if (Game.playing) e.preventDefault(); });
     addEventListener('wheel', e => { this.wheel += Math.sign(e.deltaY); }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
-      this.locked = document.pointerLockElement === Game.canvas;
+      this.locked = document.pointerLockElement === Game.canvas; if (this.locked) { this.lockT = performance.now(); this.mdx = this.mdy = 0; }
       if (!this.locked) this.unlockT = performance.now();
       if (this.locked) { this.lockFails = 0; if (this.noLock) { this.noLock = false; document.body.classList.remove('nolock'); } }
       if (!this.locked && Game.playing && !Game.paused && !UI.anyOpen()) Game.pause(true);
@@ -588,7 +593,9 @@ const Input = {
     addEventListener('pagehide', release); addEventListener('beforeunload', release); addEventListener('blur', release); document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
     addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyW' || e.code === 'KeyQ')) release(); }, true);
   },
-  lock() { if (Touch.on || Pad.active) return; this.lockTry = (this.lockTry || 0) + 1; try { const p = Game.canvas.requestPointerLock(); if (p && p.catch) p.catch(e => { if (!e || e.name !== 'AbortError') this.lockFailed(); }); } catch (e) { this.lockFailed(); } },
+  lock() { if (Touch.on || Pad.active) return; this.lockTry = (this.lockTry || 0) + 1; try { let p; try { p = Game.canvas.requestPointerLock({ unadjustedMovement: true }); /* raw mouse: no OS acceleration */ } catch (e0) { p = null; }
+      if (p && p.catch) p.catch(e => { if (e && e.name === 'NotSupportedError') { try { const p2 = Game.canvas.requestPointerLock(); if (p2 && p2.catch) p2.catch(e2 => { if (!e2 || e2.name !== 'AbortError') this.lockFailed(); }); } catch (e3) { this.lockFailed(); } } else if (!e || e.name !== 'AbortError') this.lockFailed(); });
+      else if (!p) Game.canvas.requestPointerLock(); } catch (e) { this.lockFailed(); } },
   // some websites (iframes without pointer-lock permission) block mouse capture: fall back to free-cursor mouse look
   lockFailed() { if (this.noLock || this.failedTry === this.lockTry) return; this.failedTry = this.lockTry; if (performance.now() - (this.unlockT || -1e9) < 2500) return; this.lockFails = (this.lockFails || 0) + 1; if (this.lockFails < 3) return; this.noLock = true; document.body.classList.add('nolock'); const h = $('#clickhint'); if (h) h.classList.add('hidden'); toast('This website blocks mouse capture — just move the mouse to look (push it to the screen edge to keep turning)', 6); },
   unlock() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { } },
@@ -609,7 +616,7 @@ function readControls(slot, dt) {
     c.crouch = K.p('KeyC'); c.crouchHeld = K.k('KeyC'); c.interact = K.p('KeyE'); c.interactHeld = K.k('KeyE');
     c.fire = K.lmb; c.firePressed = K.lmbPressed; c.aim = K.rmb; c.reload = K.p('KeyR'); c.grenade = K.p('KeyG'); c.grenadeHeld = K.k('KeyG');
     c.swap = 0; c.wpn = -1; if (SAVE.settings.quickSwap || Touch.on) { c.swap = K.p('KeyQ') ? 1 : (K.wheel || 0); for (let i = 1; i <= 9; i++) if (K.p('Digit' + i)) c.wpn = i - 1; if (K.p('Digit0')) c.wpn = 9; if (K.p('Minus')) c.wpn = 10; if (K.p('Equal')) c.wpn = 11; } /* off by default: change guns in the Loadout (L) */ c.trap = K.p('KeyV'); c.sentry = K.p('KeyX');
-    c.order = K.p('KeyT'); c.map = K.p('KeyM'); c.ability = K.p('KeyF'); c.loadout = K.p('KeyL'); c.nuke = K.p('KeyB');
+    c.order = K.p('KeyT'); c.map = K.p('KeyM'); c.ability = K.p('KeyF'); c.accuse = K.p('KeyK') && !Game.split; c.loadout = K.p('KeyL'); c.nuke = K.p('KeyB'); c.geodie = K.k('KeyN'); c.robuster = K.p('KeyH'); c.laserbox = K.p('KeyZ');
     c.look = [K.mdx * .0022 * S.sens, K.mdy * .0022 * S.sens * inv];
     if (K.noLock && Game.playing && !Game.paused && !UI.anyOpen() && K.cx != null) { const ex = K.cx / innerWidth, ey = K.cy / innerHeight; if (ex < .05) c.look[0] -= 2.2 * dt * S.sens; else if (ex > .95) c.look[0] += 2.2 * dt * S.sens; if (ey < .05) c.look[1] -= 1.2 * dt * S.sens * inv; else if (ey > .95) c.look[1] += 1.2 * dt * S.sens * inv; }
     if (!Game.split) padInto(c, pads[0], dt, inv);
@@ -808,6 +815,104 @@ const Pad = {
     for (let i = 0; i < pad.buttons.length; i++) this.prev[i] = b(i);
   },
   step(dir) { if ((dir === 'left' || dir === 'right') && this.adjust(dir === 'left' ? -1 : 1)) return; this.move(dir); }
+};
+
+/* =========================== CHRISTMAS ===========================
+   From Dec 1 to Jan 6 (by the player's own clock) the whole game turns Christmassy:
+   snow, Santa hats, a Christmas tree with presents by HQ, twinkling lights on the tub,
+   Jingle Bells on the menu and sleigh bells in the battle music.
+   In the claude.ai artifact, typing  noc  turns it off and  yesc  turns it back on. */
+const Xmas = {
+  group: null, snow: null, lights: [], built: false, t: 0, buf: '',
+  season(d) { d = d || new Date(); const m = d.getMonth(), day = d.getDate(); return (m === 11 && day >= 1) || (m === 0 && day <= 6); },
+  inArtifact() { try { return /claude/i.test(location.hostname) || (window.self !== window.top && /claude/i.test(document.referrer)); } catch (e) { return true; } },
+  on() { const s = typeof SAVE !== 'undefined' && SAVE.settings ? SAVE.settings.xmasOff : false; return this.season() && !(s && this.inArtifact()); },
+  init() {
+    addEventListener('keydown', e => {
+      if (!this.inArtifact() || !e.key || e.key.length !== 1) return; const el = document.activeElement; if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+      this.buf = (this.buf + e.key.toLowerCase()).slice(-6);
+      if (this.buf.endsWith('yesc')) { this.buf = ''; SAVE.settings.xmasOff = false; save(); this.refresh(); toast(this.season() ? '🎄 Christmas is back!' : '🎄 Christmas only shows from Dec 1 to Jan 6'); }
+      else if (this.buf.endsWith('noc')) { this.buf = ''; SAVE.settings.xmasOff = true; save(); this.refresh(); toast('Christmas theme off (type yesc to bring it back)'); }
+    });
+    this.refresh();
+  },
+  refresh() {
+    const on = this.on(); document.body.classList.toggle('xmas', on);
+    const t = document.querySelector('#menu #title small'); if (t) t.textContent = on ? '🎄 THE GREAT CHRISTMAS BATHTUB WAR 🎄' : 'THE GREAT BATHTUB WAR';
+    if (on && !this.built) this.build(); if (this.group) this.group.visible = on; if (this.snow) this.snow.visible = on;
+    // Santa hats come and go with everybody's look
+    if (typeof Players !== 'undefined' && Players.list) for (const p of Players.list) if (p.rig) Players.refreshLook(p);
+    if (typeof Allies !== 'undefined') for (const a of Allies.list) if (a.rig && a.rig.hg) this.hat(a.rig, on);
+    if (typeof Music !== 'undefined' && Music.on && !Game.playing) { Music.mode = null; Music.auto(); }
+  },
+  /* Santa hat on top of whatever helmet the dude wears */
+  hat(rig, on) {
+    if (rig.santa) { rig.santa.visible = !!on; return; } if (!on) return;
+    const S = THREE, g = new S.Group(); g.position.y = .12; rig.hg.add(g);
+    const red = new S.MeshStandardMaterial({ color: 0xd42a2a, roughness: .7 }), white = new S.MeshStandardMaterial({ color: 0xffffff, roughness: .95 });
+    const cone = new S.Mesh(new S.ConeGeometry(.15, .32, 14), red); cone.position.set(0, .14, -.02); cone.rotation.x = -.35; g.add(cone);
+    const brim = new S.Mesh(new S.TorusGeometry(.15, .045, 8, 18), white); brim.rotation.x = Math.PI / 2; g.add(brim);
+    const pom = new S.Mesh(new S.SphereGeometry(.05, 8, 6), white); pom.position.set(0, .27, -.11); g.add(pom);
+    rig.santa = g;
+  },
+  // little blinking bulbs wound around a gun (shared materials blink together)
+  bulbMats: null,
+  gunLights(g, mz) {
+    const S = THREE, cols = [0xff3a3a, 0x3aff7a, 0x3a8aff, 0xffd84a, 0xff7ad8];
+    if (!this.bulbMats) this.bulbMats = cols.map(c => new S.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .9, roughness: .3 }));
+    const geo = this.bulbGeo || (this.bulbGeo = new S.SphereGeometry(.022, 6, 5)), wire = new S.MeshBasicMaterial({ color: 0x1a3a1a });
+    const n = Math.max(6, Math.round(Math.abs(mz) / .07)), pts = [];
+    for (let i = 0; i <= n; i++) { const z = -.12 + (mz + .1) * i / n, a = i * 1.15; const x = Math.cos(a) * .045, y = .02 + Math.sin(a) * .045; pts.push(new S.Vector3(x, y, z)); if (i % 1 === 0) { const b = new S.Mesh(geo, this.bulbMats[i % 5]); b.position.set(x, y, z); g.add(b); } }
+    const cable = new S.Mesh(new S.TubeGeometry(new S.CatmullRomCurve3(pts), n * 3, .006, 4, false), wire); g.add(cable);
+  },
+  // a tiny Santa hat for a mouse head
+  mouseHat(headG) {
+    const S = THREE, red = new S.MeshStandardMaterial({ color: 0xd42a2a, roughness: .7 }), white = new S.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), g = new S.Group();
+    g.position.set(0, .33, -.02); g.rotation.x = -.25; headG.add(g);
+    const cone = new S.Mesh(new S.ConeGeometry(.3, .62, 14), red); cone.position.set(0, .3, -.08); cone.rotation.x = -.45; g.add(cone);
+    const brim = new S.Mesh(new S.TorusGeometry(.3, .08, 8, 18), white); brim.rotation.x = Math.PI / 2; g.add(brim);
+    const pom = new S.Mesh(new S.SphereGeometry(.1, 8, 6), white); pom.position.set(0, .55, -.26); g.add(pom);
+  },
+  build() {
+    this.built = true; const S = THREE, g = new S.Group(); R.scene.add(g); this.group = g;
+    const M = (c, o) => new S.MeshStandardMaterial(Object.assign({ color: c, roughness: .6 }, o || {}));
+    // Christmas tree next to HQ
+    const tx = HQ.x0 - 9, tz = HQ.z1 - 4, ty = World.baseFloor(tx, tz), green = M(0x1f6b2e, { roughness: .8 });
+    const trunk = new S.Mesh(new S.CylinderGeometry(.5, .6, 2.2, 10), M(0x6a4a2a)); trunk.position.set(tx, ty + 1.1, tz); g.add(trunk);
+    [[4.6, 4.2, 3], [3.6, 3.6, 5.6], [2.6, 3, 7.8], [1.5, 2.4, 9.7]].forEach(([r, h, y]) => { const c = new S.Mesh(new S.ConeGeometry(r, h, 16), green); c.position.set(tx, ty + y, tz); c.castShadow = true; g.add(c); });
+    const star = new S.Mesh(new S.OctahedronGeometry(.75, 0), new S.MeshBasicMaterial({ color: 0xffe25a })); star.position.set(tx, ty + 11.4, tz); g.add(star); this.star = star;
+    const cols = [0xff3a3a, 0x3a8aff, 0xffd84a, 0x3aff7a, 0xff7ad8];
+    for (let i = 0; i < 34; i++) { const lvl = Math.random(), r = 4.4 * (1 - lvl) + .5, a = Math.random() * 6.28, b = new S.Mesh(new S.SphereGeometry(.28, 8, 6), new S.MeshStandardMaterial({ color: cols[i % 5], emissive: cols[i % 5], emissiveIntensity: .6, roughness: .25, metalness: .3 })); b.position.set(tx + Math.cos(a) * r * .92, ty + 1.6 + lvl * 8.5, tz + Math.sin(a) * r * .92); g.add(b); this.lights.push(b); }
+    // presents
+    for (let i = 0; i < 6; i++) { const w = 1 + Math.random(), h = .8 + Math.random() * .8, a = i / 6 * 6.28, x = tx + Math.cos(a) * 5.6, z = tz + Math.sin(a) * 5.6, y = World.baseFloor(x, z), c = cols[i % 5];
+      const box = new S.Mesh(new S.BoxGeometry(w, h, w), M(c, { roughness: .4 })); box.position.set(x, y + h / 2, z); box.rotation.y = a; box.castShadow = true; g.add(box);
+      const rib = new S.Mesh(new S.BoxGeometry(w + .02, h + .02, .18), M(0xffffff)); rib.position.copy(box.position); rib.rotation.y = a; g.add(rib); const rib2 = rib.clone(); rib2.rotation.y = a + Math.PI / 2; g.add(rib2); }
+    const sign = nameSprite('🎄 MERRY CHRISTMAS, TROOPS! 🎄', '#ffe25a'); sign.scale.set(14, 2.4, 1); sign.position.set(tx, ty + 14, tz); g.add(sign);
+    // twinkling string lights along the tub rim
+    const rimY = TUB.rim + .25, pts = [];
+    for (let x = TUB.ox0 + 1; x < TUB.ox1 - 1; x += 2.2) { pts.push([x, TUB.oz0 + 1.2]); pts.push([x, TUB.oz1 - 1.2]); }
+    for (let z = TUB.oz0 + 3; z < TUB.oz1 - 3; z += 2.2) { pts.push([TUB.ox0 + 1.2, z]); pts.push([TUB.ox1 - 1.2, z]); }
+    pts.forEach(([x, z], i) => { const c = cols[i % 5], b = new S.Mesh(new S.SphereGeometry(.22, 6, 5), new S.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .8 })); b.position.set(x, rimY, z); g.add(b); this.lights.push(b); });
+    // a snowman on the Soap Mountain side and wreaths on the HQ
+    const sx = SOAP.x + 10, sz = SOAP.z + 10, sy = World.baseFloor(sx, sz), snowM = M(0xffffff, { roughness: .9 });
+    [[1.6, 1.6], [1.15, 4.1], [.8, 5.9]].forEach(([r, y]) => { const b = new S.Mesh(new S.SphereGeometry(r, 16, 12), snowM); b.position.set(sx, sy + y, sz); b.castShadow = true; g.add(b); });
+    const nose = new S.Mesh(new S.ConeGeometry(.15, .7, 8), M(0xff7a1a)); nose.rotation.x = Math.PI / 2; nose.position.set(sx, sy + 5.9, sz + 1); g.add(nose);
+    const hatS = new S.Mesh(new S.CylinderGeometry(.6, .6, .9, 12), M(0x111111)); hatS.position.set(sx, sy + 7, sz); g.add(hatS);
+    // snow: a box of flakes that follows the camera
+    const N = 1600, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pos[i * 3] = Math.random() * 120 - 60; pos[i * 3 + 1] = Math.random() * 60; pos[i * 3 + 2] = Math.random() * 120 - 60; }
+    const geo = new S.BufferGeometry(); geo.setAttribute('position', new S.BufferAttribute(pos, 3));
+    this.snow = new S.Points(geo, new S.PointsMaterial({ color: 0xffffff, size: .35, transparent: true, opacity: .9, depthWrite: false })); this.snow.frustumCulled = false; R.scene.add(this.snow);
+  },
+  frame(dt) {
+    if (!this.on() || !this.built) return; this.t += dt;
+    const k = Math.floor(this.t * 2); this.lights.forEach((b, i) => { b.material.emissiveIntensity = ((i + k) % 3 === 0) ? .15 : .9; });
+    if (this.bulbMats) this.bulbMats.forEach((m, i) => { m.emissiveIntensity = ((i + k) % 2) ? 1.2 : .2; });
+    if (this.star) this.star.rotation.y += dt;
+    const cam = R.cams && R.cams[0], s = this.snow; if (!cam || !s) return; const a = s.geometry.attributes.position, A = a.array;
+    s.position.set(Math.round(cam.position.x / 10) * 10, Math.max(-20, cam.position.y - 25), Math.round(cam.position.z / 10) * 10);
+    for (let i = 0; i < A.length; i += 3) { A[i + 1] -= dt * (2.2 + (i % 7) * .25); A[i] += Math.sin(this.t + i) * dt * .4; if (A[i + 1] < 0) A[i + 1] += 60; }
+    a.needsUpdate = true;
+  }
 };
 
 /* =========================== NEW BATTLEFIELDS ===========================
@@ -2192,6 +2297,7 @@ function buildDudeModel(look, scale) {
   add(new S.BoxGeometry(.05, .07, .62), gunMat, 0, 0, .18, gun); add(new S.CylinderGeometry(.015, .015, .3, 6), gunMat, 0, .02, .62, gun).rotation.x = Math.PI / 2;
   add(new S.BoxGeometry(.04, .14, .05), gunMat, 0, -.09, .12, gun);
   const muzzle = new S.Object3D(); muzzle.position.set(0, .02, .78); gun.add(muzzle);
+  if (Xmas.on()) Xmas.gunLights(gun, .78); // 🎄 every soldier's rifle gets lights too
   // legs
   const leg = (side) => {
     const hp = new S.Group(); hp.position.set(side * .09, 0, 0); hips.add(hp);
@@ -2219,6 +2325,7 @@ function buildDudeModel(look, scale) {
   const rig = { group: G, root, hips, torso, neck, head, hg, aL, aR, lL, lR, gun, muzzle, insGroup, mat, look: Object.assign({}, look), phase: 0, blend: {} };
   setInsignia(rig, look.rankShown || 0, look.insignia || 'sleeve');
   addMedals(rig, look.medals);
+  if (Xmas.on()) Xmas.hat(rig, true); // 🎄
   rig.defaultGun = gun.children.slice();
   return rig;
 }
@@ -2359,6 +2466,7 @@ function buildNestModel() {
 }
 function buildEnemyModel(type) {
   const m = type === 'croc' || type === 'alpha' ? buildCrocModel(type) : type === 'nest' ? buildNestModel() : type === 'spider' || type === 'queen' ? buildSpiderModel(type) : type === 'roach' ? buildRoachModel() : type === 'flyer' ? buildFlyerModel() : buildMouseModel(type === 'boomer' ? 'mouse' : type);
+  if (Xmas.on() && m.headG && m.kind !== 'king' && !/croc|alpha|spider|queen|roach|flyer|nest/.test(type)) Xmas.mouseHat(m.headG);
   m.group.traverse(o => { if (o.isMesh && o.geometry && o.geometry.boundingSphere === null) { o.geometry.computeBoundingSphere(); } if (o.isMesh) o.castShadow = !!(o.geometry && o.geometry.boundingSphere && o.geometry.boundingSphere.radius > .3); });
   return m;
 }
@@ -2464,6 +2572,7 @@ function buildGunModel(wk) {
   const glow = c => ({ emissive: c, emissiveIntensity: 1.4 });
   let mz = .78;
   switch (wk) {
+    case 'laserbox': { const gl = { transparent: true, opacity: .72, roughness: .15, metalness: .3 }; B(.26, .26, .3, 0x5fb8d0, 0, .04, .2, gl); B(.14, .14, .16, 0xff8a1a, 0, .04, .2, glow(0xff6a00)); for (const sx of [-1, 1]) for (const sy of [-1, 1]) B(.025, .025, .32, 0xdddddd, sx * .13, .04 + sy * .13, .2, { metalness: .9, roughness: .2 }); B(.05, .12, .06, 0x333333, 0, -.13, .1); C(.05, .06, .05, 0x888888, 0, .04, .37); mz = .4; break; }
     case 'smg': B(.06, .09, .34, 0x2b2b2b, 0, 0, .14); C(.018, .018, .16, 0x111111, 0, .02, .38); B(.04, .2, .05, 0x333333, 0, -.13, .16); B(.04, .1, .05, 0x2b2b2b, 0, -.08, .02); mz = .48; break;
     case 'bubble': Sp(.11, 0x7fd6ff, 0, .06, .05, { transparent: true, opacity: .7, roughness: .1 }); B(.05, .07, .3, 0xff7ab8, 0, 0, .25); C(.03, .05, .12, 0xff7ab8, 0, 0, .44); B(.04, .12, .05, 0xff7ab8, 0, -.09, .12); mz = .52; break;
     case 'shotgun': B(.06, .08, .3, 0x7a4a24, 0, -.01, -.02); C(.024, .024, .5, 0x222222, -.016, .025, .35); C(.024, .024, .5, 0x222222, .016, .025, .35); B(.07, .06, .14, 0x7a4a24, 0, -.02, .3); mz = .62; break;
@@ -2488,6 +2597,7 @@ function buildGunModel(wk) {
     case 'railgun': B(.07, .08, .35, 0x22262e, 0, 0, .02); B(.02, .02, .7, 0x666a72, -.03, .03, .45, { metalness: .9, roughness: .2 }); B(.02, .02, .7, 0x666a72, .03, .03, .45, { metalness: .9, roughness: .2 }); for (let i = 0; i < 4; i++) C(.05, .05, .025, 0x3fe8ff, 0, .03, .2 + i * .14, glow(0x00c8ff), 12); B(.04, .13, .05, 0x22262e, 0, -.1, .02); mz = .82; break;
     default: B(.05, .07, .62, 0x3d4d22, 0, 0, .18); C(.015, .015, .3, 0x222222, 0, .02, .62); B(.04, .14, .05, 0x2b2b2b, 0, -.09, .12); B(.05, .09, .14, 0x4f3a22, 0, -.02, -.16); mz = .78;
   }
+  if (Xmas.on()) Xmas.gunLights(g, mz); // 🎄 strung with Christmas lights
   return { g, mz };
 }
 function setGun(rig, wk) {
@@ -2606,10 +2716,12 @@ const Players = {
     const away = Mission.def && Mission.def.id !== 'patrol' && !Arena.cur && !World.inTubOuter(p.veh ? p.veh.x : p.x, p.veh ? p.veh.z : p.z) && p.y > -30;
     if (away && !p.awayHint) { p.awayHint = true; toastFor(p, '📻 A mission is on! Press T to teleport back to HQ', 5); } if (!away) p.awayHint = false;
     if (ctl.nuke) Nuke.request(p);
+    Tech.control(p, ctl);
     if (ctl.order && away) { if (p.veh) Vehicles.exit(p); const s = Game.spawnPoint(p.slot); p.x = s.x; p.y = s.y; p.z = s.z; p.vx = p.vz = p.vy = 0; p.climbing = false; p.mounted = null; FX.puff({ x: p.x, y: p.y + 1, z: p.z }, 14, FX.mats.heal, 3, .15, .8, 2); Audio_.play('pickup'); toastFor(p, '📻 Teleported back to HQ!'); }
     else if (ctl.order) Allies.cycleOrder(p);
     if (ctl.loadout && Battle.rolesOn()) UI.loadoutPanel(p);
     if (ctl.ability && !p.down) Battle.ability ? Battle.ability(p) : 0;
+    if (ctl.accuse && !p.down) Spy.accuse(p);
     if (p.down) {
       p.downT -= dt; p.state = 'down';
       if (p.downT <= 0) { p.respawnT += dt; if (p.respawnT > .1) this.respawn(p); }
@@ -2671,7 +2783,7 @@ function toastFor(p, msg, t) { if (p && p.ai) return; if (!p || Players.list.ind
 const Weapons = {
   order: Object.keys(WEAPONS),
   roleKit: { heavy: ['bazooka', 'minigun'], scout: ['sniper', 'crossbow'], demo: ['glaunch', 'ducky'] },
-  owned(p) { if (Daily.active && Daily.active.weapons) return this.order.filter(w => Daily.active.weapons.includes(w)); const kit = Battle.rolesOn() ? this.roleKit[Battle.roleOf(p)] || [] : []; return this.order.filter(w => p.char.weapons[w] > 0 || kit.includes(w)); },
+  owned(p) { if (Daily.active && Daily.active.weapons) return this.order.filter(w => Daily.active.weapons.includes(w)); const kit = Battle.rolesOn() ? this.roleKit[Battle.roleOf(p)] || [] : []; return this.order.filter(w => w === 'laserbox' ? !!p.char.laserbox : (p.char.weapons[w] > 0 || kit.includes(w))); },
   dmgMul(p, w) { return (1 + Math.max(0, (p.char.weapons[w] || 1) - 1) * .2) * (1 + p.char.perks.dmg * .08) * ((p.char.exp || {}).range ? 1.1 : 1); },
   refill(p, all) { for (const k in p.ammo) { const W = WEAPONS[k]; if (k !== 'rifle') p.ammo[k].res = Math.max(p.ammo[k].res, W.mag * 6); } p.grenades = Math.max(p.grenades, p.char.grenades); },
   update(p, ctl, dt) {
@@ -2690,6 +2802,7 @@ const Weapons = {
     if (p.c4Hold) { if (!ctl.grenadeHeld) p.c4Hold = false; ctl.grenade = false; ctl.grenadeHeld = false; }
     if (ctl.grenadeHeld && canThrow) { if (p.grenades > 0) { if (!p.gAim) p.gHold0 = now(); p.gAim = true; if (!p.gPlan || !p.gAimOn || now() - (p.gPlanT || 0) > .07) { p.gPlan = this.grenadePlan(p); p.gPlanT = now(); } p.gAimOn = true; } else if (ctl.grenade) toastFor(p, 'Out of grenades! Grab ammo boxes or visit the Armory'); }
     else if (p.gAim) { p.gAim = false; p.gAimOn = false; if (p.grenades > 0 && canThrow) { const g = this.grenadePlan(p, now() - (p.gHold0 || 0) < .22); p.grenades--; p.gAimRecent = now() + 3; Projectiles.grenade(g.o, g.v, p.key, { landFuse: .35, dmg: 130, r: 6, stick: true }); Audio_.play('thud', p); p.shootKick = 1; } }
+    if (W.lbox) { if (ctl.firePressed && !p.climbing && !p.interacting) Tech.fireBox(p); return; }
     if (W.melee) { if ((ctl.firePressed || ctl.fire) && p.fireT <= 0 && !p.climbing) { p.fireT = W.rate; p.shootKick = 1.5; p.combatT = 4; this.fire(p, p.weapon); } return; }
     if (W.charge) {
       if (ctl.fire && p.reloadT <= 0 && A.mag > 0 && !p.climbing) { p.charge = Math.min(1, (p.charge || 0) + dt); if (Math.random() < dt * 6) Audio_.play('charge_hum', p); }
@@ -2730,6 +2843,7 @@ const Weapons = {
   hitFx(p, res, kill) { p.hitT = .15; Audio_.play('hit'); FX.puff(res, 4, FX.mats.blood, 2.5, .08, .35); FX.chips(res, 3); if (kill) { p.killT = .4; Audio_.play('pop', res); } },
   /* shots go from the camera through the crosshair */
   fire(p, wk, charge) {
+    if (p.lbBeam) return; // busy holding the Laser Box
     const W = WEAPONS[wk], m = this.muzzle(p), mul = this.dmgMul(p, wk) * (charge != null ? .25 + charge * .75 : 1);
     if (!p.ai) Spy.shootAllies(p, W, mul, m);
     Audio_.play(wk === 'shotgun' || wk === 'bazooka' ? wk : wk, p); FX.shot(m, p.yaw, p.pitch, wk); p.gunKick = W.rocket || wk === 'shotgun' || wk === 'sniper' || W.charge ? 1 : W.melee ? 0 : .5;
@@ -2992,6 +3106,7 @@ const Enemies = {
     for (const a of Allies.list) if (!a.dead) t.push({ kind: 'ally', ref: a, x: a.x, y: a.y, z: a.z, r: .35 });
     for (const v of Vehicles.list) if (!v.destroyed && v.type !== 'heli' && !v.driver) t.push({ kind: 'vehicle', ref: v, x: v.x, y: v.y, z: v.z, r: 1.5 });
     for (const c of Mission.escortTargets()) t.push(c);
+    Tech.targets(t);
     return t;
   },
   update(dt) {
@@ -3115,6 +3230,7 @@ const Enemies = {
     else if (t.kind === 'ally') Allies.damage(t.ref, dmg);
     else if (t.kind === 'escort') Mission.damageEscort(t, dmg);
     else if (t.kind === 'vehicle') Vehicles.damage(t.ref, dmg);
+    else if (t.kind === 'robo') Tech.hurtRobo(t.ref, dmg);
   },
   draw(dt) {
     for (const e of this.list) {
@@ -3186,9 +3302,9 @@ const Allies = {
         if (d2(o.x, o.z, a.x, a.z) < 2.2) { a.reviveT += dt; a.state = 'interact'; if (a.reviveT > 3) { a.reviveT = 0; if (o.ref) Players.revive(o.ref); else if (o.remote) Net.queueRevive(o.remote.key); feed(a.name + ' revived their commander!', '#9fe870'); } }
       } else if (a.grunt || a.brass) { const g = Battle.allyGoal(a); gx = g.x; gz = g.z; run = g.run; }
       else if (a.guard) { gx = a.guard.x; gz = a.guard.z; }
-      else if (order === 'hold' && a.hold) { gx = a.hold.x; gz = a.hold.z; }
-      else if (order === 'charge' && tgt) { gx = tgt.x; gz = tgt.z; run = true; }
-      else if (o) {
+      else if (order === 'hold') { if (!a.hold) a.hold = { x: a.x, y: a.y, z: a.z }; gx = a.hold.x; gz = a.hold.z; }
+      else if (order === 'charge') { if (tgt) { gx = tgt.x; gz = tgt.z; run = true; } } // no mice around: stay put, don't tag along
+      else if (o && order === 'follow') {
         const sl = a.slot, ang = o.yaw + Math.PI + (sl % 2 ? 1 : -1) * (.5 + Math.floor(sl / 2) * .35), dd = 2.4 + Math.floor(sl / 2) * 1.2;
         gx = o.x - Math.sin(ang) * dd; gz = o.z - Math.cos(ang) * dd; run = d2(gx, gz, a.x, a.z) > 36;
         if (d2(o.x, o.z, a.x, a.z) > 70 * 70 || (o.y < -30) !== (a.y < -30)) { a.x = o.x + rand(-2, 2); a.z = o.z + rand(-2, 2); a.y = o.y + .5; a.vy = 0; } // catch up (they know a shortcut)
@@ -3660,7 +3776,10 @@ const Pickups = {
 const Gadgets = {
   traps: [], sentries: [],
   maxSentries(p) { return 1 + (Battle.rolesOn() && Battle.roleOf(p) === 'engineer' ? 2 : 0); },
-  lvlOf(p, kind) { if (p.ai) { let l = 1; for (const q of Players.list) l = Math.max(l, ((q.char && q.char.gadgets) || {})[kind] || 0); return l; } return ((p.char && p.char.gadgets) || {})[kind] || 0; },
+  /* sentries: the Armory goes up to the Laser Sentry (Lv3); the Quad Sentry is an upgrade bought from the Tech Lab of Bob */
+  sentryLv(c) { if (!c) return 0; const G = c.gadgets || {}; if ((G.sentry || 0) >= 4) { G.sentry = 3; c.quadsentry = 1; } if (!G.sentry && !c.quadsentry) return 0; return c.quadsentry ? 4 : Math.min(3, G.sentry || 0); },
+  lvlOf(p, kind) { if (kind === 'sentry') { if (p.ai) { let l = 1; for (const q of Players.list) l = Math.max(l, this.sentryLv(q.char)); return l; } return this.sentryLv(p.char); }
+    if (p.ai) { let l = 1; for (const q of Players.list) l = Math.max(l, ((q.char && q.char.gadgets) || {})[kind] || 0); return l; } return ((p.char && p.char.gadgets) || {})[kind] || 0; },
   trap(p) {
     if (p.veh || p.climbing || (p.ai && p.swimming)) return; if (!p.ai && Daily.active && Daily.active.noGadget) { toastFor(p, '📅 No traps in this challenge'); return; }
     const lvl = this.lvlOf(p, 'trap'); if (!lvl) { toastFor(p, '🪤 You need to buy Mouse Traps in the HQ Armory first'); return; }
@@ -3693,10 +3812,36 @@ const Gadgets = {
       if (laser) { const core = new THREE.Mesh(new THREE.SphereGeometry(.13 * k, 10, 8), glow); core.position.set(0, .22 * k, -.1 * k); head.add(core); const dish = new THREE.Mesh(new THREE.CylinderGeometry(.22 * k, .05 * k, .08 * k, 12), R.mats.chrome); dish.rotation.x = -.6; dish.position.set(0, .32 * k, -.28 * k); head.add(dish); }
       return head;
     };
-    const heads = [mkHead(0, 0, false)];
-    if (lvl >= 4) { const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, .08, 1.6), R.mats.armyMetal); arm.position.y = 1.22; g.add(arm); for (const [px, pz] of [[-.7, -.7], [.7, -.7], [-.7, .7], [.7, .7]]) heads.push(mkHead(px, pz, true)); heads.shift(); g.remove(g.children.find(c => c.type === 'Group')); }
-    const tag = nameSprite(GADGET_LV.sentry[lvl - 1].n.toUpperCase(), laser ? '#ff9a9a' : '#ffe89a'); tag.position.y = 2.2; tag.scale.set(2.4, .55, 1); g.add(tag);
-    R.scene.add(g); this.sentries.push({ x, y, z, owner: p.key, g, head: heads[0], heads, lvl, t: laser ? 70 : 50, fireT: .5, fts: heads.map(() => Math.random() * .2) }); Audio_.play('reload'); toastFor(p, '🛡️ ' + GADGET_LV.sentry[lvl - 1].n + ' deployed (' + (laser ? 70 : 50) + 's)');
+    let heads = [mkHead(0, 0, false)], quad = null;
+    if (lvl >= 4) { for (const h of heads) g.remove(h); g.children.slice().forEach(o => g.remove(o)); quad = this.quadModel(g); heads = quad.heads; }
+    const tag = nameSprite(GADGET_LV.sentry[lvl - 1].n.toUpperCase(), laser ? '#ff9a9a' : '#ffe89a'); tag.position.y = lvl >= 4 ? 3.1 : 2.2; tag.scale.set(2.4, .55, 1); g.add(tag);
+    R.scene.add(g); this.sentries.push({ x, y, z, owner: p.key, g, head: heads[0], heads, lvl, quad, t: laser ? 70 : 50, fireT: .5, fts: heads.map(() => Math.random() * .2) }); Audio_.play('reload'); toastFor(p, '🛡️ ' + GADGET_LV.sentry[lvl - 1].n + ' deployed (' + (laser ? 70 : 50) + 's)');
+  },
+  /* the Quad Sentry from Bob's lab: armored hex base, a glowing reactor column, and a spinning crown with 4 laser turrets on arms */
+  quadModel(g) {
+    const S = THREE, metal = new S.MeshStandardMaterial({ color: 0x5c6670, metalness: .85, roughness: .28 }), dark = new S.MeshStandardMaterial({ color: 0x1c2227, metalness: .7, roughness: .35 });
+    const red = new S.MeshBasicMaterial({ color: 0xff2a3a }), cyan = new S.MeshBasicMaterial({ color: 0x3ad8ff }), yel = new S.MeshStandardMaterial({ color: 0xf2c94c, roughness: .5 }), chrome = new S.MeshStandardMaterial({ color: 0xdfe4e8, metalness: .95, roughness: .12 });
+    const M = (geo, mat, x, y, z, par) => { const m = new S.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; (par || g).add(m); return m; };
+    M(new S.CylinderGeometry(.95, 1.1, .35, 6), dark, 0, .18, 0); M(new S.CylinderGeometry(.85, .95, .14, 6), metal, 0, .42, 0);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + .52, st = M(new S.BoxGeometry(.42, .18, .05), k % 2 ? yel : dark, Math.sin(a) * 1.0, .2, Math.cos(a) * 1.0); st.rotation.y = a; }
+    for (let k = 0; k < 3; k++) { const a = k / 3 * 6.28, leg = M(new S.BoxGeometry(.2, .3, .7), metal, Math.sin(a) * 1.15, .12, Math.cos(a) * 1.15); leg.rotation.y = a; M(new S.SphereGeometry(.1, 8, 6), cyan, Math.sin(a) * 1.45, .22, Math.cos(a) * 1.45); }
+    const glass = M(new S.CylinderGeometry(.28, .28, 1.1, 16, 1, true), new S.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: .55, metalness: .3, roughness: .1, side: S.DoubleSide }), 0, 1.05, 0);
+    const core = M(new S.CylinderGeometry(.14, .14, 1.0, 12), red, 0, 1.05, 0);
+    const coils = []; for (let k = 0; k < 3; k++) coils.push(M(new S.TorusGeometry(.33, .045, 6, 20), chrome, 0, .65 + k * .38, 0)); coils.forEach(c => c.rotation.x = Math.PI / 2);
+    const crown = new S.Group(); crown.position.y = 1.7; g.add(crown); M(new S.CylinderGeometry(.55, .45, .22, 8), metal, 0, 0, 0, crown);
+    const halo = M(new S.TorusGeometry(.6, .04, 6, 32), red, 0, .13, 0, crown); halo.rotation.x = Math.PI / 2;
+    const heads = [];
+    for (let k = 0; k < 4; k++) { const a = k / 4 * 6.28 + .785, ax = Math.sin(a), az = Math.cos(a);
+      const arm = M(new S.BoxGeometry(.14, .12, 1.0), dark, ax * .55, .02, az * .55, crown); arm.rotation.y = a;
+      const h = new S.Group(); h.position.set(ax * 1.05, .2, az * 1.05); crown.add(h);
+      M(new S.CylinderGeometry(.12, .16, .2, 8), metal, 0, -.12, 0, h);
+      const pod = M(new S.SphereGeometry(.22, 12, 10), metal, 0, .05, 0, h); pod.scale.set(.9, .8, 1.25);
+      M(new S.BoxGeometry(.3, .07, .2), yel, 0, .2, -.02, h);
+      for (const bx of [-.07, .07]) { const bar = M(new S.CylinderGeometry(.035, .045, .55, 8), chrome, bx, .04, .4, h); bar.rotation.x = Math.PI / 2; M(new S.SphereGeometry(.05, 6, 4), red, bx, .04, .68, h); }
+      M(new S.SphereGeometry(.06, 8, 6), cyan, 0, .14, .22, h);
+      heads.push(h); }
+    const ant = M(new S.CylinderGeometry(.025, .035, .9, 6), dark, 0, 2.25, 0); const beacon = M(new S.SphereGeometry(.1, 8, 6), red, 0, 2.72, 0);
+    return { heads, crown, core, coils, halo, beacon, glass };
   },
   update(dt) {
     this.update2(dt); if (this.remoteLures) this.remoteLures = this.remoteLures.filter(l => l.until > now());
@@ -3720,9 +3865,11 @@ const Gadgets = {
       for (let k = 0; k < heads.length && near.length; k++) { // each head takes the closest mouse nobody else is shooting yet
         let best = null, bs = 1e12; for (const e of near) { if (tg.includes(e)) continue; const sc = Math.sqrt(d2(e.x, e.z, s.x, s.z)) + (claimed.get(e) || 0) * 14; if (sc < bs) { bs = sc; best = e; } }
         if (!best) break; tg.push(best); claimed.set(best, (claimed.get(best) || 0) + 1); }
+      const Q = s.quad; if (Q) { Q.crown.rotation.y += dt * (tg.length ? .25 : .9); const pu = .5 + Math.sin(World.t * 6) * .5; Q.core.material.color.setHSL(.99, 1, .4 + pu * .2); Q.halo.material.color.setHSL(.99, 1, .35 + pu * .25); Q.coils.forEach((c, k) => c.position.y = .65 + k * .38 + Math.sin(World.t * 3 + k) * .06); Q.beacon.visible = Math.floor(World.t * 2.5) % 2 === 0; }
       heads.forEach((h, k) => {
-        const e = tg[k % Math.max(1, tg.length)]; s.fts[k] -= dt; if (!e) return; const hx = s.x + h.position.x, hz = s.z + h.position.z; h.rotation.y = Math.atan2(e.x - hx, e.z - hz);
-        if (s.fts[k] <= 0) { s.fts[k] = lvl >= 4 ? .2 : laser ? .16 : lvl >= 2 ? .16 : .24; const m = { x: hx, y: s.y + h.position.y + .05, z: hz }, d = Math.hypot(e.x - hx, e.z - hz) || 1;
+        const e = tg[k % Math.max(1, tg.length)]; s.fts[k] -= dt; if (h.userData.kick) { h.userData.kick = Math.max(0, h.userData.kick - dt * 8); h.scale.z = 1 - h.userData.kick * .15; } if (!e) { if (Q) h.rotation.y += dt * 1.5; return; }
+        const cy = Q ? Q.crown.rotation.y : 0, lx = h.position.x, lz = h.position.z, hx = s.x + (Q ? lx * Math.cos(cy) + lz * Math.sin(cy) : lx), hz = s.z + (Q ? -lx * Math.sin(cy) + lz * Math.cos(cy) : lz); h.rotation.y = Math.atan2(e.x - hx, e.z - hz) - cy;
+        if (s.fts[k] <= 0) { s.fts[k] = lvl >= 4 ? .2 : laser ? .16 : lvl >= 2 ? .16 : .24; const m = { x: hx, y: s.y + h.position.y + (Q ? 1.75 : .05), z: hz }, d = Math.hypot(e.x - hx, e.z - hz) || 1; h.userData.kick = 1;
           FX.tracer(m, { x: e.x, y: e.y + .5, z: e.z }, laser ? FX.mats.laser : null); FX.flash(m, .12); Audio_.play(laser ? 'laser' : 'smg', m); dealDamage(e, laser ? 10 : 8, s.owner, { x: (e.x - hx) / d, z: (e.z - hz) / d }); }
       });
     }
@@ -3895,6 +4042,16 @@ const Crowd = {
     const leg = mergeParts([{ g: new S.CylinderGeometry(.075, .06, .44, 6), m: partMatrix(0, -.22, 0), c: U }, { g: new S.BoxGeometry(.1, .06, .17), m: partMatrix(0, -.43, .03), c: D }]);
     this.meshes.bub = new S.InstancedMesh(new S.SphereGeometry(1, 16, 12), R.mats.bubble, 60); this.meshes.bub.frustumCulled = false; this.meshes.bub.count = 0; R.scene.add(this.meshes.bub);
     this.meshes.mouse = mk(mouse, 300, true); this.meshes.croc = mk(croc, 90, true);
+    // Santa hats for the crowd mice (only drawn at Christmas)
+    const hat = mergeParts([
+      { g: new S.ConeGeometry(.3, .62, 12), m: partMatrix(0, 1.38, .78, -.7, 0, 0), c: 0xd42a2a },
+      { g: new S.TorusGeometry(.3, .08, 6, 16), m: partMatrix(0, 1.12, .88, Math.PI / 2 - .25, 0, 0), c: 0xffffff },
+      { g: new S.SphereGeometry(.1, 8, 6), m: partMatrix(0, 1.55, .5, 0, 0, 0), c: 0xffffff }]);
+    this.meshes.hat = mk(hat, 300, false);
+    // and for the big crowd of army dudes: a Santa hat on the helmet + Christmas lights around the rifle
+    const xparts = [{ g: new S.ConeGeometry(.15, .32, 10), m: partMatrix(0, 1.24, -.03, -.35, 0, 0), c: 0xd42a2a }, { g: new S.TorusGeometry(.16, .045, 6, 14), m: partMatrix(0, 1.1, 0, Math.PI / 2, 0, 0), c: 0xffffff }, { g: new S.SphereGeometry(.05, 6, 5), m: partMatrix(0, 1.38, -.1), c: 0xffffff }];
+    const bc = [0xff3a3a, 0x3aff7a, 0x3a8aff, 0xffd84a, 0xff7ad8]; for (let i = 0; i <= 10; i++) { const a = i * 1.15; xparts.push({ g: new S.SphereGeometry(.024, 5, 4), m: partMatrix(.06 + Math.cos(a) * .05, .6 + Math.sin(a) * .055, .02 + i * .066), c: bc[i % 5] }); }
+    this.meshes.xd = mk(mergeParts(xparts), 140, false);
     this.meshes.body = mk(body, 140, true); this.meshes.legL = mk(leg, 140, false); this.meshes.legR = mk(leg, 140, false);
     this.tmp = new S.Object3D(); this.tmp.rotation.order = 'YXZ';
     this.P = new S.Object3D(); this.L = new S.Object3D(); this.Rl = new S.Object3D(); this.P.add(this.L); this.P.add(this.Rl); this.L.position.set(-.09, .46, 0); this.Rl.position.set(.09, .46, 0);
@@ -3903,7 +4060,7 @@ const Crowd = {
   tints: { mouse: [1, 1, 1], scout: [1.35, 1.28, 1.15], boomer: [1.5, .55, .45], croc: [1, 1, 1] },
   draw(dt) {
     if (!this.tmp) return;
-    const t = World.t, M = this.meshes, o = this.tmp, c = this.col; let nm = 0, nc = 0;
+    const t = World.t, M = this.meshes, o = this.tmp, c = this.col; let nm = 0, nc = 0, nh = 0, nx = 0; const xm = Xmas.on();
     for (const e of Enemies.list) {
       if (!CROWD_TYPES[e.type]) continue;
       const isC = e.type === 'croc', mesh = isC ? M.croc : M.mouse, i = isC ? nc++ : nm++; if (i >= mesh.instanceMatrix.count) continue;
@@ -3911,11 +4068,12 @@ const Crowd = {
       let y = e.y, rx = 0, rz = 0, s = sc;
       if (e.dead) { e.spinA = (e.spinA || 0) + dt * (e.spin || 10); rx = e.spinA; rz = e.spinA * .6; s = sc * clamp(1.6 - e.deadT * .7, 0, 1); }
       else { const ph = t * (8 + run) + e.id; y += Math.abs(Math.sin(ph)) * .05 * run * .3; rz = Math.sin(ph) * .06 * Math.min(run, 3); if (e.attack > 0) rx = -Math.sin(e.attack * Math.PI) * .35; if (e.state === 'emerge') rx = -.6; }
-      o.position.set(e.x, y, e.z); o.rotation.set(rx, e.yaw, rz); o.scale.setScalar(Math.max(.001, s)); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix);
+      o.position.set(e.x, y, e.z); o.rotation.set(rx, e.yaw, rz); o.scale.setScalar(Math.max(.001, s)); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); if (!isC && xm && nh < 300) M.hat.setMatrixAt(nh++, o.matrix);
       const tn = this.tints[e.type], f = e.flashT > 0 ? 3 : 1; c.setRGB(tn[0] * f, tn[1] * f, tn[2] * f); mesh.setColorAt(i, c);
     }
     let nb = 0; for (const e of Enemies.list) { if (!(e.trapT > 0) || e.dead || nb >= 60) continue; const def = ENEMY[e.type]; o.position.set(e.x, e.y + def.h * .5, e.z); o.rotation.set(0, 0, 0); o.scale.setScalar(Math.max(def.r, def.h) * 1.3 * (1 + Math.sin(t * 6 + e.id) * .04)); o.updateMatrix(); M.bub.setMatrixAt(nb++, o.matrix); }
     M.bub.count = nb; M.bub.instanceMatrix.needsUpdate = true;
+    if (M.hat) { M.hat.count = nh; M.hat.instanceMatrix.needsUpdate = true; }
     M.mouse.count = nm; M.croc.count = nc; M.mouse.instanceMatrix.needsUpdate = true; M.croc.instanceMatrix.needsUpdate = true;
     if (M.mouse.instanceColor) M.mouse.instanceColor.needsUpdate = true; if (M.croc.instanceColor) M.croc.instanceColor.needsUpdate = true;
     let nd = 0; const P = this.P;
@@ -3927,10 +4085,11 @@ const Crowd = {
       else if (a.state === 'swim') P.rotation.x = 1.2; else P.rotation.x = run > 5 ? .22 : 0;
       const s = a.dead ? clamp(2.5 - (a.deadT || 0), .001, 1) : 1; P.scale.setScalar(s);
       this.L.rotation.x = sw; this.Rl.rotation.x = -sw; P.updateMatrixWorld(true);
-      M.body.setMatrixAt(i, P.matrixWorld); M.legL.setMatrixAt(i, this.L.matrixWorld); M.legR.setMatrixAt(i, this.Rl.matrixWorld);
+      M.body.setMatrixAt(i, P.matrixWorld); if (xm) { M.xd.setMatrixAt(nx, P.matrixWorld); c.setScalar(((nx + Math.floor(t * 2)) % 2) ? 1.3 : .8); M.xd.setColorAt(nx++, c); } M.legL.setMatrixAt(i, this.L.matrixWorld); M.legR.setMatrixAt(i, this.Rl.matrixWorld);
       const uc = (UNIFORMS.find(u => u.id === a.look.uniform) || UNIFORMS[0]).c; c.setHex(uc); if (a.flashT > 0) c.setRGB(2, 2, 2);
       M.body.setColorAt(i, c); M.legL.setColorAt(i, c); M.legR.setColorAt(i, c);
     }
+    if (M.xd) { M.xd.count = nx; M.xd.instanceMatrix.needsUpdate = true; if (M.xd.instanceColor) M.xd.instanceColor.needsUpdate = true; }
     for (const k of ['body', 'legL', 'legR']) { M[k].count = nd; M[k].instanceMatrix.needsUpdate = true; if (M[k].instanceColor) M[k].instanceColor.needsUpdate = true; }
   }
 };
@@ -4033,6 +4192,9 @@ const Chat = {
 
 /* ---------------- music: a procedural marching band ---------------- */
 const Music = {
+  typed: '', init() { addEventListener('keydown', e => { if (!e.key || e.key.length !== 1) return; const el = document.activeElement; if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return; this.typed = (this.typed + e.key.toLowerCase()).slice(-3);
+    if (this.typed === 'bsm') { this.typed = ''; SAVE.settings.bossMusic = true; save(); this.start('boss'); toast('🎵 BOSS MUSIC FOREVER (type BSN to stop)'); }
+    else if (this.typed === 'bsn') { this.typed = ''; SAVE.settings.bossMusic = false; save(); this.mode = null; this.auto(); toast('🎵 Boss music off'); } }); },
   on: false, mode: null, timer: 0, next: 0, step: 0, gain: null, intensity: 0,
   hz: m => 440 * Math.pow(2, (m - 69) / 12),
   SCALE: { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] },
@@ -4046,6 +4208,7 @@ const Music = {
     sink: { bpm: 132, root: 60, sc: 'maj', mel: 72, sec: { A: [0, 3, 4, 0], B: [3, 4, 0, 5] }, order: ['A', 'A', 'B', 'A'], style: 'bouncy', vol: 1.15 },
     tank: { bpm: 88, root: 45, sc: 'min', mel: 69, sec: { A: [0, 0, 5, 4], B: [3, 3, 0, 4] }, order: ['A', 'B', 'A', 'B'], style: 'dub' },
     shower: { bpm: 112, root: 52, sc: 'min', mel: 64, sec: { A: [0, 3, 0, 3], B: [5, 6, 0, 4] }, order: ['A', 'A', 'B', 'A'], style: 'funk', vol: 1.7 },
+    xmas: { vol: 1.3, bpm: 118, root: 60, sc: 'maj', mel: 72, sec: { A: [0, 0, 3, 4], B: [3, 0, 1, 4], C: [3, 0, 4, 0] }, order: ['A', 'B', 'A', 'C'], style: 'march' },
     boss: { bpm: 168, root: 46, sc: 'min', mel: 70, sec: { A: [0, 0, 5, 6], B: [3, 3, 4, 4] }, order: ['A', 'A', 'B', 'B'], style: 'epic', hot: true }
   },
   // hand-written themes (per section, per bar: [start 16th, length, scale step above the tune's root]) so the songs are catchy and come back
@@ -4063,12 +4226,18 @@ const Music = {
       B: [[[0, 6, 3], [8, 8, 5]], [[0, 4, 7], [4, 4, 5], [8, 8, 3]], [[0, 8, 4], [8, 8, 2]], [[0, 8, 1], [8, 8, -1]]] },
     shower: { A: [[[0, 1, 7], [3, 1, 7], [6, 2, 5], [10, 1, 7], [12, 2, 9], [14, 2, 7]], [[0, 2, 8], [3, 1, 7], [6, 2, 5], [8, 4, 3], [14, 2, 2]], [[0, 1, 4], [2, 1, 4], [4, 2, 5], [6, 2, 7], [10, 2, 4], [12, 4, 0]], [[0, 2, 3], [3, 1, 3], [6, 2, 5], [8, 2, 7], [12, 4, 8]]],
       B: [[[0, 4, 9], [4, 4, 7], [8, 8, 5]], [[0, 4, 10], [4, 4, 8], [8, 8, 6]], [[0, 4, 7], [4, 2, 9], [6, 2, 10], [8, 8, 11]], [[0, 8, 11], [8, 8, 8]]] },
+    // Jingle Bells (1857, public domain)
+    xmas: { A: [[[0, 4, 2], [4, 4, 2], [8, 8, 2]], [[0, 4, 2], [4, 4, 2], [8, 8, 2]], [[0, 4, 2], [4, 4, 4], [8, 6, 0], [14, 2, 1]], [[0, 16, 2]]],
+      B: [[[0, 4, 3], [4, 4, 3], [8, 6, 3], [14, 2, 3]], [[0, 4, 3], [4, 4, 2], [8, 4, 2], [12, 2, 2], [14, 2, 2]], [[0, 4, 2], [4, 4, 1], [8, 4, 1], [12, 4, 2]], [[0, 8, 1], [8, 8, 4]]],
+      C: [[[0, 4, 3], [4, 4, 3], [8, 6, 3], [14, 2, 3]], [[0, 4, 3], [4, 4, 2], [8, 4, 2], [12, 2, 2], [14, 2, 2]], [[0, 4, 4], [4, 4, 4], [8, 4, 3], [12, 4, 1]], [[0, 16, 0]]] },
     boss: { A: [[[0, 2, 0], [2, 2, 0], [4, 2, 7], [6, 2, 0], [8, 2, 6], [10, 2, 0], [12, 4, 5]], [[0, 2, 0], [2, 2, 0], [4, 2, 7], [6, 2, 0], [8, 4, 8], [12, 4, 7]], [[0, 8, 5], [8, 4, 4], [12, 4, 2]], [[0, 8, 6], [8, 8, 8]]],
       B: [[[0, 4, 10], [4, 4, 8], [8, 4, 7], [12, 4, 5]], [[0, 4, 8], [4, 4, 7], [8, 4, 5], [12, 4, 3]], [[0, 8, 4], [8, 4, 6], [12, 4, 8]], [[0, 16, 11]]] }
   },
   // which song fits right now: bosses get the boss theme, each place has its own song
+  forced() { return !!(SAVE && SAVE.settings && SAVE.settings.bossMusic); }, /* typing BSM locks the boss theme on, BSN turns it off */
   pickMode() {
-    if (!Game.playing) return 'menu'; if (Mission.ms && Mission.ms.result) return null;
+    if (this.forced()) return 'boss';
+    if (!Game.playing) return Xmas.on() ? 'xmas' : 'menu'; if (Mission.ms && Mission.ms.result) return null;
     if (Battle.active() && (Battle.phase === 'staging' || Battle.phase === 'door')) return 'bunker';
     if (Enemies.list.some(e => !e.dead && (ENEMY[e.type].boss || 0) >= 2)) return 'boss';
     if (Arena.id) return Arena.id; return this.battleMode();
@@ -4076,7 +4245,7 @@ const Music = {
   RHY: [[[0, 4], [4, 2], [6, 2], [8, 6], [14, 2]], [[0, 2], [2, 2], [4, 4], [8, 2], [10, 2], [12, 4]], [[0, 6], [6, 2], [8, 4], [12, 4]], [[0, 3], [3, 1], [4, 4], [8, 3], [11, 1], [12, 4]], [[0, 2], [2, 2], [4, 2], [6, 2], [8, 4], [12, 4]], [[0, 4], [4, 4], [8, 2], [10, 2], [12, 2], [14, 2]]],
   battleMode() { return (Battle.active() && Battle.sc().night) || Spy.isNight() ? 'night' : 'battle'; },
   start(mode) {
-    if (!Audio_.ctx || !SAVE.settings.music) return; if (mode === 'battle') mode = this.battleMode(); if (mode === 'battle' && Arena.id) mode = Arena.id; if (this.on && this.mode === mode) return;
+    if (!Audio_.ctx || !SAVE.settings.music) return; if (this.forced()) mode = 'boss'; if (mode === 'battle') mode = this.battleMode(); if (mode === 'battle' && Arena.id) mode = Arena.id; if (mode === 'menu' && Xmas.on()) mode = 'xmas'; if (this.on && this.mode === mode) return;
     this.stop(); this.setupBus(); this.on = true; this.mode = mode || 'battle'; this.song = this.SONGS[this.mode] || this.SONGS.battle; this.step = -16 * (this.song.style === 'epic' ? 1 : 0); this.next = Audio_.ctx.currentTime + .12; this.lastMel = this.song.mel; this.melCache = {};
     if (this.gain) this.gain.gain.value = .5 * (this.song.vol || 1); if (this.dly) this.dly.delayTime.value = Math.min(1.5, 60 / this.song.bpm * .75); this.timer = setInterval(() => this.sched(), 25);
   },
@@ -4148,6 +4317,7 @@ const Music = {
     }
     const barTot = Math.floor(step / 16), s16 = step % 16, secLen = 4, secIdx = Math.floor(barTot / secLen), barIn = barTot % secLen;
     if (sg.once && secIdx >= sg.order.length) { this.stop(); return; }
+    if (Xmas.on() && this.mode !== 'victory') { if (s16 % 2 === 0) { this.noise(t, .07, 9500, 'highpass', s16 % 4 ? .03 : .05, 1, .1, .3); this.noise(t + .02, .05, 7000, 'bandpass', .025, 3, 0, -.3); } } // sleigh bells
     const secName = sg.order[secIdx % sg.order.length], deg = sg.sec[secName][barIn], ch = this.chord(deg), lastBar = barIn === secLen - 1, nextSecName = sg.order[(secIdx + 1) % sg.order.length];
     const mel = this.melody(secName, barIn, deg, lastBar && nextSecName !== secName);
     for (const [s, len, m] of mel) if (s === s16) {
@@ -4668,17 +4838,29 @@ const Yard = {
         m(new S.CylinderGeometry(.06, .06, 4, 6), M.grey, 6.4, 2, -6); const sock = m(new S.ConeGeometry(.35, 1.6, 10, 1, true), P(0xff7a1a, { side: S.DoubleSide }), 6.4, 3.8, -5.2); sock.rotation.x = Math.PI / 2;
         this.anims.push(tt => { sock.rotation.z = Math.sin(tt * 2) * .2; });
         break; }
-      case 'plant': {
-        const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12, r = 3.4 - Math.sin(t * Math.PI) * 1.4 + (t > .8 ? (t - .8) * 2 : 0); pts.push(new S.Vector2(r, t * 14)); }
-        const tower = new S.Mesh(new S.LatheGeometry(pts, 28), P(0xc8c4ba, { side: S.DoubleSide })); tower.position.set(-3, 0, -2); tower.castShadow = true; G.add(tower);
-        m(new S.SphereGeometry(3, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), P(0xd8d8d8), 3.5, 2, 2); m(new S.CylinderGeometry(3, 3, 2, 20), P(0xbdbdbd), 3.5, 1, 2);
-        m(new S.BoxGeometry(5, 3, 4), P(0x6b7a4a), 3.5, 1.5, -4);
-        const glow = m(new S.BoxGeometry(1.6, 1.6, .1), new S.MeshBasicMaterial({ color: 0x6cff3a }), 3.5, 1.4, -1.95);
-        const sym = nameSprite('☢', '#ffd23a'); sym.scale.set(3, 3, 1); sym.position.set(3.5, 5.8, 2); G.add(sym);
-        this.anims.push(tt => { glow.material.color.setHSL(.3, 1, .45 + Math.sin(tt * 3) * .15); if (Math.random() < .25) FX.puff({ x: x - 3 + rand(-1.5, 1.5), y: y + 14.5, z: z - 2 + rand(-1.5, 1.5) }, 1, FX.mats.smoke, 1.2, 1.2, 4, 2.5); });
+      case 'plant': { // the Tech Lab of Bob: a lab block with a glass dome, a satellite dish, a radio mast and bubbling tubes
+        m(new S.BoxGeometry(10, 5, 8), P(0x8a96a0, { metalness: .4, roughness: .45 }), 0, 2.5, 0);
+        m(new S.BoxGeometry(10.2, .5, 8.2), P(0x3a4650), 0, 5.2, 0);
+        const dome = m(new S.SphereGeometry(3, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new S.MeshStandardMaterial({ color: 0x9ff0ff, transparent: true, opacity: .45, roughness: .05, metalness: .2 }), -1.5, 5.4, 0);
+        const core = m(new S.IcosahedronGeometry(1, 0), new S.MeshBasicMaterial({ color: 0x3ad8ff }), -1.5, 6.6, 0);
+        for (let k = 0; k < 4; k++) { const w = m(new S.BoxGeometry(1.4, 1.2, .1), new S.MeshBasicMaterial({ color: 0x9ff0ff }), -3.5 + k * 2.3, 3, 4.05); w.userData.k = k; }
+        m(new S.CylinderGeometry(.12, .12, 7, 6), P(0x555555), 3.5, 8.5, -2.5); const dish = m(new S.SphereGeometry(1.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 3), P(0xdddddd, { side: S.DoubleSide }), 3.5, 7, 1.5); dish.rotation.x = -1.1;
+        const tubes = []; for (let k = 0; k < 3; k++) { const tb = m(new S.CylinderGeometry(.45, .45, 3, 12), new S.MeshStandardMaterial({ color: [0x6cff3a, 0xff3ad8, 0xffd84a][k], transparent: true, opacity: .75, emissive: [0x2a8a10, 0x8a1a70, 0x8a6a10][k] }), 5.6, 1.5, -2.5 + k * 1.6); tubes.push(tb); }
+        const bob = nameSprite('👨‍🔬 BOB', '#ffffff'); bob.scale.set(3, .8, 1); bob.position.set(0, 9.6, 0); G.add(bob);
+        // the Box Charger: a pedestal under a huge cone of mirrors that pours sunlight down onto the Laser Box
+        const cx = Tech.CHARGER.x - x, cz = Tech.CHARGER.z - z;
+        m(new S.CylinderGeometry(1.1, 1.4, 1.6, 16), P(0xcfd6dc, { metalness: .5, roughness: .3 }), cx, .8, cz); m(new S.CylinderGeometry(1.25, 1.25, .2, 16), P(0x3a4650), cx, 1.7, cz);
+        for (let k = 0; k < 3; k++) { const a = k / 3 * 6.28, leg = m(new S.CylinderGeometry(.1, .1, 9, 6), P(0x777777, { metalness: .7 }), cx + Math.cos(a) * 3.2, 4.5, cz + Math.sin(a) * 3.2); leg.rotation.z = Math.cos(a) * .25; leg.rotation.x = -Math.sin(a) * .25; }
+        const mirrorMat = new S.MeshStandardMaterial({ color: 0xe8f4ff, metalness: 1, roughness: .05, side: S.DoubleSide });
+        for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28, pan = m(new S.PlaneGeometry(1.6, 4.4), mirrorMat, cx + Math.cos(a) * 2.6, 8.4, cz + Math.sin(a) * 2.6); pan.lookAt(x + cx, y + 6.2, z + cz); pan.rotateX(-.25); }
+        const beam = m(new S.CylinderGeometry(.5, 1.8, 6, 16, 1, true), new S.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: .3, depthWrite: false, side: S.DoubleSide }), cx, 4.9, cz);
+        const pbox = m(new S.BoxGeometry(.9, .9, 1.1), new S.MeshStandardMaterial({ color: 0x5fb8d0, transparent: true, opacity: .72, roughness: .15, metalness: .3, emissive: 0x0a2a35 }), cx, 2.3, cz); const pcore = m(new S.BoxGeometry(.5, .5, .6), new S.MeshBasicMaterial({ color: 0xffb03a }), cx, 2.3, cz);
+        const clab = nameSprite('☀ BOX CHARGER', '#ffe9a0'); clab.scale.set(5, 1.2, 1); clab.position.set(cx, 12, cz); G.add(clab);
+        this.anims.push(tt => { const st = Tech.boxState(ME()); pbox.visible = pcore.visible = st === 'charging' || st === 'done'; beam.visible = st === 'charging'; beam.material.opacity = .22 + Math.sin(tt * 6) * .08; pcore.material.color.setHSL(.08, 1, st === 'done' ? .55 + Math.sin(tt * 4) * .1 : .25 + ((Date.now() - (ME().lbEnd || 0) + Tech.CHARGE_MS) / Tech.CHARGE_MS) * .3); });
+        this.anims.push(tt => { core.rotation.y = tt; core.rotation.x = tt * .7; core.material.color.setHSL(.53 + Math.sin(tt * 2) * .05, 1, .55); tubes.forEach((tb, k) => { tb.scale.y = 1 + Math.sin(tt * 3 + k) * .05; if (Math.random() < .08) FX.puff({ x: x + 5.6, y: y + 3.2, z: z - 2.5 + k * 1.6 }, 1, FX.mats.heal, 1, .2, 1, 1); }); });
         break; }
     }
-    label(def.icon + ' ' + def.n.toUpperCase(), id === 'plant' ? 17 : 9);
+    label(def.icon + ' ' + def.n.toUpperCase(), id === 'plant' ? 12 : 9);
   },
   update(dt) {
     const t = performance.now() / 1000; for (const f of this.anims) f(t);
@@ -4692,7 +4874,7 @@ const Nuke = {
   active: null, n: 0, objs: [], light: null,
   request(p) {
     const c = p.char; if (!Game.playing || !Mission.def) return;
-    if (!(c.nukes > 0)) { toastFor(p, (c.exp && c.exp.plant) ? '☢ No nukes — buy one at the Nuclear Power Plant (Expansion Yard)' : '☢ Build a Nuclear Power Plant in the HQ Storage Room first'); return; }
+    if (!(c.nukes > 0)) { toastFor(p, (c.exp && c.exp.plant) ? '☢ No nukes — buy one at the Tech Lab of Bob (Expansion Yard)' : '☢ Build the Tech Lab of Bob in the Expansion Yard first'); return; }
     if (this.active) { toastFor(p, '☢ A nuke is already falling!'); return; }
     if (Battle.active() && (Battle.phase === 'staging' || Battle.phase === 'door')) { toastFor(p, 'Not inside the bunker!'); return; }
     const a = Weapons.aimPoint(p, 0, true, 300); let x = a.x, z = a.z; if (a.kind === 'none' || !World.inTubOuter(x, z)) { const [fx, fz] = fwd(p.yaw); x = p.x + fx * 50; z = p.z + fz * 50; }
@@ -4820,6 +5002,258 @@ const Nuke = {
   reset() { this.active = null; if (this.bomb) R.scene.remove(this.bomb); if (this.marker) R.scene.remove(this.marker); this.marker = null; this.clearCloud(); },
   pack() { return this.active ? [this.active.id, r1(this.active.x), r1(this.active.z), r1(this.active.t)] : 0; },
   unpack(a) { if (!Array.isArray(a)) return; if (!this.active || this.active.id !== a[0]) { if (this.seenId === a[0]) return; this.seenId = a[0]; this.start({ id: a[0], x: +a[1], z: +a[2], t: +a[3], by: null }); } }
+};
+
+/* =========================== TECH LAB OF BOB ===========================
+   Bob's secret lab in the Expansion Yard sells the big toys:
+   ☢ Nuclear Bomb (B) · 🛰 Geodie (hold N to aim, let go to place) · 🕷 Robuster (H) */
+const TECH_ITEMS = [
+  { id: 'nukes', n: 'Nuclear Bomb', icon: '☢️', coins: 6000, sup: 400, max: 1, key: 'B', d: 'Press B to drop it where you aim. Kills everything nearby — friends too! Hide inside HQ.' },
+  { id: 'geodies', n: 'Geodie', icon: '🛰️', coins: 1500, sup: 120, max: 3, key: 'N', d: 'Hold N to aim, let go to place it. A laser turret on top, and a hole that spews grenades onto the spot you aimed at. Lasts 60 seconds.' },
+  { id: 'laserbox', n: 'Laser Box', icon: '🟧', coins: 9000, sup: 600, max: 1, key: 'Z', unlock: true, d: 'A glass box that fires a HUGE fiery laser for 10 seconds — it pierces everything and explodes mice and crocs. It is a weapon: press Z (or pick it in your loadout) and click to fire. Then recharge it on the Box Charger next to the lab (the mirror cone): put it on, wait 2 minutes, take it back.' },
+  { id: 'quadsentry', n: 'Quad Sentry Upgrade', icon: '🛡️', coins: 4000, sup: 250, max: 1, key: 'X', unlock: true, d: 'Upgrades ALL your sentries (X) into Quad Sentries: a glowing reactor core with a spinning crown of 4 laser turrets, each shooting a different mouse. You need a Laser Sentry from the Armory first.' },
+  { id: 'robusters', n: 'Robuster', icon: '🕷️', coins: 5000, sup: 350, max: 1, key: 'H', d: 'Press H to deploy a giant robot spider with 1000 armor. It hunts mice and crocs with a laser sentry and two sniper arms that NEVER miss. Lasts until it gets destroyed.' }
+];
+const Tech = {
+  geodies: [], robos: [], aimRing: null,
+  has(c) { return !!(c && c.exp && c.exp.plant); },
+  reset() { for (const p of Players.list) this.endBeam(p, true); for (const g of this.geodies) R.scene.remove(g.g); for (const r of this.robos) R.scene.remove(r.g); this.geodies = []; this.robos = []; if (this.aimRing) this.aimRing.visible = false; },
+  buy(p, id) {
+    const it = TECH_ITEMS.find(i => i.id === id), c = p.char; if (!it) return; const co = PRICE(it.coins), su = PRICE(it.sup);
+    if ((c[id] || 0) >= it.max) { toastFor(p, 'You can only carry ' + it.max + ' ' + it.n + (it.max > 1 ? 's' : '')); return; }
+    if (id === 'quadsentry' && Gadgets.sentryLv(c) < 3) { toastFor(p, '🛡️ Upgrade your sentry to the Laser Sentry in the HQ Armory first'); return; }
+    if (c.coins < co || c.supplies < su) { toastFor(p, it.n + ' costs ' + co + '🪙 + ' + su + '📦 — you need more'); return; }
+    c.coins -= co; c.supplies -= su; c[id] = (c[id] || 0) + 1; save(); Audio_.play(id === 'nukes' ? 'alarm' : 'reload'); banner(it.icon + ' ' + it.n.toUpperCase() + ' ACQUIRED — PRESS ' + it.key + (id === 'quadsentry' ? ' — ALL YOUR SENTRIES ARE NOW QUADS' : '') + (id === 'geodies' ? ' (HOLD TO AIM)' : ''), 3);
+  },
+  /* ---------------- controls ---------------- */
+  control(p, ctl) {
+    if (p.ai || p.down || !Game.playing) return; const c = p.char;
+    // Geodie: hold N to aim, let go to place
+    if (ctl.geodie) {
+      if (!(c.geodies > 0)) { if (!p.geoWarn) { p.geoWarn = 1; toastFor(p, this.has(c) ? '🛰 No Geodies — buy some at the Tech Lab of Bob' : '🛰 Build the Tech Lab of Bob (Expansion Yard) first'); } return; }
+      const a = Weapons.aimPoint(p, 0, true, 90); p.geoAim = { x: a.x, y: a.kind === 'none' ? World.ground(a.x, a.z, p.y + 20).h : a.y, z: a.z };
+      const d = Math.hypot(p.geoAim.x - p.x, p.geoAim.z - p.z); if (d > 70) { p.geoAim.x = p.x + (p.geoAim.x - p.x) / d * 70; p.geoAim.z = p.z + (p.geoAim.z - p.z) / d * 70; p.geoAim.y = World.ground(p.geoAim.x, p.geoAim.z, p.y + 20).h; }
+      this.ring(p.geoAim); return;
+    }
+    p.geoWarn = 0;
+    if (p.geoAim) { const t = p.geoAim; p.geoAim = null; if (this.aimRing) this.aimRing.visible = false; if (c.geodies > 0) { c.geodies--; save(); this.placeGeodie(p, t); } }
+    if (ctl.laserbox && p.char.laserbox) { if (p.weapon === 'laserbox') p.weapon = p.lbPrev && p.lbPrev !== 'laserbox' ? p.lbPrev : 'rifle'; else { p.lbPrev = p.weapon; p.weapon = 'laserbox'; toastFor(p, '🟧 Laser Box out — click to fire'); } } /* Z pulls out the Laser Box (or puts it away) */
+    if (ctl.robuster) {
+      if (!(c.robusters > 0)) { toastFor(p, this.has(c) ? '🕷 No Robuster — buy one at the Tech Lab of Bob' : '🕷 Build the Tech Lab of Bob (Expansion Yard) first'); return; }
+      c.robusters--; save(); const [fx, fz] = fwd(p.yaw); this.deployRobo(p, p.x + fx * 4, p.z + fz * 4);
+    }
+  },
+  ring(t) {
+    if (!this.aimRing) { const S = THREE, g = new S.Group(); const r = new S.Mesh(new S.RingGeometry(4.2, 5, 40), new S.MeshBasicMaterial({ color: 0x3ad8ff, transparent: true, opacity: .8, side: S.DoubleSide, depthWrite: false })); r.rotation.x = -Math.PI / 2; g.add(r);
+      const s = nameSprite('🛰 GEODIE TARGET', '#9ff0ff'); s.scale.set(6, 1.4, 1); s.position.y = 3; g.add(s); R.scene.add(g); this.aimRing = g; }
+    this.aimRing.visible = true; this.aimRing.position.set(t.x, t.y + .2, t.z);
+  },
+  /* ---------------- Geodie ---------------- */
+  placeGeodie(p, t) {
+    const S = THREE, [fx, fz] = fwd(p.yaw), x = p.x + fx * 1.8, z = p.z + fz * 1.8, y = Math.max(World.ground(x, z, p.y + 2).h, World.water(x, z, 50) - .05), g = new S.Group();
+    const metal = new S.MeshStandardMaterial({ color: 0x55606b, metalness: .85, roughness: .28 }), dark = new S.MeshStandardMaterial({ color: 0x1c2227, metalness: .7, roughness: .35 });
+    const glow = new S.MeshBasicMaterial({ color: 0x3ad8ff }), hot = new S.MeshBasicMaterial({ color: 0xff7a1a }), yel = new S.MeshStandardMaterial({ color: 0xf2c94c, roughness: .5 });
+    // armored hexagon base with hazard stripes and a ring of glowing blue lights
+    const base = new S.Mesh(new S.CylinderGeometry(1.35, 1.6, .7, 6), dark); base.position.y = .35; base.castShadow = true; g.add(base);
+    const plate = new S.Mesh(new S.CylinderGeometry(1.2, 1.35, .25, 6), metal); plate.position.y = .82; g.add(plate);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + .52, st = new S.Mesh(new S.BoxGeometry(.5, .3, .08), k % 2 ? yel : dark); st.position.set(Math.cos(a) * 1.45, .38, Math.sin(a) * 1.45); st.lookAt(x, y + .38, z); st.position.set(Math.cos(a) * 1.45, .38, Math.sin(a) * 1.45); g.add(st); }
+    const ring = new S.Mesh(new S.TorusGeometry(1.42, .06, 6, 36), glow); ring.rotation.x = Math.PI / 2; ring.position.y = .72; g.add(ring);
+    // a belt of grenades waiting around the base
+    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28, gr = new S.Mesh(new S.SphereGeometry(.16, 8, 6), new S.MeshStandardMaterial({ color: 0x3f5a28, roughness: .6 })); gr.position.set(Math.cos(a) * 1.0, 1.05, Math.sin(a) * 1.0); g.add(gr); }
+    // the mortar: a big finned barrel aimed at your target, glowing vents, a fiery mouth
+    const yawToT = Math.atan2(t.x - x, t.z - z), aimG = new S.Group(); aimG.position.y = 1; aimG.rotation.y = yawToT; g.add(aimG);
+    const cradle = new S.Mesh(new S.BoxGeometry(1.1, .5, .9), metal); cradle.position.y = .25; aimG.add(cradle);
+    const mortar = new S.Group(); mortar.position.set(0, .55, 0); mortar.rotation.x = -.75; aimG.add(mortar);
+    const tube = new S.Mesh(new S.CylinderGeometry(.38, .5, 2, 16), dark); tube.rotation.x = Math.PI / 2; tube.position.z = .7; mortar.add(tube);
+    for (let k = 0; k < 3; k++) { const band = new S.Mesh(new S.TorusGeometry(.47 - k * .04, .05, 6, 20), metal); band.position.z = .1 + k * .6; mortar.add(band); }
+    for (let k = 0; k < 4; k++) { const fin = new S.Mesh(new S.BoxGeometry(.06, .5, .8), metal); fin.position.set(Math.cos(k * 1.57) * .5, Math.sin(k * 1.57) * .5, .2); fin.rotation.z = k * 1.57; mortar.add(fin); }
+    const vents = []; for (let k = 0; k < 3; k++) { const v = new S.Mesh(new S.BoxGeometry(.5, .06, .1), hot); v.position.set(0, .45, .2 + k * .3); mortar.add(v); vents.push(v); }
+    const hole = new S.Mesh(new S.CircleGeometry(.33, 16), hot); hole.position.z = 1.71; mortar.add(hole);
+    // laser turret on a swivel arm with a glowing coil and a long barrel
+    const post = new S.Mesh(new S.CylinderGeometry(.12, .16, 1.4, 8), metal); post.position.set(0, 1.6, -.75); g.add(post);
+    const head = new S.Group(); head.position.set(0, 2.35, -.75); g.add(head);
+    const hb = new S.Mesh(new S.SphereGeometry(.38, 14, 10), metal); hb.scale.set(1, .8, 1.2); head.add(hb);
+    const coil = new S.Mesh(new S.TorusGeometry(.2, .05, 6, 16), glow); coil.position.z = .45; head.add(coil);
+    const bar = new S.Mesh(new S.CylinderGeometry(.05, .07, 1, 8), dark); bar.rotation.x = Math.PI / 2; bar.position.z = .8; head.add(bar);
+    const tip = new S.Mesh(new S.SphereGeometry(.09, 8, 6), new S.MeshBasicMaterial({ color: 0xff3a6a })); tip.position.z = 1.32; head.add(tip);
+    const eye = new S.Mesh(new S.SphereGeometry(.1, 8, 6), glow); eye.position.set(0, .12, .4); head.add(eye);
+    // a little spinning radar dish
+    const radar = new S.Group(); radar.position.set(.85, 1.6, -.5); g.add(radar); const rp = new S.Mesh(new S.CylinderGeometry(.04, .04, .6, 6), metal); rp.position.y = -.15; radar.add(rp);
+    const dish = new S.Mesh(new S.SphereGeometry(.35, 12, 6, 0, Math.PI * 2, 0, Math.PI / 3), new S.MeshStandardMaterial({ color: 0xdddddd, metalness: .6, roughness: .3, side: S.DoubleSide })); dish.rotation.x = -1.2; dish.position.y = .15; radar.add(dish);
+    // a dotted hologram line from the mortar to the target
+    const holo = []; for (let k = 1; k <= 8; k++) { const f = k / 9, hx = x + (t.x - x) * f, hz = z + (t.z - z) * f, hy = y + 2 + (t.y - y - 2) * f + Math.sin(f * Math.PI) * 6; const d = new S.Mesh(new S.SphereGeometry(.12, 6, 4), new S.MeshBasicMaterial({ color: 0x3ad8ff, transparent: true, opacity: .6 })); d.position.set(hx - x, hy - y, hz - z); g.add(d); holo.push(d); }
+    const lbl = nameSprite('🛰 GEODIE 60s', '#9ff0ff'); lbl.scale.set(4, 1, 1); lbl.position.y = 3.4; g.add(lbl);
+    g.position.set(x, y, z); R.scene.add(g);
+    this.geodies.push({ g, head, lbl, hole, mortar, vents, ring, radar, coil, holo, recoil: 0, x, y, z, tx: t.x, ty: t.y, tz: t.z, t: 60, fireT: .3, gT: 1, owner: p.key, yaw: yawToT });
+    Audio_.play('reload'); toastFor(p, '🛰 Geodie deployed — lobbing grenades onto your target for 60s');
+  },
+  /* ---------------- Robuster ---------------- */
+  deployRobo(p, x, z) {
+    const S = THREE, g = new S.Group(), body = new S.Group(); g.add(body);
+    const metal = new S.MeshStandardMaterial({ color: 0x6b7680, metalness: .8, roughness: .3 }), dark = new S.MeshStandardMaterial({ color: 0x2a3036, metalness: .7, roughness: .35 }), red = new S.MeshBasicMaterial({ color: 0xff2a2a });
+    // one big metal ball…
+    const ball = new S.Mesh(new S.SphereGeometry(2.3, 28, 20), metal); ball.castShadow = true; body.add(ball);
+    const band = new S.Mesh(new S.TorusGeometry(2.32, .14, 8, 32), dark); band.rotation.x = Math.PI / 2; body.add(band);
+    // a visor slit with a scanning red eye
+    const bvis = new S.Mesh(new S.BoxGeometry(2.2, .45, .5), dark); bvis.position.set(0, .35, 2.0); body.add(bvis);
+    const eye = new S.Mesh(new S.SphereGeometry(.24, 12, 10), red); eye.position.set(0, .35, 2.25); body.add(eye);
+    // armor plates with rivets, hazard stripes, glowing blue vents, an antenna and two exhaust pipes
+    const plateM = new S.MeshStandardMaterial({ color: 0x7a8690, metalness: .85, roughness: .25 }), stripe = new S.MeshStandardMaterial({ color: 0xf2c94c, roughness: .5 }), blue = new S.MeshBasicMaterial({ color: 0x3ad8ff }), rivM = new S.MeshStandardMaterial({ color: 0x2a3036, metalness: .9 });
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + .26, pl = new S.Mesh(new S.SphereGeometry(2.38, 10, 6, a, .7, .55, .75), plateM); body.add(pl);
+      for (let q = 0; q < 3; q++) { const rv = new S.Mesh(new S.SphereGeometry(.07, 6, 4), rivM), aa = a + .1 + q * .25, ph = 1.2; rv.position.set(Math.sin(aa) * Math.sin(ph) * 2.42, Math.cos(ph) * 2.42, Math.cos(aa) * Math.sin(ph) * 2.42); body.add(rv); } }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28, st = new S.Mesh(new S.BoxGeometry(.45, .3, .1), k % 2 ? stripe : dark); st.position.set(Math.sin(a) * 2.3, -.05, Math.cos(a) * 2.3); st.rotation.y = a; body.add(st); }
+    const vents = []; for (const sx of [-1, 1]) for (let q = 0; q < 3; q++) { const v = new S.Mesh(new S.BoxGeometry(.08, .35, .5), blue); v.position.set(sx * 2.25, .9 - q * .45, -.6); v.rotation.z = sx * .4; body.add(v); vents.push(v); }
+    const ant = new S.Mesh(new S.CylinderGeometry(.04, .06, 2.4, 6), dark); ant.position.set(-1, 2.9, -1.2); body.add(ant); const antTip = new S.Mesh(new S.SphereGeometry(.13, 8, 6), new S.MeshBasicMaterial({ color: 0xff2a2a })); antTip.position.set(-1, 4.15, -1.2); body.add(antTip);
+    const exh = []; for (const sx of [-.7, .7]) { const pipe = new S.Mesh(new S.CylinderGeometry(.2, .25, 1.2, 10), dark); pipe.position.set(sx, 1.6, -1.95); pipe.rotation.x = -.5; body.add(pipe); const rim = new S.Mesh(new S.TorusGeometry(.2, .05, 6, 12), plateM); rim.position.set(sx, 2.12, -2.25); rim.rotation.x = Math.PI / 2 - .5; body.add(rim); exh.push({ x: sx, y: 2.2, z: -2.3 }); }
+    const logo = nameSprite('BOB INDUSTRIES', '#ffd84a'); logo.scale.set(2.6, .55, 1); logo.position.set(0, -.75, 2.3); body.add(logo);
+    // …with 4 hulking legs, one out of each side, ending in sharp points (hip → upper leg → knee → lower leg → spike)
+    const legs = []; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, hip = new S.Group(); hip.rotation.y = a; body.add(hip);
+      const sh = new S.Mesh(new S.SphereGeometry(.8, 12, 10), dark); sh.position.set(0, -.2, 2.05); hip.add(sh);
+      const up = new S.Group(); up.position.set(0, -.2, 2.1); hip.add(up); // lifts the whole leg
+      const th = new S.Mesh(new S.CylinderGeometry(.6, .5, 3, 10), metal); th.rotation.x = 1.05; th.position.set(0, .7, 1.3); th.castShadow = true; up.add(th);
+      const knee = new S.Group(); knee.position.set(0, 1.4, 2.6); up.add(knee); const kb = new S.Mesh(new S.SphereGeometry(.6, 10, 8), dark); knee.add(kb); const kg = new S.Mesh(new S.TorusGeometry(.62, .07, 6, 16), new S.MeshBasicMaterial({ color: 0x3ad8ff })); kg.rotation.y = Math.PI / 2; knee.add(kg);
+      const pis = new S.Mesh(new S.CylinderGeometry(.12, .12, 2.2, 6), new S.MeshStandardMaterial({ color: 0xc8ccd0, metalness: .95, roughness: .15 })); pis.rotation.x = 1.05; pis.position.set(0, 1.35, 1.0); up.add(pis); // hydraulic piston
+      const sh2 = new S.Mesh(new S.CylinderGeometry(.5, .32, 3.4, 10), metal); sh2.rotation.x = -.42; sh2.position.set(0, -1.6, .7); sh2.castShadow = true; knee.add(sh2);
+      const spike = new S.Mesh(new S.ConeGeometry(.33, 1.4, 10), dark); spike.rotation.x = Math.PI - .42; spike.position.set(0, -3.75, 1.6); knee.add(spike); // pointed end
+      legs.push({ hip, up, knee, a, ph: i % 2 ? Math.PI : 0 }); }
+    // laser turret on top: a turning base, a tilting armored head and two long barrels with glowing tips
+    const tur = new S.Group(); tur.position.y = 2.15; body.add(tur);
+    const tb = new S.Mesh(new S.CylinderGeometry(1, 1.15, .45, 18), dark); tur.add(tb); const ring = new S.Mesh(new S.TorusGeometry(1.02, .08, 6, 24), metal); ring.rotation.x = Math.PI / 2; ring.position.y = .2; tur.add(ring);
+    const head = new S.Group(); head.position.y = .75; tur.add(head);
+    const hd = new S.Mesh(new S.SphereGeometry(.75, 16, 12, 0, Math.PI * 2, 0, Math.PI / 1.6), metal); hd.scale.set(1, .8, 1.2); head.add(hd);
+    const visor = new S.Mesh(new S.BoxGeometry(.9, .18, .2), new S.MeshBasicMaterial({ color: 0xff3a6a })); visor.position.set(0, .15, .8); head.add(visor);
+    const barrels = []; for (const sx of [-.28, .28]) { const bg = new S.Group(); bg.position.set(sx, 0, .7); head.add(bg); const b = new S.Mesh(new S.CylinderGeometry(.09, .12, 1.8, 10), dark); b.rotation.x = Math.PI / 2; b.position.z = .9; bg.add(b);
+      const tip = new S.Mesh(new S.SphereGeometry(.13, 8, 6), new S.MeshBasicMaterial({ color: 0xff3a6a })); tip.position.z = 1.85; bg.add(tip); barrels.push(bg); }
+    // two spindly sniper arms: shoulder (turns) → long thin upper arm → elbow (tilts) → sniper
+    const arms = []; for (const side of [-1, 1]) { const sh = new S.Group(); sh.position.set(side * 2.05, .9, .3); body.add(sh); const sj = new S.Mesh(new S.SphereGeometry(.22, 8, 6), dark); sh.add(sj);
+      const ua = new S.Mesh(new S.CylinderGeometry(.06, .06, 2.4, 6), metal); ua.rotation.z = side * -.75; ua.position.set(side * .82, .9, 0); sh.add(ua);
+      const el = new S.Group(); el.position.set(side * 1.65, 1.8, 0); sh.add(el); const ej = new S.Mesh(new S.SphereGeometry(.14, 8, 6), dark); el.add(ej);
+      const fa = new S.Mesh(new S.CylinderGeometry(.05, .05, 1.2, 6), metal); fa.rotation.x = Math.PI / 2; fa.position.z = .55; el.add(fa);
+      const gun = new S.Group(); gun.position.set(0, .12, 1.1); el.add(gun); const gb = new S.Mesh(new S.BoxGeometry(.16, .2, 1), dark); gun.add(gb);
+      const brl = new S.Mesh(new S.CylinderGeometry(.035, .035, 1.8, 8), dark); brl.rotation.x = Math.PI / 2; brl.position.z = 1.3; gun.add(brl);
+      const scope = new S.Mesh(new S.CylinderGeometry(.06, .06, .45, 8), metal); scope.rotation.x = Math.PI / 2; scope.position.set(0, .18, .2); gun.add(scope);
+      arms.push({ sh, el, gun, side, yaw: 0, pitch: 0, kick: 0, sway: Math.random() * 6 }); }
+    const lbl = nameSprite('🕷 ROBUSTER 1000', '#ffd84a'); lbl.scale.set(6, 1.4, 1); lbl.position.y = 6; g.add(lbl);
+    const y = World.ground(x, z, p.y + 3).h; g.position.set(x, y + 2.9, z); R.scene.add(g);
+    this.robos.push({ g, body, tur, head, barrels, eye, vents, antTip, exh, arms, legs, lbl, turYaw: 0, turPitch: 0, kickT: 0, barrelN: 0, x, y, z, yaw: p.yaw, r: 2.6, hp: 1000, maxHp: 1000, owner: p.key, fireT: 0, sn: [.5, 1.2], phase: 0, lastHp: 1000 });
+    banner('🕷 ROBUSTER DEPLOYED!', 3); Audio_.play('charge_hum');
+  },
+  /* ---------------- Laser Box ---------------- */
+  CHARGE_MS: 120000, CHARGER: { x: 76, z: -30 },
+  boxState(c) { if (!c.laserbox) return 'none'; const s = c.lbState || 'ready'; if (s === 'charging' && Date.now() >= (c.lbEnd || 0)) return 'done'; return s; },
+  chargerInteract(p, add) {
+    const c = p.char; if (!this.has(c) || !c.laserbox) return; const d = Math.hypot(p.x - this.CHARGER.x, p.z - this.CHARGER.z); if (d > 3.8 || Math.abs(p.y - YARD.y) > 2.5) return;
+    const st = this.boxState(c);
+    if (st === 'empty') add('boxcharge', d, '🟧 put the Laser Box on the charger');
+    else if (st === 'charging') add('boxwait', d, '☀ charging… ' + Math.ceil(((c.lbEnd || 0) - Date.now()) / 1000) + 's left');
+    else if (st === 'done') add('boxtake', d, '🟧 take the fully charged Laser Box');
+    else add('boxwait', d, '🟧 your Laser Box is charged — press Z to fire it');
+  },
+  chargerUse(p, kind) {
+    const c = p.char;
+    if (kind === 'boxcharge') { c.lbState = 'charging'; c.lbEnd = Date.now() + PRICE(1) * 0 + this.CHARGE_MS; save(); Audio_.play('charge_hum'); toastFor(p, '☀ The mirrors focus the sunlight… back in 2 minutes'); }
+    if (kind === 'boxtake') { c.lbState = 'ready'; save(); Audio_.play('reload'); banner('🟧 LASER BOX CHARGED — PRESS Z TO FIRE', 3); }
+  },
+  fireBox(p) {
+    const c = p.char; if (p.lbBeam) return;
+    if (!c.laserbox) { toastFor(p, this.has(c) ? '🟧 Buy the Laser Box at the Tech Lab of Bob' : '🟧 Build the Tech Lab of Bob (Expansion Yard) first'); return; }
+    const st = this.boxState(c);
+    if (st !== 'ready') { toastFor(p, st === 'empty' ? '🟧 The Laser Box is empty — put it on the Box Charger by the lab' : st === 'charging' ? '☀ Still charging: ' + Math.ceil(((c.lbEnd || 0) - Date.now()) / 1000) + 's' : '🟧 It\'s charged — go take it off the charger'); return; }
+    c.lbState = 'empty'; save();
+    const S = THREE, g = new S.Group();
+    const glass = new S.MeshStandardMaterial({ color: 0x5fb8d0, transparent: true, opacity: .72, roughness: .15, metalness: .3, emissive: 0x0a2a35 }), edge = new S.MeshStandardMaterial({ color: 0xdddddd, metalness: .9, roughness: .2 });
+    const bx = new S.Mesh(new S.BoxGeometry(.9, .9, 1.1), glass); g.add(bx); const core = new S.Mesh(new S.BoxGeometry(.5, .5, .6), new S.MeshBasicMaterial({ color: 0xffb03a })); g.add(core);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const e = new S.Mesh(new S.BoxGeometry(.06, .06, 1.12), edge); e.position.set(sx * .45, sy * .45, 0); g.add(e); }
+    const lid = new S.Group(); lid.position.set(0, .45, .55); g.add(lid); const ld = new S.Mesh(new S.BoxGeometry(.9, .9, .05), glass); ld.position.y = -.45; lid.add(ld); // the front flips open
+    /* the beam: a red outer flame, an orange middle, a white-hot core, and fire licks racing along it */
+    const L = 160, tubeOf = (r, mat) => { const m = new S.Mesh(new S.CylinderGeometry(r, r, L, 20, 1, true), mat); m.geometry.rotateX(Math.PI / 2); m.geometry.translate(0, 0, L / 2); m.position.z = .55; g.add(m); return m; };
+    const beam = tubeOf(.62, new S.MeshBasicMaterial({ color: 0xff2a00, transparent: true, opacity: .55, depthWrite: false }));
+    const mid = tubeOf(.4, new S.MeshBasicMaterial({ color: 0xff8a10, transparent: true, opacity: .85, depthWrite: false }));
+    const inner = tubeOf(.18, new S.MeshBasicMaterial({ color: 0xfff2a0 }));
+    const lickGeo = new S.SphereGeometry(.5, 8, 6), licks = [];
+    for (let k = 0; k < 40; k++) { const mat = new S.MeshBasicMaterial({ color: [0xff3a00, 0xff7a10, 0xffb020, 0xffe060][k % 4], transparent: true, opacity: .9, depthWrite: false }), f = new S.Mesh(lickGeo, mat); f.userData = { z: Math.random() * 60, a: Math.random() * 6.28, r: .3 + Math.random() * .5, s: .5 + Math.random() * .8 }; g.add(f); licks.push(f); }
+    R.scene.add(g);
+    bx.visible = core.visible = lid.visible = false; g.children.forEach(o => { if (o.geometry && o.geometry.type === 'BoxGeometry' && o !== bx && o !== core) o.visible = false; }); /* the box is in your hands */
+    p.lbBeam = { g, lid, beam, mid, inner, licks, core, t: 10, L, sndT: 0 }; banner('🟧🔥 LASER BOX!!! 🔥🟧', 2); Audio_.play('bazooka', p); Game.shake && Game.shake(p, 3);
+  },
+  endBeam(p, silent) { const b = p && p.lbBeam; if (!b) return; R.scene.remove(b.g); p.lbBeam = null; if (!silent) toastFor(p, '🟧 Laser Box empty — recharge it on the Box Charger by the lab'); },
+  updateBeam(p, dt) {
+    const b = p.lbBeam; if (!b) return; b.t -= dt; if (b.t <= 0 || p.down || !Game.playing || p.weapon !== 'laserbox') { if (b.t > 0 && p.weapon !== 'laserbox' && Game.playing) b.t = 0; this.endBeam(p, !Game.playing); return; }
+    const d = dir3(p.yaw, p.pitch), [fx, fz] = fwd(p.yaw), o = { x: p.x + fx * 1.1, y: p.y + 1.15, z: p.z + fz * 1.1 };
+    b.g.position.set(o.x, o.y, o.z); b.g.lookAt(o.x + d[0], o.y + d[1], o.z + d[2]);
+    const open = 1; b.lid.rotation.x = -open * 1.9; const on = open >= 1; b.beam.visible = b.mid.visible = b.inner.visible = on; for (const f of b.licks) f.visible = on;
+    const fl = .85 + Math.random() * .3; b.beam.scale.set(fl, fl, 1); b.mid.scale.set(1.15 - fl * .2, 1.15 - fl * .2, 1); b.inner.scale.set(1.2 - fl * .3, 1.2 - fl * .3, 1); b.beam.material.color.setHSL(.01 + Math.random() * .03, 1, .5); b.mid.material.color.setHSL(.07 + Math.random() * .03, 1, .55);
+    for (const f of b.licks) { const u = f.userData; u.z += dt * 45 * u.s; u.a += dt * 7; if (u.z > 60) { u.z = Math.random() * 3; u.r = .3 + Math.random() * .5; } const life = 1 - u.z / 60; f.position.set(Math.cos(u.a) * u.r, Math.sin(u.a) * u.r, .6 + u.z); const sc = (.4 + Math.random() * .5) * (.4 + life); f.scale.set(sc, sc, sc * 2.2); f.material.opacity = .9 * life; } b.core.material.color.setHSL(.1, 1, .5 + Math.random() * .2);
+    if (!on) return; b.sndT -= dt; if (b.sndT <= 0) { b.sndT = .12; Audio_.play('laser', p); } if (Math.random() < dt * 8 && Game.shake) Game.shake(p, .6);
+    // burn everything along the beam (it goes straight through walls, mice and crocs)
+    const s = { x: o.x + d[0] * .55, y: o.y + d[1] * .55, z: o.z + d[2] * .55 }; let booms = 0;
+    for (const e of Enemies.list) { if (e.dead) continue; const def = ENEMY[e.type], ex = e.x - s.x, ey = e.y + def.h * .5 - s.y, ez = e.z - s.z, t = ex * d[0] + ey * d[1] + ez * d[2]; if (t < 0 || t > b.L) continue;
+      const px = ex - d[0] * t, py = ey - d[1] * t, pz = ez - d[2] * t; if (Math.hypot(px, py, pz) > .55 + def.r) continue;
+      if (def.boss) dealDamage(e, 420 * dt, p.key); else { dealDamage(e, 99999, p.key); if (booms++ < 3) FX.explosion({ x: e.x, y: e.y + .4, z: e.z }, 2.2); } }
+    if (Math.random() < .6) { const t = Math.random() * 60; FX.puff({ x: s.x + d[0] * t, y: s.y + d[1] * t, z: s.z + d[2] * t }, 1, FX.mats.spark, 2, .2, .3, 1); }
+  },
+  hurtRobo(r, dmg) { if (r.dead) return; r.hp -= dmg * .5; /* thick armor plates: mice only do half damage */ if (r.hp <= 0) { r.dead = true; FX.explosion({ x: r.x, y: r.y + 2, z: r.z }, 6); Audio_.play('boom', r); banner('💥 YOUR ROBUSTER WAS DESTROYED!', 3); R.scene.remove(r.g); this.robos = this.robos.filter(q => q !== r); } },
+  targets(t) { for (const r of this.robos) if (!r.dead) t.push({ kind: 'robo', ref: r, x: r.x, y: r.y, z: r.z, r: 2.4 }); },
+  nearest(x, y, z, range, dy) { let best = null, bd = range * range; for (const e of Enemies.list) { if (e.dead || Math.abs(e.y - y) > (dy || 10) || e.y < -30 || !(World.inTubOuter(e.x, e.z) || Arena.has(e.x, e.z))) continue; /* only things inside the battlefield */ const d = d2(e.x, e.z, x, z); if (d < bd) { bd = d; best = e; } } return best; },
+  laser(from, e, dmg, owner) { FX.tracer(from, { x: e.x, y: e.y + .5, z: e.z }, FX.mats.laser); Audio_.play('laser', from); dealDamage(e, dmg, owner); },
+  /* ---------------- every frame ---------------- */
+  update(dt) {
+    for (const p of Players.list) this.updateBeam(p, dt);
+    for (let i = this.geodies.length - 1; i >= 0; i--) {
+      const G = this.geodies[i]; G.t -= dt;
+      if (G.t <= 0) { FX.puff({ x: G.x, y: G.y + 1, z: G.z }, 10, FX.mats.smoke, 2, .2, .8, 1); R.scene.remove(G.g); this.geodies.splice(i, 1); continue; }
+      if (Math.floor(G.t) !== Math.floor(G.t + dt)) { G.g.remove(G.lbl); G.lbl = nameSprite('🛰 GEODIE ' + Math.ceil(G.t) + 's', '#9ff0ff'); G.lbl.scale.set(4, 1, 1); G.lbl.position.y = 3.4; G.g.add(G.lbl); }
+      G.hole.material.color.setHSL(.07, 1, .45 + Math.sin(World.t * 8) * .15); G.vents.forEach((v, k) => v.material.color.setHSL(.06, 1, .35 + Math.max(0, Math.sin(World.t * 6 - k)) * .3));
+      G.radar.rotation.y += dt * 3; G.coil.rotation.z += dt * 6; G.ring.material.color.setHSL(.53, 1, .45 + Math.sin(World.t * 3) * .12); G.holo.forEach((d, k) => d.material.opacity = .25 + Math.max(0, Math.sin(World.t * 5 - k * .7)) * .6);
+      G.recoil = Math.max(0, G.recoil - dt * 4); G.mortar.position.z = -G.recoil * .35; if (G.t < 5) G.g.visible = Math.floor(G.t * 6) % 2 === 0 || G.t > 4.5; // blinks before it shuts down
+      if (!Game.isHost) continue;
+      // laser turret
+      G.fireT -= dt; const e = this.nearest(G.x, G.y, G.z, 26, 8); if (e) { G.head.rotation.y = Math.atan2(e.x - G.x, e.z - G.z); if (G.fireT <= 0) { G.fireT = .16; this.laser({ x: G.x, y: G.y + 2.35, z: G.z }, e, 10, G.owner); } } else G.head.rotation.y += dt * .8;
+      // grenade hole: lob grenades onto the chosen spot
+      G.gT -= dt; if (G.gT <= 0) { G.gT = 1.1; const o = { x: G.x + Math.sin(G.yaw) * 1.3, y: G.y + 2.8, z: G.z + Math.cos(G.yaw) * 1.3 }, tx = G.tx + rand(-2.5, 2.5), tz = G.tz + rand(-2.5, 2.5), T = clamp(Math.hypot(tx - o.x, tz - o.z) / 16, .7, 2.2);
+        Projectiles.grenade(o, { x: (tx - o.x) / T, y: (G.ty - o.y) / T + 11 * T, z: (tz - o.z) / T }, G.owner, { landFuse: .15, dmg: 110, r: 5.5, stick: true }); Audio_.play('thud', o); FX.puff(o, 6, FX.mats.smoke, 2.5, .15, .6, 1); FX.flash(o, .5); G.recoil = 1; }
+    }
+    for (const r of this.robos.slice()) {
+      if (r.dead) continue; const owner = Players.list.find(q => q.key === r.owner);
+      if (Game.isHost) {
+        // walk: hunt mice & crocs, keep a little distance, otherwise stay near its owner
+        const hunt = this.nearest(r.x, r.y, r.z, 80, 14); let gx = r.x, gz = r.z;
+        const crowd = Enemies.list.filter(e => !e.dead && d2(e.x, e.z, r.x, r.z) < 9 * 9).length;
+        if (hunt && crowd >= 4) { gx = r.x - (hunt.x - r.x); gz = r.z - (hunt.z - r.z); r.face = Math.atan2(hunt.x - r.x, hunt.z - r.z); } // swarmed: back away while shooting
+        else if (hunt) { const d = Math.hypot(hunt.x - r.x, hunt.z - r.z); if (d > 18) { gx = hunt.x; gz = hunt.z; } r.face = Math.atan2(hunt.x - r.x, hunt.z - r.z); }
+        else if (owner && d2(owner.x, owner.z, r.x, r.z) > 15 * 15) { gx = owner.x; gz = owner.z; r.face = Math.atan2(gx - r.x, gz - r.z); }
+        const dx = gx - r.x, dz = gz - r.z, dl = Math.hypot(dx, dz), sp = dl > 1 ? 3 : 0; /* slow, heavy stomping */ r.speed = sp;
+        if (sp) { r.x += dx / dl * sp * dt; r.z += dz / dl * sp * dt; r.moveDir = Math.atan2(dx, dz); } World.keepInTub(r);
+        if (r.face != null) { let df = r.face - r.yaw; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI; const tr = clamp(df * 2, -1.4, 1.4) * dt; r.yaw += tr; r.turnRate = tr / Math.max(dt, 1e-4); }
+        let gy = World.ground(r.x, r.z, r.y + 6).h; if (!(gy > -500)) gy = World.baseFloor(r.x, r.z); gy = Math.max(gy, World.baseFloor(r.x, r.z), World.water(r.x, r.z, 50) - .5);
+        r.y = lerp(r.y, gy, Math.min(1, dt * 6));
+        // never get lost: if it somehow ends up out of the battlefield or under the floor, it hops back next to you
+        if (!(r.y > -30) || !(World.inTubOuter(r.x, r.z) || Arena.has(r.x, r.z))) { const q = owner || Players.list[0]; if (q) { r.x = q.x + 4; r.z = q.z; r.y = World.baseFloor(r.x, r.z); feed('🕷 The Robuster stomped back to you', '#ffd84a'); } }
+        // laser sentry on its back
+        r.fireT -= dt; const e = this.nearest(r.x, r.y, r.z, 26, 10); r.turTarget = e; if (e && r.fireT <= 0 && Math.abs(r.turErr || 0) < .25) { r.fireT = .14; const bg = r.barrels[r.barrelN++ % 2]; bg.position.z = .45; const fy = r.y + 5.9; this.laser({ x: r.x + Math.sin(r.yaw + r.turYaw) * 2.4, y: fy, z: r.z + Math.cos(r.yaw + r.turYaw) * 2.4 }, e, 12, r.owner); }
+        // two sniper arms: never miss
+        r.arms.forEach((A, k) => { r.sn[k] -= dt; const t = this.nearest(r.x, r.y, r.z, 110, 30); A.target = t; if (r.sn[k] > 0 || !t || Math.abs(A.err || 0) > .2) return; r.sn[k] = 1.4; A.kick = 1;
+          const from = { x: r.x + Math.cos(r.yaw) * A.side * 3.7 + Math.sin(r.yaw + A.yaw) * 3, y: r.y + 5.6, z: r.z - Math.sin(r.yaw) * A.side * 3.7 + Math.cos(r.yaw + A.yaw) * 3 };
+          FX.tracer(from, { x: t.x, y: t.y + .5, z: t.z }, FX.mats.rail); FX.flash(from, .5); Audio_.play('sniper', from); dealDamage(t, 130, r.owner); });
+      }
+      // smooth turning turret + tilting head + barrel recoil
+      const aimAt = (tx, ty, tz) => ({ yaw: Math.atan2(tx - r.x, tz - r.z) - r.yaw, pitch: Math.atan2(ty - (r.y + 5.5), Math.hypot(tx - r.x, tz - r.z)) });
+      const turn = (cur, want, k) => { let d = want - cur; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return [cur + d * Math.min(1, dt * k), d]; };
+      { const tg = r.turTarget, w = tg ? aimAt(tg.x, tg.y + .5, tg.z) : { yaw: Math.sin(World.t * .5) * 1.2, pitch: 0 }; const [ny, err] = turn(r.turYaw, w.yaw, 7); r.turYaw = ny; r.turErr = err; r.turPitch = lerp(r.turPitch, clamp(-w.pitch, -.6, .5), Math.min(1, dt * 6));
+        r.tur.rotation.y = r.turYaw; r.head.rotation.x = r.turPitch; r.barrels.forEach(b => { b.position.z = lerp(b.position.z, .7, Math.min(1, dt * 10)); }); }
+      r.arms.forEach(A => { const tg = A.target; A.sway += dt; const w = tg ? aimAt(tg.x, tg.y + .5, tg.z) : { yaw: Math.sin(A.sway * .6) * .5 + A.side * .3, pitch: Math.sin(A.sway) * .1 }; const [ny, err] = turn(A.yaw, w.yaw, 5); A.yaw = ny; A.err = err; A.pitch = lerp(A.pitch, clamp(-w.pitch, -.7, .7), Math.min(1, dt * 5));
+        A.kick = Math.max(0, A.kick - dt * 4); A.sh.rotation.y = A.yaw; A.el.rotation.x = A.pitch - A.kick * .35; A.gun.position.z = 1.1 - A.kick * .3; });
+      // details: scanning eye, pulsing vents, blinking antenna, exhaust smoke when it walks
+      r.eye.position.x = Math.sin(World.t * 2.2) * .7; r.vents.forEach((v, k) => v.material.color.setHSL(.53, 1, .4 + Math.max(0, Math.sin(World.t * 4 - k * .6)) * .25)); r.antTip.visible = Math.floor(World.t * 2) % 2 === 0;
+      if ((r.speed || 0) > .5 && Math.random() < dt * 6) for (const e of r.exh) { const cx = Math.cos(r.yaw), sx2 = Math.sin(r.yaw); FX.puff({ x: r.x + e.x * cx + e.z * sx2, y: r.y + 2.9 + e.y, z: r.z - e.x * sx2 + e.z * cx }, 1, FX.mats.smoke, 1.2, .25, 1.2, 1.5); }
+      // walking: diagonal legs step together — lift, swing forward, plant the spike, push back
+      const mv = clamp(Math.max((r.speed || 0) / 3, Math.abs(r.turnRate || 0) / 1.2), 0, 1); r.phase += dt * (1.2 + mv * 3.6); // turning on the spot steps too
+      r.legs.forEach(L => { const ph = r.phase + L.ph, swing = Math.sin(ph), lift = Math.max(0, Math.cos(ph)); const turning = Math.abs(r.turnRate || 0) > .15 && (r.speed || 0) < .5, rel = r.moveDir != null ? r.moveDir - r.yaw - L.a : 0;
+        L.hip.rotation.y = L.a + swing * .3 * mv * (turning ? Math.sign(r.turnRate) : Math.cos(rel)); L.up.rotation.x = -lift * .45 * mv + (1 - mv) * Math.sin(r.phase * .5) * .02; L.knee.rotation.x = lift * .5 * mv; });
+      { const mv2 = clamp(Math.max((r.speed || 0) / 3, Math.abs(r.turnRate || 0) / 1.2), 0, 1); r.g.position.set(r.x, r.y + 2.9 + Math.abs(Math.sin(r.phase)) * .2 * mv2, r.z); r.body.rotation.z = Math.sin(r.phase) * .035 * mv2; } r.g.rotation.y = r.yaw;
+      if (Math.round(r.hp) !== r.lastHp) { r.lastHp = Math.round(r.hp); r.g.remove(r.lbl); r.lbl = nameSprite('🕷 ROBUSTER ' + Math.max(0, r.lastHp), r.hp > 400 ? '#ffd84a' : '#ff6a5a'); r.lbl.scale.set(6, 1.4, 1); r.lbl.position.y = 6; r.g.add(r.lbl); }
+    }
+  }
 };
 
 /* ===================== DAILY & WEEKLY CHALLENGES =====================
@@ -4998,13 +5432,33 @@ const Spy = {
     if (this.trMs !== Mission.ms) { this.trMs = Mission.ms; this.clearTraitor(); this.trWait = rand(6, 12); this.trRoll = Mission.def.id !== 'patrol' && Math.random() < .4; } // 40% of missions have one
     if (!this.tr && this.trRoll && !this.me()) { this.trWait -= dt; if (this.trWait <= 0) { this.trRoll = false; const g = Allies.list.filter(a => !a.dead && !a.brass && a.rig); if (g.length) { this.tr = { a: pick(g), t: rand(15, 25) }; banner('⚠️ INTEL: a MOUSE SPY is hiding in your army! Watch your squad… shoot the traitor!', 4); Audio_.play('alarm'); } } }
     const T = this.tr; if (!T) return; const a = T.a;
-    if (a.dead || !Allies.list.includes(a)) { this.clearTraitor(); return; }
+    if (a.dead || !Allies.list.includes(a)) { if (T.exposed) feed('🐭 The mouse spy is down!', '#9fe870'); this.clearTraitor(); return; }
+    if (T.exposed) {
+      for (const o of Allies.list) { if (o === a || o.dead || o.brass || d2(o.x, o.z, a.x, a.z) > 25 * 25) continue; o.trShot = (o.trShot || rand(0, 1)) - dt; if (o.trShot <= 0) { o.trShot = rand(.7, 1.3); FX.tracer({ x: o.x, y: o.y + 1.2, z: o.z }, { x: a.x, y: a.y + 1, z: a.z }); Audio_.play('rifle', o); a.hp -= 6; a.flashT = .1; if (a.hp <= 0) { a.hp = 1; Allies.damage(a, 99); return; } } }
+      a.hold = null; T.shotT = (T.shotT || 1) - dt; if (T.shotT <= 0) { T.shotT = 1.4; const tg = Players.list.filter(q => !q.down && d2(q.x, q.z, a.x, a.z) < 25 * 25)[0]; if (tg) { FX.tracer({ x: a.x, y: a.y + 1.2, z: a.z }, { x: tg.x, y: tg.y + 1, z: tg.z }); Audio_.play('rifle', a); Players.damage(tg, 5, { x: a.x, z: a.z, n: 'the mouse spy' }); } }
+      return;
+    }
     T.t -= dt; if (T.t > 0) return; T.t = rand(16, 30);
     if (Math.random() < .55) { const vs = Allies.list.filter(o => o !== a && !o.dead && !o.brass && d2(o.x, o.z, a.x, a.z) < 25 * 25); const v = vs.length ? pick(vs) : null;
       if (v) { FX.tracer({ x: a.x, y: a.y + 1.2, z: a.z }, { x: v.x, y: v.y + 1, z: v.z }); Audio_.play('rifle', a); Allies.damage(v, 35); feed('💥 Someone shot ' + v.name + ' in the back!', '#ff9a9a'); if (!v.dead) Bubbles.say(v, pick(['Who did that?!', 'There\'s a traitor!', 'OW! From behind?!'])); return; } }
     for (let i = 0; i < 2; i++) Enemies.spawn('mouse', 'pos', { x: a.x + rand(-3, 3), y: a.y + .3, z: a.z + rand(-3, 3) }); Audio_.play('squeak', a); feed('🐭 Mice popped up out of nowhere right next to the squad…', '#ff9a9a');
   },
   clearTraitor() { this.tr = null; },
+  // K: accuse the soldier you're looking at of being the mouse spy
+  accuse(p) {
+    if ((p.accuseT || 0) > now()) { toastFor(p, 'You can accuse again in ' + Math.ceil(p.accuseT - now()) + 's'); return; }
+    const c = p.cam || { x: p.x, y: p.y + 1.6, z: p.z }, d = dir3(p.yaw, p.pitch); let best = null, bs = 1e9;
+    for (const a of Allies.list) { if (a.dead || a.brass) continue; const vx = a.x - c.x, vy = a.y + 1 - c.y, vz = a.z - c.z, l = Math.hypot(vx, vy, vz); if (l > 30) continue; const cos = (vx * d[0] + vy * d[1] + vz * d[2]) / l; if (cos < .985) continue; const sc = (1 - cos) * 100 + l * .01; if (sc < bs) { bs = sc; best = a; } }
+    if (!best) { toastFor(p, '👉 Look right at a soldier and press K to accuse them of being the spy'); return; }
+    p.accuseT = now() + 12;
+    if (this.tr && this.tr.a === best && !this.tr.exposed) {
+      this.tr.exposed = true; this.tr.t = 1; Bubbles.say(best, pick(['SQUEAK!! How did you know?!', 'Curses! Found out!', 'You\'ll never take me alive!']));
+      banner('🕵️ EXPOSED! ' + best.name.toUpperCase() + ' IS THE MOUSE SPY — GET HIM!', 4); Audio_.play('alarm'); Game.reward(p, 80, 40, 'exposed the mouse spy');
+      if (best.tag && best.tag.material && best.tag.material.color) best.tag.material.color.setHex(0xff4040); best.guard = this.meet(); best.owner = 'traitor'; return; // he makes a run for the drain
+    }
+    if (this.tr && this.tr.exposed && this.tr.a === best) { toastFor(p, 'Already exposed — take him down!'); return; }
+    Bubbles.say(best, pick(['WHAT?! It wasn\'t me!!', 'Me? I\'m loyal to the tub!', 'How dare you, Sir!', 'I would NEVER work for mice!'])); toastFor(p, '❌ Wrong dude! (-20 coins for the bad accusation)'); p.char.coins = Math.max(0, p.char.coins - 20);
+  },
   // a normal player's bullet: only the traitor can be hurt by it; everybody else just complains
   shootTraitor(p, m, aim, dmg) {
     if (!this.tr || this.on(p)) return; const save = this.st, a0 = this.tr.a; let hit = null;
@@ -5102,7 +5556,7 @@ const MISSIONS = [
   { id: 'showerair', arena: 'shower', kind: 'kills', n: 'Steam Raid', rank: 7, icon: '🦇', area: 'The Shower', goal: 'Shoot down 40 flying rats', kill: ['flyer'], count: 40, every: 8,
     mix: [['flyer', 4, .3, ['nw', 'ne', 'gap']], ['mouse', 2, .2, ['drain']]], brief: 'Flying rats are swooping through the steam. Shoot down 40 of them.', rw: { xp: 2000, coins: 760, sup: 170, promo: 3 } },
   { id: 'patrol', n: 'Free Patrol', rank: 0, icon: '🚶', area: 'The Whole Bathroom', brief: 'Roam the bathtub: hunt lost medals, ride the Faucet Fortress zipline and fire the fortress cannon. Every couple of minutes HQ radios in a random mission and it starts right where you are.', rw: { xp: 0, coins: 0, sup: 0, promo: 0 } },
-  { id: 'endless', n: 'Endless Invasion', rank: 0, icon: '♾️', area: 'The Bathtub', brief: 'Waves that never stop and keep getting harder. Rewards for every wave you survive.', rw: { xp: 0, coins: 0, sup: 0, promo: 0 } },
+  { id: 'endless', n: 'Endless Invasion', rank: 0, icon: '♾️', area: 'The Bathtub', brief: 'Waves that never stop and keep getting harder. You get 100🪙 (and XP) for every wave you survive.', rw: { xp: 0, coins: 0, sup: 0, promo: 0 } },
 ];
 const RECON_POINTS = [
   { n: 'Drain Outpost', x: OUTPOST.x, y: OUTPOST.top, z: OUTPOST.z, r: 4 },
@@ -5228,7 +5682,7 @@ const Mission = {
       if ((S.queue.length === 0 && Enemies.alive() === 0) || overlap) {
         if (S.wave >= total && total > 0) { O[0].prog = total; this.end(true); return; }
         S.waveT -= dt;
-        if (S.waveT <= 0) { S.wave++; S.waveT = gap; this.queueWave(this.waveList(S.wave, flavor)); banner('WAVE ' + S.wave + (total ? ' / ' + total : ''), 2.5); Audio_.play('wave'); if (S.wave > 1 && id === 'endless') { const k = S.wave - 1; for (const p of Players.list) Game.reward(p, 40 * k, 12 * k, null); S.earned.xp += 40 * k; } }
+        if (S.waveT <= 0) { S.wave++; S.waveT = gap; this.queueWave(this.waveList(S.wave, flavor)); banner('WAVE ' + S.wave + (total ? ' / ' + total : ''), 2.5); Audio_.play('wave'); if (S.wave > 1 && id === 'endless') { const k = S.wave - 1; for (const p of Players.list) { Game.reward(p, 40 * k, 100, null); toastFor(p, '♾️ Wave ' + k + ' survived! +100🪙'); } S.earned.xp += 40 * k; S.earned.coins = (S.earned.coins || 0) + 100; } }
       }
       O[0].prog = Math.max(0, S.wave - (S.queue.length || Enemies.alive() ? 1 : 0)); if (!total) O[0].max = 0;
     };
@@ -5360,7 +5814,8 @@ const Interact = {
       { const d = Math.hypot(p.x - Emplacement.x, p.z - Emplacement.z); if (d < 2.6 && Math.abs(p.y - Emplacement.y) < 1.5 && !Emplacement.user) add('mg', d, 'man the Fortress Gun', null); }
       for (const [e, dir] of [[ZIP.a, 1], [ZIP.b, -1]]) { const d = Math.hypot(p.x - e.x, p.z - e.z); if (d < 3 && Math.abs(p.y - e.y) < 2.5 && !p.veh) add('zip', d, dir > 0 ? 'ride the zipline to HQ' : 'ride the zipline to Faucet Fortress', dir); }
       for (const [e, y, up] of [[ELEV.hq, HQ.top, true], [ELEV.yard, YARD.y, false]]) { const d = Math.hypot(p.x - e.x, p.z - e.z); if (d < 2 && Math.abs(p.y - y) < 1.5) add('elev', d, up ? 'take the elevator up to the EXPANSION YARD' : 'take the elevator down to HQ', up); }
-      if (p.char.exp && p.char.exp.plant) { const [px, pz] = EXP_SLOTS.plant, d = Math.hypot(p.x - px, p.z - pz); if (d < 9 && Math.abs(p.y - YARD.y) < 2) add('buynuke', d, (p.char.nukes || 0) >= 1 ? '☢ you already carry a nuke (press B to drop it)' : '☢ BUY A NUCLEAR BOMB — ' + PRICE(NUKE_COST.coins) + '🪙 + ' + PRICE(NUKE_COST.sup) + '📦', null); }
+      if (p.char.exp && p.char.exp.plant) { const [px, pz] = EXP_SLOTS.plant, d = Math.hypot(p.x - px, p.z - pz); if (d < 9 && Math.abs(p.y - YARD.y) < 2) add('techlab', d, '🔬 TECH LAB OF BOB — nukes, Geodies, Robusters, Laser Box', null); }
+      Tech.chargerInteract(p, add);
       { const d = Math.hypot(p.x - VALVE.x, p.z - VALVE.z); if (d < 2.6 && Math.abs(p.y - VALVE.y) < 2) add('valve', d, Mission.def && Mission.def.id === 'flood' && Mission.ms.phase === 0 ? 'turn the main valve (hold)' : (World.faucetOn ? 'turn the faucet OFF' : 'turn the faucet ON'), null, Mission.def && Mission.def.id === 'flood'); }
       if (Mission.def && Mission.def.id === 'rescue') for (let i = 0; i < 3; i++) { if (Mission.ms.cageFreed[i]) continue; const cp = Mission.cagePos(i), d = Math.hypot(p.x - cp.x, p.z - cp.z); if (d < 2.6 && Math.abs(p.y - cp.y) < 3) add('cage', d, 'free the prisoner (hold)', i, true); }
     } else {
@@ -5394,6 +5849,8 @@ const Interact = {
       case 'valve': if (Game.isHost) Mission.valveToggle(); else Net.queueAction('valve'); break;
       case 'boil': if (Game.isHost) Fortress.boil(); else Net.queueAction('boil'); break;
       case 'elev': { const to = t.data ? ELEV.yard : ELEV.hq; p.x = to.x + (t.data ? 2.5 : -2.5); p.z = to.z; p.y = (t.data ? YARD.y : HQ.top) + .2; p.vx = p.vz = p.vy = 0; Audio_.play('click'); toastFor(p, t.data ? '🏗️ Expansion Yard' : 'Back in HQ'); break; }
+      case 'techlab': UI.techLabPanel(p); break;
+      case 'boxcharge': case 'boxtake': Tech.chargerUse(p, t.kind); break; case 'boxwait': break;
       case 'buynuke': { const c = p.char; if ((c.nukes || 0) >= 1) break; const co = PRICE(NUKE_COST.coins), su = PRICE(NUKE_COST.sup); if (c.coins < co || c.supplies < su) { toastFor(p, 'A nuke costs ' + co + '🪙 + ' + su + '📦 — you need more'); break; } c.coins -= co; c.supplies -= su; c.nukes = 1; save(); Audio_.play('alarm'); banner('☢ NUCLEAR BOMB ACQUIRED — PRESS B TO DROP IT ☢', 3.5); break; }
       case 'zip': p.mounted = 'zip'; p.zipDir = t.data; p.zipT = t.data > 0 ? 0 : 1; Audio_.play('click'); break;
     }
@@ -5534,7 +5991,7 @@ const Net = {
   myName() { return ME().name; },
   lobbyPresence() {
     if (!this.room) return;
-    const c = ME(), hg = this.game && this.isHost ? { c: this.code, t: this.title.slice(0, 40), m: this.missionId, n: Game.humanCount(), x: this.max, p: this.pub ? 1 : 0, w: Mission.ms ? Mission.ms.wave : 0 } : null;
+    const c = ME(), hg = this.game && this.isHost ? { c: this.code, t: this.title.slice(0, 40), m: this.missionId, n: Game.humanCount(), x: Game.playing ? Game.playerCap() : this.max, p: this.pub ? 1 : 0, w: Mission.ms ? Mission.ms.wave : 0 } : null;
     this.room.presence({ nm: c.name.slice(0, 32), rk: rankOf(c.xp), st: Game.playing ? 'game' : 'menu', hg, inv: this.pendingInvite || null }).catch(() => { });
   },
   lobbyPeers() { return this.room ? this.room.peers().filter(p => p.kind === 'viewer') : []; },
@@ -5546,7 +6003,7 @@ const Net = {
   async host(opts) {
     if (!this.room) throw new Error('Online play is not available in this view.');
     await this.leave();
-    this.code = opts.code || this.newCode(); this.pub = !!opts.pub; this.max = opts.max || 8; this.title = opts.title || (this.myName() + "'s battle"); this.missionId = opts.mission;
+    this.code = opts.code || this.newCode(); this.pub = !!opts.pub; this.max = 24; // the real limit is Game.playerCap() this.title = opts.title || (this.myName() + "'s battle"); this.missionId = opts.mission;
     this.game = await this.room.join('g-' + this.code); this.isHost = true; this.hostPeer = this.peer; this.joinedAt = now();
     this.resetLogs(); this.listen(); this.lobbyPresence();
     return this.code;
@@ -5602,7 +6059,7 @@ const Net = {
   packGame(budget) {
     const me = ME(), humans = Players.list.map(p => [p.x, p.z]).concat([...Remotes.list.values()].map(r => [r.x, r.z]));
     const near = o => { let b = 1e9; for (const h of humans) b = Math.min(b, d2(o.x, o.z, h[0], h[1])); return b; };
-    const g = { m: Mission.pack(), en: '', al: '', an: Allies.list.filter(a => !a.grunt && !a.dead).slice(0, 10).map(a => [a.id % 4096, a.name.slice(0, 16)]), mx: this.max, h: { w: me.hq.walls, t: me.hq.turrets, d: me.decorPlaced.slice(0, 8) }, dk: [r2(Duck.x), r2(Duck.z)] };
+    const g = { m: Mission.pack(), en: '', al: '', an: Allies.list.filter(a => !a.grunt && !a.dead).slice(0, 10).map(a => [a.id % 4096, a.name.slice(0, 16)]), mx: Game.playerCap(), h: { w: me.hq.walls, t: me.hq.turrets, d: me.decorPlaced.slice(0, 8) }, dk: [r2(Duck.x), r2(Duck.z)], sp: Game.spawnAt };
     const base = JSON.stringify(g).length, room = Math.max(0, (budget || 3200) - base);
     const ens = Enemies.list.slice().sort((a, b) => near(a) - near(b)), als = Allies.list.slice().sort((a, b) => near(a) - near(b));
     const nE = Math.min(ens.length, Math.floor(room * .64 / 12)), nA = Math.min(als.length, Math.floor((room - nE * 12) / 13));
@@ -5658,6 +6115,8 @@ const Net = {
   },
   applyHost(g, dt) {
     this.lastG = g;
+    // you appear where the army dude you replaced was standing
+    if (g.sp && typeof g.sp === 'object') { this.placed = this.placed || {}; for (const p of Players.list) { const s = g.sp[p.key]; if (Array.isArray(s) && !this.placed[p.key]) { this.placed[p.key] = 1; p.x = +s[0] || p.x; p.y = +s[1] || p.y; p.z = +s[2] || p.z; p.vx = p.vy = p.vz = 0; toastFor(p, '🪖 You took the place of an army dude'); } } }
     Mission.unpack(g.m);
     if (g.h) { const k = JSON.stringify(g.h); if (k !== this._hk) { this._hk = k; Game.hostHQ = { walls: +g.h.w || 0, turrets: +g.h.t || 0, decor: Array.isArray(g.h.d) ? g.h.d.map(String) : [] }; Turrets.rebuild(); refreshHQVisuals(); } }
     if (Array.isArray(g.dk)) { Duck.ax = +g.dk[0] - Math.sin(World.t * .11) * 4; Duck.az = +g.dk[1] - Math.sin(World.t * .17 + 1) * 3; }
@@ -5901,7 +6360,7 @@ const UI = {
           <div style="flex:1;min-width:260px" class="lst">
             <div class="card"><h3>Create a game</h3>
               <select id="om">${this.missionOptions(S.mission)}</select>
-              <label class="row">Max players <select id="omax">${[2, 3, 4, 6, 8].map(n => `<option ${n === S.max ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+              <label class="row">Max players: <b>automatic</b> — each friend takes the place of an army dude you didn't hire<input type="hidden" id="omax" value="24"></label>
               <label class="row"><input type="checkbox" id="opub" ${S.pub ? 'checked' : ''}> Listed publicly (anyone can find it)</label>
               <button class="btn gold" id="ocreate" ${Net.available() ? '' : 'disabled'}>CREATE & DEPLOY</button></div>
             <div class="card"><h3>Online now (${people.length})</h3>${people.length ? people.map(p => `<div class="muted">• ${esc(String((p.presence || {}).nm || 'Army dude'))} — ${p.presence && p.presence.st === 'game' ? 'in battle' : 'in menus'}${p.guest ? ' (guest)' : ''}</div>`).join('') : '<p class="muted">Just you for now.</p>'}<p class="muted">You can invite people from the pause menu once your battle starts.</p></div>
@@ -5987,12 +6446,12 @@ const UI = {
         break;
       }
       case 'armory': {
-        body = `<p class="muted">Buy and upgrade weapons (max weapon level = Armory level). Standing in the Armory refills your ammo and grenades.</p><div class="grid">${Object.entries(WEAPONS).map(([k, w]) => {
+        body = `<p class="muted">Buy and upgrade weapons (max weapon level = Armory level). Standing in the Armory refills your ammo and grenades.</p><div class="grid">${Object.entries(WEAPONS).filter(([k, w]) => !w.lab).map(([k, w]) => {
           const l = c.weapons[k] || 0, buy = l === 0, cost = PRICE(buy ? w.cost : 140 * l), can = rank >= w.rank && l < hq.armory && c.coins >= cost && l < 3;
           return `<div class="card ${rank < w.rank ? 'lock' : ''}"><h3>${esc(w.n)} ${l ? 'Lv' + l : ''}</h3><p>Damage ${w.dmg}${w.pellets > 1 ? '×' + w.pellets : ''}${w.melee || w.charge || !w.dmg ? '' : ' · <b>' + Math.round(w.dmg * (w.pellets || 1) * (w.fireworks || 1) / w.rate) + ' per second</b>'}${w.pierce ? ' · hits ' + (w.pierce + (w.beam ? 0 : 0)) + ' in a line' : ''} · Mag ${w.mag}${w.rocket ? ' · explosive' : ''}</p>
           <button class="btn" data-wp="${k}" ${can ? '' : 'disabled'}>${l >= 3 ? 'MAXED' : rank < w.rank ? '🔒 needs ' + RANKS[w.rank].n : !buy && l >= hq.armory ? 'Lv' + (l + 1) + ' needs Armory Lv' + (l + 1) + ' ↑' : c.coins < cost ? 'Need ' + cost + '🪙' : buy ? 'BUY ' + cost + '🪙' : 'UPGRADE ' + cost + '🪙'}</button></div>`;
-        }).join('')}${['trap', 'sentry'].map(k => { const G = (c.gadgets = c.gadgets || { trap: 0, sentry: 0 }), l = G[k] || 0, nx = GADGET_LV[k][l], cost = nx ? PRICE(nx.cost) : 0, cur = l ? GADGET_LV[k][l - 1] : null;
-          return `<div class="card"><h3>${k === 'trap' ? '🪤' : '🛡️'} ${esc(cur ? cur.n : GADGET_LV[k][0].n)} ${l ? 'Lv' + l + '/4' : ''}</h3><p>${esc(cur ? cur.d : GADGET_LV[k][0].d)}${nx && l ? '<br><b>Next: ' + esc(nx.n) + '</b> — ' + esc(nx.d) : ''}</p><button class="btn" data-gd="${k}" ${nx && c.coins >= cost ? '' : 'disabled'}>${!nx ? 'MAXED' : c.coins < cost ? 'Need ' + cost + '🪙' : (l ? 'UPGRADE ' : 'BUY ') + cost + '🪙'}</button></div>`; }).join('')}<div class="card"><h3>Grenade Belt</h3><p>Carry ${c.grenades} grenades (max ${5 + hq.armory * 3} at Armory Lv${hq.armory}).</p><button class="btn" id="gren" ${c.grenades < 5 + hq.armory * 3 && c.coins >= 80 ? '' : 'disabled'}>${c.grenades >= 5 + hq.armory * 3 ? (hq.armory < 3 ? 'BELT FULL — upgrade the Armory ↑' : 'BELT FULL (MAX)') : c.coins < 80 ? 'Need 80🪙' : '+1 GRENADE SLOT 80🪙'}</button></div></div>`;
+        }).join('')}${['trap', 'sentry'].map(k => { const G = (c.gadgets = c.gadgets || { trap: 0, sentry: 0 }); if (k === 'sentry') Gadgets.sentryLv(c); const top = k === 'sentry' ? 3 : 4, l = G[k] || 0, nx = l < top ? GADGET_LV[k][l] : null, cost = nx ? PRICE(nx.cost) : 0, cur = l ? GADGET_LV[k][l - 1] : null;
+          return `<div class="card"><h3>${k === 'trap' ? '🪤' : '🛡️'} ${esc(cur ? cur.n : GADGET_LV[k][0].n)} ${l ? 'Lv' + l + '/' + top : ''}</h3><p>${esc(cur ? cur.d : GADGET_LV[k][0].d)}${nx && l ? '<br><b>Next: ' + esc(nx.n) + '</b> — ' + esc(nx.d) : ''}</p>${k === 'sentry' && l >= 3 ? '<p class="muted">' + (c.quadsentry ? '🔬 Upgraded to the QUAD SENTRY by Bob!' : '🔬 Want more? Buy the Quad Sentry upgrade at the Tech Lab of Bob.') + '</p>' : ''}<button class="btn" data-gd="${k}" ${nx && c.coins >= cost ? '' : 'disabled'}>${!nx ? 'MAXED' : c.coins < cost ? 'Need ' + cost + '🪙' : (l ? 'UPGRADE ' : 'BUY ') + cost + '🪙'}</button></div>`; }).join('')}<div class="card"><h3>Grenade Belt</h3><p>Carry ${c.grenades} grenades (max ${5 + hq.armory * 3} at Armory Lv${hq.armory}).</p><button class="btn" id="gren" ${c.grenades < 5 + hq.armory * 3 && c.coins >= 80 ? '' : 'disabled'}>${c.grenades >= 5 + hq.armory * 3 ? (hq.armory < 3 ? 'BELT FULL — upgrade the Armory ↑' : 'BELT FULL (MAX)') : c.coins < 80 ? 'Need 80🪙' : '+1 GRENADE SLOT 80🪙'}</button></div></div>`;
         break;
       }
       case 'training': {
@@ -6053,7 +6512,7 @@ const UI = {
       q('[data-wp]', b => { const k = b.dataset.wp, l = c.weapons[k] || 0, cost = PRICE(l === 0 ? WEAPONS[k].cost : 140 * l); c.coins -= cost; c.weapons[k]++; for (const p of Players.list) if (p.char === c) p.ammo[k].res = Math.max(p.ammo[k].res, WEAPONS[k].mag * 3); });
       const gr = $('#gren'); if (gr) gr.onclick = act(() => { c.coins -= 80; c.grenades++; });
       q('[data-xp]', b => { const e = EXPANSIONS.find(x => x.id === b.dataset.xp); c.exp = c.exp || {}; if (c.exp[e.id]) return; const co = PRICE(e.coins), su = PRICE(e.sup); if (c.coins < co || c.supplies < su) return; c.coins -= co; c.supplies -= su; c.exp[e.id] = 1; Yard.refresh(); banner(e.icon + ' ' + e.n.toUpperCase() + ' BUILT! TAKE THE ELEVATOR AT THE BACK OF HQ', 4); });
-      q('[data-gd]', b => { const k = b.dataset.gd, G = (c.gadgets = c.gadgets || { trap: 0, sentry: 0 }), nx = GADGET_LV[k][G[k] || 0]; if (!nx) return; const cost = PRICE(nx.cost); if (c.coins < cost) return; c.coins -= cost; G[k] = (G[k] || 0) + 1; toast((k === 'trap' ? '🪤 ' : '🛡️ ') + nx.n + '!'); for (const p of Players.list) if (p.char === c) { p.traps = Math.max(p.traps || 0, 4); p.sentries = Math.max(p.sentries || 0, Gadgets.maxSentries(p)); } });
+      q('[data-gd]', b => { const k = b.dataset.gd, G = (c.gadgets = c.gadgets || { trap: 0, sentry: 0 }), nx = (k === 'sentry' && (G[k] || 0) >= 3) ? null : GADGET_LV[k][G[k] || 0]; if (!nx) return; const cost = PRICE(nx.cost); if (c.coins < cost) return; c.coins -= cost; G[k] = (G[k] || 0) + 1; toast((k === 'trap' ? '🪤 ' : '🛡️ ') + nx.n + '!'); for (const p of Players.list) if (p.char === c) { p.traps = Math.max(p.traps || 0, 4); p.sentries = Math.max(p.sentries || 0, Gadgets.maxSentries(p)); } });
       q('[data-tr]', b => { const s = c.soldiers[+b.dataset.tr], cost = PRICE((40 + s.lvl * 30) * (1.2 - hq.training * .15)); c.coins -= cost; c.supplies -= PRICE(5); s.lvl++; toast(s.name + ' is now Lv ' + s.lvl); if (Game.playing) Game.syncSquad(true); });
       q('[data-bv]', b => { const k = b.dataset.bv; c.coins -= VEHICLES[k].cost; c.vehicles.push(k); toast(VEHICLES[k].n + ' added to the garage'); });
       root.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { Game.deployVehicle(player || Players.list[0], b.dataset.dv); this.close(); });
@@ -6141,6 +6600,14 @@ const UI = {
       root.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { this.close(); Game.start({ mode: 'local', mission: b.dataset.ms, squad: true }); });
       const gd = root.querySelector('#godaily'); if (gd) gd.onclick = () => this.dailyPanel();
       const gp = root.querySelector('#goplaces'); if (gp) gp.onclick = () => this.placesPanel();
+    });
+  },
+  /* -------------------- TECH LAB OF BOB -------------------- */
+  techLabPanel(p) {
+    p = p || Players.list[0]; const c = p.char;
+    this.open('techlab', '🔬 TECH LAB OF BOB', `<p class="muted" style="margin-top:0">"Welcome to my lab! Everything here is 100% safe. Mostly." — Bob<br>You have ${c.coins}🪙 · ${c.supplies}📦</p><div class="grid">${TECH_ITEMS.map(it => { const have = c[it.id] || 0, co = PRICE(it.coins), su = PRICE(it.sup), full = have >= it.max, poor = c.coins < co || c.supplies < su;
+      return `<div class="card"><h3>${it.icon} ${esc(it.n)}</h3><p>${esc(it.d)}</p><p class="muted">Key: <b>${it.key}</b> · Carrying ${have}/${it.max} · ${co}🪙 + ${su}📦</p><button class="btn ${full || poor ? '' : 'gold'}" data-tb="${it.id}" ${full || poor ? 'disabled' : ''}>${full ? (it.unlock ? 'OWNED' : 'FULL') : poor ? 'NOT ENOUGH' : 'BUY'}</button></div>`; }).join('')}<div class="card lock"><h3>❓ More inventions</h3><p>Bob is still working on these…</p></div></div>`, root => {
+      root.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { Tech.buy(p, b.dataset.tb); this.techLabPanel(p); });
     });
   },
   /* -------------------- PLACES -------------------- */
@@ -6239,8 +6706,8 @@ const UI = {
       const sq = Allies.list.filter(a => a.owner === p.key && !a.dead).length;
       q('.sq').textContent = `🪙 ${c.coins} · 📦 ${c.supplies}${sq ? ' · Squad ' + sq + ' (' + (Allies.orders[p.key] || 'follow').toUpperCase() + ' — T)' : ''}`;
       const W = WEAPONS[p.weapon], A = p.ammo[p.weapon];
-      q('.ammo .n').textContent = p.veh ? '' : p.reloadT > 0 ? 'RELOADING' : `${A.mag}/${A.res === Infinity ? '∞' : A.res}`;
-      const lowAmmo = !p.veh && A.res !== Infinity && A.res + A.mag <= W.mag; q('.ammo .n').style.color = lowAmmo ? '#ff7a5a' : '';
+      q('.ammo .n').textContent = p.veh ? '' : W.lbox ? (p.lbBeam ? '🔥 ' + Math.ceil(p.lbBeam.t) + 's' : { ready: 'READY', empty: 'EMPTY', charging: 'CHARGING', done: 'CHARGED' }[Tech.boxState(p.char)] || '') : p.reloadT > 0 ? 'RELOADING' : `${A.mag}/${A.res === Infinity ? '∞' : A.res}`;
+      const lowAmmo = !p.veh && !W.lbox && A.res !== Infinity && A.res + A.mag <= W.mag; q('.ammo .n').style.color = lowAmmo ? '#ff7a5a' : '';
       if (lowAmmo && !p._lowWarned) { p._lowWarned = true; toastFor(p, 'LOW AMMO! Grab 📦 boxes mice drop, stand at a RESUPPLY crate, or press 1 for your rifle (unlimited)', 4.5); } if (!lowAmmo) p._lowWarned = false;
       q('.ammo .w').textContent = p.veh ? '' : `${W.n.toUpperCase()} · 💣 ${p.grenades}`;
       const p2 = Players.list.indexOf(p) === 1, k = s => `<span class="kbd">${s}</span>`;
@@ -6367,7 +6834,7 @@ const Game = {
     if (this.split) { const c2 = SAVE.chars[o.p2] || (SAVE.chars[o.p2] = newCharacter('Pvt. Buddy')); Players.create(1, c2, 0, 0, 0); }
     for (const c of [ME()].concat(this.split ? [SAVE.chars[o.p2]] : [])) c.stats.played++;
     UI.buildHud(Players.list.length);
-    Mission.patrolEvent = false; Nuke.reset(); Spy.reset();
+    Mission.patrolEvent = false; Nuke.reset(); Spy.reset(); Tech.reset(); this.replaced = {}; this.spawnAt = {}; Net.placed = {};
     if (this.isHost) Mission.start(o.mission); else { Mission.def = null; Mission.ms = null; if (o.joinState && o.joinState.m) Mission.unpack(o.joinState.m); }
     for (const p of Players.list) Players.respawn(p);
     Turrets.rebuild(); refreshHQVisuals(); Pickups.build(); Pickups.addDepot(34.5, -112.2); Pickups.addDepot(HQ.x0 - 4, -112); Pickups.addDepot(-38, -118);
@@ -6394,8 +6861,22 @@ const Game = {
     for (const p of Players.list) { for (const a of Allies.list.slice()) if (a.owner === p.key && a.soldier) Allies.remove(a); const sq = this.squadFor(p); let i = 0; for (const s of sq) Allies.spawn(p.key, s, p.x + rand(-2, 2), p.y + .3, p.z + rand(-2, 2), { slot: i++ }); }
   },
   /* host spawns squads for remote players */
+  /* online: every player who joins takes the place of an army dude you didn't hire (never another player),
+     so the most players a game can have = you + those army dudes */
+  replaced: {}, spawnAt: {},
+  freeDudes() { return Allies.list.filter(a => !a.dead && !a.brass && !a.soldier && !a.rescued && !Remotes.list.has(a.owner) && !Players.list.some(p => p.key === a.owner)); },
+  playerCap() { return clamp(1 + this.freeDudes().length + Object.values(this.replaced).filter(d => !d.none).length, 1, 24); },
+  replaceDudes() {
+    for (const r of Remotes.list.values()) if (!this.replaced[r.key]) {
+      const f = this.freeDudes().filter(a => !a.grunt); const pool = f.length ? f : this.freeDudes(); if (!pool.length) { this.replaced[r.key] = { none: true }; continue; }
+      const a = pick(pool); this.replaced[r.key] = { name: a.name, x: a.x, y: a.y, z: a.z, owner: a.owner, guard: a.guard, lvl: a.lvl, grunt: !!a.grunt }; this.spawnAt[r.key] = [r1(a.x), r1(a.y + .4), r1(a.z)];
+      feed('🪖 ' + (r.name || 'A player') + ' took ' + a.name + "'s place", '#9fe870'); Allies.remove(a);
+    }
+    for (const k of Object.keys(this.replaced)) if (!Remotes.list.has(k)) { const d = this.replaced[k]; delete this.replaced[k]; delete this.spawnAt[k]; if (!d.none && !d.grunt && Game.playing) Allies.spawn(d.owner || 'hq', null, d.x, d.y, d.z, { name: d.name, guard: d.guard, lvl: d.lvl || 2 }); }
+  },
   remoteSquads() {
     if (!this.isHost) return;
+    this.replaceDudes();
     for (const r of Remotes.list.values()) {
       const want = (r.sq || []).length, have = Allies.list.filter(a => a.owner === r.key && !a.rescued).length;
       if (!this.squadSpawned[r.key]) this.squadSpawned[r.key] = { n: 0, t: 0 };
@@ -6511,7 +6992,7 @@ const Game = {
         if (win) { c.done[m.id] = true; c.stats.missions++; const t = Mission.ms.t; const best = c.best[m.id]; const ts = Math.floor(t / 60) + 'm ' + Math.floor(t % 60) + 's'; if (!best || t < parseFloat(c.bestT && c.bestT[m.id] || 1e9)) { c.best[m.id] = ts; (c.bestT = c.bestT || {})[m.id] = t; } }
         this.medalCheck(c); if (p === Players.list[0]) gained = g;
       }
-    } else if (m.id === 'endless') gained = { xp: Mission.ms.earned.xp, coins: 0, sup: 0, promo: 0 };
+    } else if (m.id === 'endless') gained = { xp: Mission.ms.earned.xp, coins: Mission.ms.earned.coins || 0, sup: 0, promo: 0 };
     save(true);
     if (win) Music.start('victory');
     setTimeout(() => { if (this.playing && Mission.def === m) { Input.unlock(); UI.showResults(win, why, gained); } }, 2600);
@@ -6566,7 +7047,7 @@ const Game = {
       else Net.interp(dt);
       Vehicles.update(dt); Projectiles.update(dt); Pickups.update(dt); Gadgets.update(dt);
       if (Emplacement.user && !Players.list.includes(Emplacement.user)) Emplacement.user = null;
-      Spy.update(dt); Daily.update(dt); Nuke.update(dt);
+      Spy.update(dt); Daily.update(dt); Nuke.update(dt); Tech.update(dt);
     }
     Net.tick(dt);
     Fortress.update(dt); Yard.update(dt); Battle.frame(dt); Crowd.draw(dt); Bubbles.update(dt); GrenadeArc.update();
@@ -6581,7 +7062,7 @@ const Game = {
     if (P) { const inT = P.y < -30 || (this.playing && Battle.active() && Battle.night); R.flashlight.intensity = inT ? (P.y < -30 ? 2.2 : 3.2) : 0; R.flashlight.distance = P.y < -30 ? 60 : 45; if (inT) { const d = dir3(P.yaw, P.pitch); R.flashlight.position.set(P.x, P.y + 1.2, P.z); R.flashlight.target.position.set(P.x + d[0] * 10, P.y + 1.2 + d[1] * 10, P.z + d[2] * 10); } }
   },
   render(dt) {
-    Touch.frame(); Pad.frame(dt);
+    Touch.frame(); Pad.frame(dt); Xmas.frame(dt);
     try { updateDecor(); } catch (e) { }
     const r = R.renderer, W = innerWidth, H = innerHeight;
     r.setScissorTest(false); r.setViewport(0, 0, W, H); r.clear();
@@ -6657,7 +7138,7 @@ async function boot() {
   try {
     loadSave(); Input.init();
     buildCollision(); initRenderer(); FX.init(); Emplacement.build(); Fortress.build(); Yard.build(); Crowd.init(); Bubbles.init(); Chat.init(); Battle.setDoor(1);
-    Daily.restoreDiff(); UI.init(); Touch.init(); Pad.init(); Spy.init(); Turrets.rebuild(); refreshHQVisuals(); Pickups.build();
+    Daily.restoreDiff(); UI.init(); Touch.init(); Pad.init(); Spy.init(); Xmas.init(); Music.init(); Turrets.rebuild(); refreshHQVisuals(); Pickups.build();
     $('#loading').classList.add('hidden'); $('#menu').classList.remove('hidden');
     requestAnimationFrame(t => Game.frame(t));
     Net.init(); CloudSave.init(); Hot.init();
