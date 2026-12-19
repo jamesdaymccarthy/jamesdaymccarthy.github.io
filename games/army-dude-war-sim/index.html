@@ -178,6 +178,7 @@ body.nolock canvas{cursor:crosshair}
   <button class="mbtn" data-m="hq">HEADQUARTERS</button>
   <button class="mbtn" data-m="ranks">RANKS</button>
   <button class="mbtn" data-m="custom">CUSTOMIZATION</button>
+  <button class="mbtn" data-m="places">🗺 PLACES</button>
   <button class="mbtn" data-m="missions">MISSIONS</button>
   <button class="mbtn" data-m="daily">📅 DAILY CHALLENGES</button>
   <button class="mbtn" data-m="settings">SETTINGS</button>
@@ -195,7 +196,7 @@ body.nolock canvas{cursor:crosshair}
   <button class="mbtn" data-p="settings">SETTINGS</button>
   <button class="mbtn alt" data-p="quit">LEAVE BATTLE</button>
   <div class="muted" style="margin-top:10px;line-height:1.6">
-   <span class="kbd">WASD</span> move <span class="kbd">Mouse</span> look <span class="kbd">Shift</span> run <span class="kbd">Space</span> jump/swim up <span class="kbd">C</span> crouch/dive <span class="kbd">E</span> interact/vehicle <span class="kbd">LMB</span> fire <span class="kbd">RMB</span> aim <span class="kbd">R</span> reload <span class="kbd">1-3</span>/<span class="kbd">Q</span> weapons <span class="kbd">G</span> grenade <span class="kbd">T</span> squad orders <span class="kbd">F</span> role ability / charge <span class="kbd">L</span> loadout <span class="kbd">B</span> nuke <span class="kbd">Enter</span> chat <span class="kbd">M</span> map <span class="kbd">Esc</span> pause
+   <span class="kbd">WASD</span> move <span class="kbd">Mouse</span> look <span class="kbd">Shift</span> run <span class="kbd">Space</span> jump/swim up <span class="kbd">C</span> crouch/dive <span class="kbd">E</span> interact/vehicle <span class="kbd">LMB</span> fire <span class="kbd">RMB</span> aim <span class="kbd">R</span> reload <span class="kbd">1-3</span>/<span class="kbd">G</span> grenade <span class="kbd">T</span> squad orders <span class="kbd">F</span> role ability / charge <span class="kbd">L</span> loadout &amp; change gun <span class="kbd">B</span> nuke <span class="kbd">Enter</span> chat <span class="kbd">M</span> map <span class="kbd">Esc</span> pause
   </div>
 </div></div>
 
@@ -305,7 +306,7 @@ const WEAPONS = {
   smg: { n: 'Mini SMG', dmg: 11, rate: .06, recoil: .008, mag: 40, reload: 1.6, spread: .03, pellets: 1, range: 90, cost: 160, rank: 0, d: 'Sprays bullets super fast. Great up close.' },
   bubble: { n: 'Bubble Blaster', dmg: 0, rate: .45, recoil: .01, mag: 12, reload: 1.8, spread: 0, pellets: 1, range: 60, bubble: true, cost: 140, rank: 1, d: 'Traps mice in soap bubbles. They float away helpless, then POP!' },
   shotgun: { n: 'Pump Shotgun', dmg: 10, rate: .7, recoil: .06, mag: 6, reload: 1.9, spread: .07, pellets: 8, range: 40, cost: 220, rank: 1, d: 'Huge damage close up. Blasts a crowd apart.' },
-  sniper: { n: 'Toothpick Sniper', dmg: 110, rate: 1.0, recoil: .07, mag: 5, reload: 2.2, spread: 0, pellets: 1, range: 260, pierce: 4, scope: true, cost: 300, rank: 2, d: 'Hold right-click to scope in. Pierces through up to 4 enemies.' },
+  sniper: { n: 'Toothpick Sniper', dmg: 110, rate: 1.0, recoil: .07, mag: 5, reload: 2.2, spread: 0, pellets: 1, range: 1e5, pierce: 4, scope: true, cost: 300, rank: 2, d: 'Hold right-click to scope in. INFINITE range. Pierces through up to 4 enemies.' },
   flamer: { n: 'Lighter Flamethrower', dmg: 6, rate: .05, recoil: 0, mag: 120, reload: 2.4, spread: 0, pellets: 1, range: 10, flame: true, cost: 380, rank: 3, d: 'Short range cone of fire. Melts swarms.' },
   glaunch: { n: 'Grenade Launcher', dmg: 95, rate: .65, recoil: .05, mag: 6, reload: 2.4, spread: 0, pellets: 1, range: 160, lob: true, cost: 420, rank: 3, d: 'Lobs grenades that explode on impact.' },
   bazooka: { n: 'Bazooka', recoil: .08, dmg: 140, rate: 1.1, mag: 1, reload: 2.1, spread: 0, pellets: 1, range: 160, rocket: true, cost: 450, rank: 3, d: 'One huge rocket. Big boom.' },
@@ -482,7 +483,7 @@ const Audio_ = {
       const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { this.ctx = null; }
   },
-  setVol(v) { if (this.master) this.master.gain.value = v * .6; },
+  setVol(v) { if (this.master) this.master.gain.value = v * .6; if (this.musicOut) this.musicOut.gain.value = v * 1.25 * (SAVE.settings.musVol == null ? 1 : SAVE.settings.musVol); },
   vol(pos) { // distance attenuation from the main listener
     if (!pos || !Game.listener) return 1;
     const d = Math.hypot(pos.x - Game.listener.x, (pos.y || 0) - Game.listener.y, pos.z - Game.listener.z);
@@ -607,7 +608,7 @@ function readControls(slot, dt) {
     c.run = K.k('ShiftLeft'); c.jump = K.p('Space'); c.jumpHeld = K.k('Space');
     c.crouch = K.p('KeyC'); c.crouchHeld = K.k('KeyC'); c.interact = K.p('KeyE'); c.interactHeld = K.k('KeyE');
     c.fire = K.lmb; c.firePressed = K.lmbPressed; c.aim = K.rmb; c.reload = K.p('KeyR'); c.grenade = K.p('KeyG'); c.grenadeHeld = K.k('KeyG');
-    c.swap = K.p('KeyQ') ? 1 : (K.wheel || 0); c.wpn = -1; for (let i = 1; i <= 9; i++) if (K.p('Digit' + i)) c.wpn = i - 1; if (K.p('Digit0')) c.wpn = 9; if (K.p('Minus')) c.wpn = 10; if (K.p('Equal')) c.wpn = 11; c.trap = K.p('KeyV'); c.sentry = K.p('KeyX');
+    c.swap = 0; c.wpn = -1; if (SAVE.settings.quickSwap || Touch.on) { c.swap = K.p('KeyQ') ? 1 : (K.wheel || 0); for (let i = 1; i <= 9; i++) if (K.p('Digit' + i)) c.wpn = i - 1; if (K.p('Digit0')) c.wpn = 9; if (K.p('Minus')) c.wpn = 10; if (K.p('Equal')) c.wpn = 11; } /* off by default: change guns in the Loadout (L) */ c.trap = K.p('KeyV'); c.sentry = K.p('KeyX');
     c.order = K.p('KeyT'); c.map = K.p('KeyM'); c.ability = K.p('KeyF'); c.loadout = K.p('KeyL'); c.nuke = K.p('KeyB');
     c.look = [K.mdx * .0022 * S.sens, K.mdy * .0022 * S.sens * inv];
     if (K.noLock && Game.playing && !Game.paused && !UI.anyOpen() && K.cx != null) { const ex = K.cx / innerWidth, ey = K.cy / innerHeight; if (ex < .05) c.look[0] -= 2.2 * dt * S.sens; else if (ex > .95) c.look[0] += 2.2 * dt * S.sens; if (ey < .05) c.look[1] -= 1.2 * dt * S.sens * inv; else if (ey > .95) c.look[1] += 1.2 * dt * S.sens * inv; }
@@ -809,6 +810,273 @@ const Pad = {
   step(dir) { if ((dir === 'left' || dir === 'right') && this.adjust(dir === 'left' ? -1 : 1)) return; this.move(dir); }
 };
 
+/* =========================== NEW BATTLEFIELDS ===========================
+   Self-contained arenas far away from the tub: The Sink, The Toilet Tank and The Shower.
+   An arena mission moves everybody there; when it ends the arena is packed away again.
+   World.ground / baseFloor / water / ray / keepInTub ask Arena.has(x, z) first. */
+const ARENAS = {
+  sink: {
+    n: 'The Sink', icon: '🚰', cx: 1000, cz: 0, x0: 952, x1: 1048, z0: -34, z1: 34, waterY: 2.4,
+    floor(x, z) { const u = (x - 1000) / 40, v = z / 24, r = Math.hypot(u, v); return r < 1 ? 1 + 9 * Math.pow(r, 2.2) : 10; },
+    spawn: { x: 1000, z: 29 },
+    points: { drain: { x: 1000, z: 0 }, overflow: { x: 1000, z: -19 }, faucet: { x: 1000, z: -14, y: 21 }, left: { x: 956, z: 28 }, right: { x: 1044, z: 28 }, cup: { x: 968, z: -25, y: 21 } }
+  },
+  tank: {
+    n: 'The Toilet Tank', icon: '🚽', cx: 2000, cz: 0, x0: 1964, x1: 2036, z0: -16, z1: 16, waterY: 9,
+    floor() { return 0; },
+    spawn: { x: 1970, z: 14 },
+    points: { valve: { x: 2028, z: 0, y: 16.5 }, ledgeL: { x: 1968, z: -14 }, ledgeR: { x: 2032, z: 14 }, water: { x: 2000, z: 0 } }
+  },
+  shower: {
+    n: 'The Shower', icon: '🚿', cx: 3000, cz: 0, x0: 2945, x1: 3055, z0: -55, z1: 55, waterY: 1.0,
+    floor(x, z) { const d = Math.hypot(x - 3000, z); return 1 + d * .02 - .6 * Math.exp(-d * d / 20); },
+    spawn: { x: 3000, z: 46 },
+    points: { drain: { x: 3000, z: 0 }, nw: { x: 2950, z: -50 }, ne: { x: 3050, z: -50 }, gap: { x: 3050, z: 42 }, sw: { x: 2950, z: 30 } }
+  }
+};
+// PLACES: pick one, and the Missions list shows that place's missions
+const PLACES = [
+  { id: 'tub', n: 'The Bathtub', icon: '🛁', rank: 0, desc: 'Home turf. HQ, the Faucet Fortress, the Expansion Yard and all the big battles.' },
+  { id: 'sink', n: 'The Sink', icon: '🚰', rank: 2, desc: 'A slippery porcelain bowl with a drain in the middle. Climb the soap dish, the faucet handles and the toothbrush cup.' },
+  { id: 'tank', n: 'The Toilet Tank', icon: '🚽', rank: 3, desc: 'Deep water full of crocodiles. Fight from the ledges, the bridges, the Float Ball and the Fill Valve.' },
+  { id: 'shower', n: 'The Shower', icon: '🚿', rank: 4, desc: 'A huge tiled floor with the water running. Giant shampoo bottles, a loofah and a soap bar to fight over.' }
+];
+const placeOf = m => m.arena || 'tub';
+const PLACE = c => (c && c.place && PLACES.some(p => p.id === c.place)) ? c.place : 'tub';
+const Arena = {
+  cur: null, id: null, group: null, colliders: [], meshes: [],
+  has(x, z) { const a = this.cur; return !!a && x > a.x0 - 3 && x < a.x1 + 3 && z > a.z0 - 3 && z < a.z1 + 3; },
+  inside(x, z) { const a = this.cur; return !!a && x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1; },
+  floor(x, z) { return this.cur.floor(clamp(x, this.cur.x0, this.cur.x1), clamp(z, this.cur.z0, this.cur.z1)); },
+  water(x, z) { const a = this.cur; if (!a.waterY) return -Infinity; return a.floor(x, z) < a.waterY ? a.waterY + World.wave(x, z, World.t) * .6 : -Infinity; },
+  clamp(e) { const a = this.cur, r = e.r || .3; if (e.x < a.x0 + r) { e.x = a.x0 + r; e.vx = Math.max(0, e.vx || 0); } if (e.x > a.x1 - r) { e.x = a.x1 - r; e.vx = Math.min(0, e.vx || 0); } if (e.z < a.z0 + r) { e.z = a.z0 + r; e.vz = Math.max(0, e.vz || 0); } if (e.z > a.z1 - r) { e.z = a.z1 - r; e.vz = Math.min(0, e.vz || 0); } },
+  spawnPos(slot) { const s = this.cur.spawn; const x = s.x + (slot || 0) * 2 + rand(-1.5, 1.5), z = s.z + rand(-1, 1); return { x, y: World.ground(x, z, 200).h + .3, z }; },
+  point(name) { const p = this.cur.points[name] || this.cur.points[Object.keys(this.cur.points)[0]]; const x = p.x + rand(-2, 2), z = p.z + rand(-2, 2); return { x, y: p.y != null ? p.y : World.ground(x, z, 200).h + .4, z }; },
+  // keep everybody in the arena that the mission is in (also catches respawns at HQ)
+  sync() {
+    const want = Game.playing && Mission.def && Mission.def.arena || null;
+    if (want !== this.id) { if (this.id) this.exit(); if (want) this.enter(want); }
+    if (!this.cur) return;
+    for (const p of Players.list) { const x = p.veh ? p.veh.x : p.x, z = p.veh ? p.veh.z : p.z; if (!this.has(x, z) || p.y < -30) { if (p.veh) Vehicles.exit(p); const s = this.spawnPos(p.slot); p.x = s.x; p.y = s.y; p.z = s.z; p.vx = p.vy = p.vz = 0; p.mounted = null; p.climbing = false; } }
+    for (const a of Allies.list) if (!a.dead && !this.has(a.x, a.z)) { const s = this.spawnPos(rand(-3, 3)); a.x = s.x; a.y = s.y; a.z = s.z; a.vx = a.vy = a.vz = 0; }
+  },
+  enter(id) {
+    const A = ARENAS[id]; if (!A) return; this.id = id; this.cur = A;
+    this.group = new THREE.Group(); R.scene.add(this.group);
+    this['build_' + id](A);
+    for (const p of Players.list) { const s = this.spawnPos(p.slot); p.x = s.x; p.y = s.y; p.z = s.z; p.vx = p.vy = p.vz = 0; p.yaw = Math.atan2(A.cx - s.x, A.cz - s.z); }
+    Pickups.addDepot(A.spawn.x + 6, A.spawn.z - 2);
+    banner(A.icon + ' ' + A.n.toUpperCase(), 3);
+  },
+  exit() {
+    if (R.hemi) R.hemi.intensity = .75; if (R.renderer) R.renderer.toneMappingExposure = 1.05;
+    if (this.group) R.scene.remove(this.group); this.group = null;
+    for (const c of this.colliders) { let i = World.boxes.indexOf(c); if (i >= 0) World.boxes.splice(i, 1); i = World.cyls.indexOf(c); if (i >= 0) World.cyls.splice(i, 1); i = World.surfs.indexOf(c); if (i >= 0) World.surfs.splice(i, 1); }
+    this.colliders = []; this.cur = null; this.id = null; this.drops = null;
+    Pickups.depots.filter(d => d.x > 500).forEach(d => R.scene.remove(d.g)); Pickups.depots = Pickups.depots.filter(d => d.x <= 500);
+  },
+  /* ---------- building helpers ---------- */
+  M(c, o) { return new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .35, metalness: 0 }, o || {})); },
+  add(geo, mat, x, y, z, rx, ry) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; m.receiveShadow = true; this.group.add(m); return m; },
+  box(x0, x1, y0, y1, z0, z1, mat, solid, o) { this.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); if (solid) this.colliders.push(World.addBox(x0, x1, y0, y1, z0, z1, o)); },
+  cyl(x, z, r, y0, y1, mat, solid, o, seg) { this.add(new THREE.CylinderGeometry(r, r, y1 - y0, seg || 28), mat, x, (y0 + y1) / 2, z); if (solid) this.colliders.push(World.addCyl(x, z, r, y0, y1, o)); },
+  tiles(c1, c2, n, grout) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+    g.fillStyle = grout || '#9aa7a8'; g.fillRect(0, 0, 128, 128); const s = 128 / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? c1 : c2; g.fillRect(i * s + 2, j * s + 2, s - 4, s - 4); }
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  },
+  // a smooth floor mesh that follows the arena's floor function
+  floorMesh(A, mat, step) {
+    const nx = Math.round((A.x1 - A.x0) / step), nz = Math.round((A.z1 - A.z0) / step), geo = new THREE.PlaneGeometry(A.x1 - A.x0, A.z1 - A.z0, nx, nz); geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + (A.x0 + A.x1) / 2, z = pos.getZ(i) + (A.z0 + A.z1) / 2; pos.setY(i, A.floor(x, z)); }
+    geo.computeVertexNormals(); const m = this.add(geo, mat, (A.x0 + A.x1) / 2, 0, (A.z0 + A.z1) / 2); return m;
+  },
+  waterMesh(A, x0, x1, z0, z1) { const m = this.add(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshStandardMaterial({ color: 0x2f7f9a, transparent: true, opacity: .7, roughness: .05, metalness: .1, depthWrite: false }), (x0 + x1) / 2, A.waterY, (z0 + z1) / 2, -Math.PI / 2); m.userData.water = true; return m; },
+  walls(A, h, mat, pad) { // invisible-to-bullets-safe bounding walls + a backdrop box
+    const p = pad || 0, t = 2;
+    this.box(A.x0 - t - p, A.x1 + t + p, -5, h, A.z0 - t - p, A.z0 - p, mat, true); this.box(A.x0 - t - p, A.x1 + t + p, -5, h, A.z1 + p, A.z1 + t + p, mat, true);
+    this.box(A.x0 - t - p, A.x0 - p, -5, h, A.z0 - p, A.z1 + p, mat, true); this.box(A.x1 + p, A.x1 + t + p, -5, h, A.z0 - p, A.z1 + p, mat, true);
+  },
+  backdrop(A, col, h) { const w = (A.x1 - A.x0) + 260, d = (A.z1 - A.z0) + 260; const m = this.add(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col, side: THREE.BackSide, roughness: .9 }), A.cx, h / 2 - 40, A.cz); m.receiveShadow = false;
+    const lt = new THREE.PointLight(0xffd9a0, .35, 300, 1.5); lt.position.set(A.cx, 70, A.cz + 20); this.group.add(lt); },
+  speckle(base, dots) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 900; i++) { g.fillStyle = pick(dots); g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 2); } const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; },
+  label(text, x, y, z, col) { const s = nameSprite(text, col || '#ffe89a'); s.scale.set(6, 1.4, 1); s.position.set(x, y, z); this.group.add(s); },
+  /* ---------- The Sink ---------- */
+  build_sink(A) {
+    const por = this.M(0xaebfc8, { roughness: .35 }), chrome = this.M(0x8f9aa2, { metalness: .85, roughness: .25 }), counter = this.M(0x8a7a66, { roughness: .7, map: this.speckle('#5d5248', ['#3b332c', '#7d6e5e', '#a39280', '#2a2420']) });
+    counter.map.repeat.set(6, 6); this.backdrop(A, 0x3e4a50, 220);
+    // counter top around the basin (the floor function is flat 10 there) + the porcelain bowl
+    this.floorMesh(A, por, 2);
+    this.box(A.x0 - 40, A.x1 + 40, -40, 9.9, A.z1 + 2, A.z1 + 40, counter); this.box(A.x0 - 40, A.x0 - 2, -40, 9.9, A.z0 - 2, A.z1 + 2, counter); this.box(A.x1 + 2, A.x1 + 40, -40, 9.9, A.z0 - 2, A.z1 + 2, counter);
+    this.walls(A, 14, counter);
+    this.box(A.x0 - 40, A.x1 + 40, 10, 110, A.z0 - 6, A.z0 - 2, this.M(0xffffff, { map: this.tiles('#3f7f8c', '#2f6874', 8, '#1d3236'), roughness: .3 }), true); // backsplash
+    this.box(A.x0 + 6, A.x1 - 6, 30, 100, A.z0 - 2, A.z0 - 1.6, this.M(0x55656c, { metalness: .9, roughness: .08 })); // mirror
+    // the drain + puddle
+    this.cyl(1000, 0, 2.4, 1, 1.1, this.M(0x777777, { metalness: .8 })); this.waterMesh(A, 988, 1012, -8, 8);
+    // faucet tower + spout over the basin, taps either side
+    this.cyl(1000, -29, 3.6, 10, 25, chrome, true); this.box(997.5, 1002.5, 20.5, 23.5, -29, -13, chrome, true); this.cyl(1000, -13.5, 1.5, 18.6, 20.6, chrome);
+    this.cyl(988, -29, 2.2, 10, 14.5, chrome, true, { climb: true }); this.cyl(1012, -29, 2.2, 10, 14.5, chrome, true, { climb: true });
+    this.box(984, 992, 14.5, 15.3, -30, -28, chrome, true); this.box(1008, 1016, 14.5, 15.3, -30, -28, chrome, true);
+    // soap dish platform and the toothbrush cup tower (climbable, walk on top)
+    this.box(1024, 1040, 10, 13, -32, -22, this.M(0x9fd6c6), true, { climb: true }); this.box(1027, 1037, 13, 15.2, -30, -24, this.M(0xf6d6e6), true, { climb: true });
+    this.cyl(968, -25, 4.2, 10, 21, this.M(0x5aa6e0, { transparent: true, opacity: .8 }), true, { climb: true }); this.cyl(966, -26, .5, 21, 32, this.M(0xff6a6a)); this.cyl(970, -24, .5, 21, 30, this.M(0x6aff8a));
+    // sponge + toothpaste as cover on the counter
+    this.box(1036, 1046, 10, 13, 18, 26, this.M(0xf2d64a, { roughness: .95 }), true, { climb: true }); this.box(954, 974, 10, 12.4, 14, 20, this.M(0xffffff), true, { climb: true }); this.box(974, 978, 10, 12.6, 14.4, 19.6, this.M(0x3a7ae0), true);
+    // more to fight around: a popsicle-stick bridge over the bowl, pill bottles and a sponge in the bowl, a toothpaste ramp, a rubber duck
+    this.box(962, 1038, 10, 10.7, 9, 13, this.M(0xc89a5a, { roughness: .8 }), true); this.cyl(962, 11, 2.5, 6, 10, this.M(0xc89a5a), true); this.cyl(1038, 11, 2.5, 6, 10, this.M(0xc89a5a), true);
+    [[985, -6, 0xe07a2a], [1015, 6, 0x2a8ae0], [994, 12, 0xd8d8d8], [1008, -12, 0xa83ad0]].forEach(([x, z, c]) => { const y = A.floor(x, z); this.cyl(x, z, 2, y - .5, y + 4.5, this.M(c, { roughness: .4 }), true, { climb: true }); this.cyl(x, z, 2.2, y + 4.5, y + 5.4, this.M(0xffffff), true); });
+    { const y = A.floor(1020, -4); this.box(1018, 1028, y - .5, y + 3, -8, -2, this.M(0x3fbf5a, { roughness: 1 }), true, { climb: true }); this.box(1018, 1028, y + 3, y + 3.8, -8, -2, this.M(0xf2d64a, { roughness: 1 }), true); }
+    this.box(1022, 1036, 10, 11.2, 26, 31, this.M(0xe04a4a), true); this.box(1034, 1037, 10, 11.8, 26.5, 30.5, this.M(0xffffff), true);
+    this.cyl(958, 0, 3.2, 10, 15, this.M(0xffd23a), true, { climb: true }); this.add(new THREE.SphereGeometry(3, 16, 12), this.M(0xffd23a), 958, 16.5, 0); this.add(new THREE.ConeGeometry(1, 2, 8), this.M(0xff8a1a), 958, 16.5, 2.8, Math.PI / 2);
+    this.label('SOAP DISH', 1032, 19, -27); this.label('TOOTHBRUSH CUP', 968, 34, -25); this.label('DRAIN', 1000, 6, 0, '#ff9a9a');
+  },
+  /* ---------- The Toilet Tank ---------- */
+  build_tank(A) {
+    const por = this.M(0x9fb0b6, { roughness: .35 }), plast = this.M(0x2f6fd0), rubber = this.M(0xd03a3a), metal = this.M(0x8a949a, { metalness: .8, roughness: .3 });
+    this.backdrop(A, 0x34404a, 220);
+    this.floorMesh(A, this.M(0x4f5f5a, { roughness: .9, map: this.speckle('#4f5f5a', ['#3a4a44', '#6a7a6a', '#2c3530']) }), 4); this.walls(A, 18, por);
+    this.box(A.x0 - 20, A.x1 + 20, 17.5, 18, A.z0 - 20, A.z0 - 2, por); this.box(A.x0 - 20, A.x1 + 20, 17.5, 18, A.z1 + 2, A.z1 + 20, por);
+    this.waterMesh(A, A.x0, A.x1, A.z0, A.z1);
+    // walkways above the water along both long walls, two cross bridges
+    const ledge = this.M(0x7f8f94, { roughness: .6, map: this.speckle('#7f8f94', ['#6a787c', '#95a3a8', '#5a6569']) });
+    this.box(A.x0, A.x1, 0, 10.5, 11.5, A.z1, ledge, true, { climb: true }); this.box(A.x0, A.x1, 0, 10.5, A.z0, -11.5, ledge, true, { climb: true });
+    this.box(1974, 1978, 9.8, 10.5, -11.5, 11.5, metal, true); this.box(2008, 2012, 9.8, 10.5, -11.5, 11.5, metal, true);
+    // float ball on its arm, fill valve tower, flush valve with the flapper and chain
+    this.cyl(2018, 0, 4, 0, 11, plast, true, { climb: true }); this.add(new THREE.SphereGeometry(4.6, 24, 16), plast, 2018, 9, 0);
+    this.box(2018, 2028, 11, 11.8, -.6, .6, metal, true); this.cyl(2028, 0, 2.6, 0, 16, this.M(0x7a7f86), true, { climb: true });
+    this.cyl(1992, 0, 3.4, 0, 12.5, this.M(0x8a9096), true, { climb: true }); this.cyl(1992, 0, 3.9, 12.5, 13.2, rubber, true);
+    this.cyl(1992, -3.6, .25, 13.2, 17, metal); this.box(1986, 1993, 16.6, 17.4, -14, -3, metal); // chain + flush lever
+    // floating sponge rafts and a pipe to jump between, plus rust and grime for colour
+    [[1984, -6], [2000, 6], [2002, -7], [2026, -9], [2034, 6]].forEach(([x, z], i) => this.box(x - 3, x + 3, 8.4, 10.1, z - 2.5, z + 2.5, this.M([0xf2d64a, 0x3fbf5a, 0xff8fa0, 0x5aa6e0, 0xf2d64a][i], { roughness: 1 }), true, { climb: true }));
+    this.cyl(2000, 0, 1.2, 0, 9, metal, true); this.box(1964, 2036, 13, 14, -1, 1, this.M(0x6a5a48, { metalness: .5, roughness: .6 }), true);
+    for (let i = 0; i < 8; i++) this.add(new THREE.CircleGeometry(rand(1.5, 4), 12), this.M(0x7a4a22, { roughness: 1, transparent: true, opacity: .6 }), rand(1966, 2034), .05, rand(-14, 14), -Math.PI / 2);
+    this.label('FLOAT BALL', 2018, 17, 0); this.label('FILL VALVE', 2028, 21, 0); this.label('FLUSH VALVE', 1992, 19, 0, '#ff9a9a');
+  },
+  /* ---------- The Shower ---------- */
+  build_shower(A) {
+    const tile = this.M(0xffffff, { map: this.tiles('#6f9fae', '#5a8a9a', 6, '#26383d'), roughness: .3 });
+    tile.map.repeat.set(10, 10);
+    this.backdrop(A, 0x2e3a40, 240);
+    this.floorMesh(A, tile, 2.5); this.walls(A, 70, this.M(0xffffff, { map: this.tiles('#b8875a', '#a87a50', 4, '#3a2a1c'), roughness: .4 }));
+    this.cyl(3000, 0, 3, .3, .5, this.M(0x888888, { metalness: .8 })); this.waterMesh(A, 2994, 3006, -6, 6);
+    // the shower curtain on the open side
+    const cur = this.M(0x7fc6e8, { transparent: true, opacity: .75, side: THREE.DoubleSide, roughness: .8 });
+    for (let i = 0; i < 18; i++) { const z = A.z0 + 3 + i * 6.1; this.add(new THREE.PlaneGeometry(6.4, 70), cur, A.x1 + .5, 35, z, 0, Math.PI / 2 + (i % 2 ? .25 : -.25)); }
+    // shower head
+    this.cyl(3000, -52, 1.2, 60, 70, R.mats.chrome || this.M(0xcccccc, { metalness: .9 })); this.add(new THREE.CylinderGeometry(6, 3, 3, 24), R.mats.chrome || this.M(0xcccccc, { metalness: .9 }), 3000, 58, -46);
+    // giant bottles, soap bar, loofah, bath mat
+    this.cyl(3030, -30, 5, 0, 22, this.M(0xe86aa8), true, { climb: true }); this.cyl(3030, -30, 2.2, 22, 25, this.M(0xffffff), true);
+    this.cyl(3040, -16, 4, 0, 18, this.M(0x5ac8a0), true, { climb: true }); this.cyl(3040, -16, 1.8, 18, 20.5, this.M(0xffffff), true);
+    this.cyl(2962, -36, 4.5, 0, 26, this.M(0xf2b23a), true, { climb: true });
+    this.box(2966, 2980, 0, 4, 18, 26, this.M(0xf6d6e6, { roughness: .5 }), true, { climb: true });
+    this.cyl(2972, -10, 6, 0, 9, this.M(0xff8fa0, { roughness: 1 }), true, { climb: true, seg: 10 }); this.add(new THREE.IcosahedronGeometry(7, 1), this.M(0xff8fa0, { roughness: 1, flatShading: true }), 2972, 6, -10);
+    this.box(2980, 3020, 0, 1.6, 30, 44, this.M(0x5aa0d8, { roughness: .9 }), true);
+    // more cover: bottle caps, a razor, soap scraps, a rubber duck and a step stool with a ramp
+    [[2985, -20, 0xff6a3a], [3015, 15, 0x3a8aff], [2958, 2, 0x9a5ad8], [3044, 22, 0x3fbf5a]].forEach(([x, z, c]) => this.cyl(x, z, 3.2, 0, 3.4, this.M(c, { roughness: .5 }), true, { climb: true }));
+    this.box(3008, 3030, 0, 1.5, -6, -3, this.M(0x3a6ad8), true); this.box(3028, 3034, 0, 2.6, -7.5, -1.5, this.M(0xc0c6cc, { metalness: .8, roughness: .3 }), true);
+    [[2990, 20], [3020, -40], [2955, -15]].forEach(([x, z]) => this.box(x - 2.5, x + 2.5, 0, 1.6, z - 1.8, z + 1.8, this.M(0xf6d6e6, { roughness: .5 }), true, { climb: true }));
+    this.box(3036, 3052, 0, 8, 28, 40, this.M(0x5a3a2a, { roughness: .7 }), true, { climb: true }); this.box(3024, 3036, 0, 4, 30, 38, this.M(0x5a3a2a, { roughness: .7 }), true, { climb: true });
+    this.cyl(2955, 45, 3.6, 0, 6, this.M(0xffd23a), true, { climb: true }); this.add(new THREE.SphereGeometry(3.4, 16, 12), this.M(0xffd23a), 2955, 7.5, 45); this.add(new THREE.ConeGeometry(1.1, 2.2, 8), this.M(0xff8a1a), 2955, 7.5, 48, Math.PI / 2);
+    this.label('SHAMPOO', 3030, 30, -30); this.label('LOOFAH', 2972, 16, -10); this.label('SOAP BAR', 2973, 8, 22); this.label('DRAIN', 3000, 5, 0, '#ff9a9a');
+    this.drops = [];
+  },
+  /* falling shower water: harmless, just looks (and sounds) like a shower */
+  updateFx(dt) {
+    if (this.id !== 'shower' || !this.group) return;
+    if (!this.dropMat) this.dropMat = new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: .6 });
+    if (!this.dropGeo) this.dropGeo = new THREE.CylinderGeometry(.06, .06, 1.6, 4);
+    while (this.drops.length < 90) { const m = new THREE.Mesh(this.dropGeo, this.dropMat); m.userData.v = rand(30, 40); m.position.set(3000 + rand(-14, 14), rand(0, 58), -40 + rand(-10, 16)); this.group.add(m); this.drops.push(m); }
+    for (const m of this.drops) { m.position.y -= m.userData.v * dt; if (m.position.y < World.ground(m.position.x, m.position.z, 80).h) { if (Math.random() < .05) FX.puff({ x: m.position.x, y: m.position.y + .2, z: m.position.z }, 1, FX.mats.splash, 2, .06, .25, 1); m.position.set(3000 + rand(-14, 14), 58, -40 + rand(-10, 16)); } }
+  },
+  drawMap(g, W, H, full, turning) {
+    const A = this.cur, P = Players.list[0], sc = full ? Math.min(W / (A.x1 - A.x0 + 10), H / (A.z1 - A.z0 + 10)) : W / 80, cx = full || !P ? A.cx : P.x, cz = full || !P ? A.cz : P.z;
+    const X = x => W / 2 + (x - cx) * sc, Z = z => H / 2 + (z - cz) * sc;
+    g.fillStyle = '#1d2416'; g.fillRect(-W, -H, W * 3, H * 3); g.fillStyle = '#eef2f2'; g.fillRect(X(A.x0), Z(A.z0), (A.x1 - A.x0) * sc, (A.z1 - A.z0) * sc);
+    g.fillStyle = 'rgba(80,160,210,.55)'; for (let x = A.x0; x < A.x1; x += 2) for (let z = A.z0; z < A.z1; z += 2) if (A.floor(x + 1, z + 1) < A.waterY) g.fillRect(X(x), Z(z), 2 * sc + .5, 2 * sc + .5);
+    g.fillStyle = '#9aa3a0'; for (const c of this.colliders) { if (c.r) { g.beginPath(); g.arc(X(c.x), Z(c.z), c.r * sc, 0, 7); g.fill(); } else if (c.y1 > 5 && c.x1 - c.x0 < 40) g.fillRect(X(c.x0), Z(c.z0), (c.x1 - c.x0) * sc, (c.z1 - c.z0) * sc); }
+    if (Mission.ms && Mission.ms.az) { const z = Mission.ms.az; g.strokeStyle = '#f2c94c'; g.lineWidth = 2; g.beginPath(); g.arc(X(z.x), Z(z.z), z.r * sc, 0, 7); g.stroke(); }
+    const dot = (x, z, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(X(x), Z(z), r, 0, 7); g.fill(); };
+    for (const e of Enemies.list) if (!e.dead) dot(e.x, e.z, ENEMY[e.type].boss ? 6 : 3, ENEMY[e.type].boss ? '#b04ad8' : ENEMY[e.type].croc ? '#2e8b3a' : e.type === 'nest' ? '#7a5a2a' : '#d8342a');
+    for (const a of Allies.list) if (!a.dead) dot(a.x, a.z, 3, '#4aa3ff');
+    for (const r of Remotes.list.values()) dot(r.x, r.z, 4.5, '#ffe89a');
+    Players.list.forEach((p, i) => { g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-p.yaw); g.fillStyle = i ? '#7fe0ff' : '#f2c94c'; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.restore(); });
+    if (full) { g.fillStyle = '#222'; g.font = 'bold 14px sans-serif'; g.fillText(A.icon + ' ' + A.n.toUpperCase(), 10, 20); }
+  },
+  /* ---------- the missions fought here ---------- */
+  missionStart(S, id) {
+    const o = (t, m, i) => Mission.o(t, m, i), d = Mission.def;
+    if (d.kind) { S.wave = 0; S.waveT = 4;
+      if (d.kind === 'waves') S.obj = [o(d.goal || 'Survive the waves', d.waves)];
+      if (d.kind === 'hold') { S.obj = [o(d.goal, d.time)]; S.az = d.zone; Mission.zone(d.zone.x, d.zone.z, d.zone.r, d.zone.y); }
+      if (d.kind === 'kills') { S.obj = [o(d.goal, d.count)]; S.kc = 0; }
+      if (d.kind === 'boss') { S.obj = [o(d.goal, 1)]; d.bosses.forEach(([t, n, pt]) => { for (let i = 0; i < n; i++) { const q = this.point(pt); Enemies.spawn(t, 'pos', { x: q.x, y: t === 'alpha' || t === 'croc' ? Math.max(q.y, (this.cur.waterY || 0) - 1) : q.y, z: q.z, hpMul: Mission.hpMul() }); } }); S.bossT = d.bosses.map(b => b[0]); }
+      return; }
+    switch (id) {
+      case 'sinkwave': S.obj = [o('Survive the sink waves', 6)]; break;
+      case 'sinkclog': S.obj = [o('Destroy the clog nests', 4), o('Mice keep coming from the drain', 0, true)];
+        [[984, -8], [1016, 8], [1022, -12], [978, 10]].forEach(([x, z]) => Enemies.spawn('nest', 'pos', { x, y: World.ground(x, z, 200).h, z, spawnEvery: rand(2, 5), hpMul: Mission.hpMul() * 1.5 })); break;
+      case 'tankhold': S.obj = [o('Hold the Float Ball', 120), o('Crocs in the water!', 0, true)]; S.az = { x: 2018, z: 0, r: 5.5, y: 11 }; Mission.zone(2018, 0, 5.5, 11); break;
+      case 'tankflush': S.obj = [o('Defeat the Croc Alphas', 3), o('Stand on the Flush Valve to flush', 5)];
+        for (let i = 0; i < 3; i++) Enemies.spawn('alpha', 'pos', { x: 1990 + i * 15, y: 8, z: rand(-6, 6), hpMul: Mission.hpMul() }); break;
+      case 'showersiege': S.obj = [o('Hold the Drain Grate', 150)]; S.az = { x: 3000, z: 0, r: 8, y: 0 }; Mission.zone(3000, 0, 8, 0); break;
+      case 'showerqueen': S.obj = [o('Capture the Soap Bar', 12), o('Capture the Loofah', 12), o('Capture the Shampoo', 12), o('Defeat the Spider Queen', 1)]; S.phase = 0; this.capZone(S, 0); break;
+    }
+  },
+  CAPS: [{ x: 2973, z: 22, r: 6, y: 4 }, { x: 2972, z: -10, r: 6.5, y: 9 }, { x: 3030, z: -30, r: 5, y: 22 }],
+  capZone(S, i) { if (Mission.zoneMesh) { R.scene.remove(Mission.zoneMesh); Mission.zoneMesh = null; } const c = this.CAPS[i]; if (!c) { S.az = null; return; } S.az = c; Mission.zone(c.x, c.z, c.r, c.y); },
+  wave(list, force) { if (!force && Enemies.alive() + Mission.ms.queue.length > 40) return; Mission.queueWave(list); },
+  mix(d, k, m) { if (d.extra && d.extra[k]) this.wave(d.extra[k].map(([t, n, pt]) => [t, n, 'A:' + pt]), true); if (Enemies.alive() + Mission.ms.queue.length > 40) return; for (const [t, base, per, pts] of d.mix) { const n = (base + per * k) * m; if (n >= .5) this.wave([[t, n, 'A:' + pick(pts)]]); } },
+  onKill(e) { const d = Mission.def, S = Mission.ms; if (!this.cur || !d || d.kind !== 'kills' || !S) return; if (d.kill.includes(e.type)) S.kc = (S.kc || 0) + 1; },
+  missionUpdate(dt, S, O, D) {
+    const id = Mission.def.id, m = 1 + (Mission.players - 1) * .4, inZ = z => D.some(d => Mission.inZone(d, z.x, z.z, z.r, z.y - 1.5, z.y + 6)), foesIn = z => Mission.enemiesIn(z.x, z.z, z.r);
+    const d = Mission.def;
+    if (d.kind === 'waves') {
+      if (S.queue.length === 0 && Enemies.alive() === 0) { if (S.wave >= d.waves) { O[0].prog = d.waves; Mission.end(true); return; }
+        S.waveT -= dt; if (S.waveT <= 0) { S.wave++; S.waveT = 7; banner(this.cur.icon + ' WAVE ' + S.wave + ' / ' + d.waves, 2.5); Audio_.play('wave'); this.mix(d, S.wave, m); } }
+      O[0].prog = Math.max(0, S.wave - (S.queue.length || Enemies.alive() ? 1 : 0)); return;
+    }
+    if (d.kind) { S.waveT -= dt; if (S.waveT <= 0) { S.waveT = d.every || 12; S.wave++; this.mix(d, S.wave, m); } }
+    if (d.kind === 'hold') { if (inZ(S.az) && foesIn(S.az) < (d.zone.n || 3)) O[0].prog = Math.min(O[0].max, O[0].prog + dt); if (O[0].prog >= O[0].max) Mission.end(true); return; }
+    if (d.kind === 'kills') { O[0].prog = Math.min(d.count, S.kc || 0); if (O[0].prog >= d.count) Mission.end(true); return; }
+    if (d.kind === 'boss') { const left = Enemies.list.filter(e => !e.dead && S.bossT.includes(e.type)).length; if (!S.bossSeen && left) S.bossSeen = 1; if (S.bossSeen && !left) { O[0].prog = 1; Mission.end(true); } return; }
+    switch (id) {
+      case 'sinkwave': {
+        if (S.queue.length === 0 && Enemies.alive() === 0) {
+          if (S.wave >= 6) { O[0].prog = 6; Mission.end(true); return; }
+          S.waveT -= dt; if (S.waveT <= 0) { S.wave++; S.waveT = 7; const k = S.wave; banner('SINK WAVE ' + k + ' / 6', 2.5); Audio_.play('wave');
+            this.wave([['mouse', (5 + k * 2.5) * m, 'A:drain'], ['scout', k * m, 'A:faucet'], ['mouse', k * 1.2 * m, 'A:overflow'], ['boomer', (k - 1) * .5 * m, 'A:left'], ['mouse', k * m, 'A:right']]);
+            if (k >= 3) this.wave([['spider', (k - 2) * m, 'A:cup']]); if (k === 4) this.wave([['brute', 1, 'A:drain']]); if (k === 6) this.wave([['king', 1, 'A:drain'], ['brute', 2, 'A:overflow']], true); }
+        }
+        O[0].prog = Math.max(0, S.wave - (S.queue.length || Enemies.alive() ? 1 : 0)); break;
+      }
+      case 'sinkclog': {
+        const n = Enemies.list.filter(e => e.type === 'nest' && !e.dead).length; O[0].prog = 4 - n; if (n === 0) { Mission.end(true); return; }
+        S.waveT -= dt; if (S.waveT <= 0) { S.waveT = 14; S.wave++; this.wave([['mouse', 4 * m, 'A:drain'], ['scout', 2 * m, 'A:faucet']]); if (S.wave % 4 === 0) this.wave([['brute', 1, 'A:overflow']]); } break;
+      }
+      case 'tankhold': {
+        if (inZ(S.az) && foesIn(S.az) < 3) O[0].prog = Math.min(O[0].max, O[0].prog + dt); if (O[0].prog >= O[0].max) { Mission.end(true); return; }
+        S.waveT -= dt; if (S.waveT <= 0) { S.waveT = 12; S.wave++; this.wave([['croc', (2 + S.wave * .6) * m, 'A:water'], ['mouse', 3 * m, 'A:valve'], ['scout', 1.5 * m, pick(['A:ledgeL', 'A:ledgeR'])]]); if (S.wave === 5) this.wave([['alpha', 1, 'A:water']]); } break;
+      }
+      case 'tankflush': {
+        const alphas = Enemies.list.filter(e => e.type === 'alpha' && !e.dead).length; O[0].prog = 3 - alphas;
+        if (!alphas && !S.flush) { S.flush = 1; O[0].done = true; S.az = { x: 1992, z: 0, r: 3.6, y: 13.2 }; Mission.zone(1992, 0, 3.6, 13.2); banner('ALPHAS DOWN — STAND ON THE FLUSH VALVE!', 3); }
+        if (S.flush) { if (inZ(S.az)) O[1].prog = Math.min(5, O[1].prog + dt); if (O[1].prog >= 5) { banner('🚽 FLUSH!!!', 3); Audio_.play('splash'); for (const e of Enemies.list) if (!e.dead && !ENEMY[e.type].static) dealDamage(e, 9999, 'flush'); Mission.end(true); return; } }
+        S.waveT -= dt; if (S.waveT <= 0) { S.waveT = 11; this.wave([['croc', 3 * m, 'A:water'], ['mouse', 3 * m, 'A:valve']]); } break;
+      }
+      case 'showersiege': {
+        if (inZ(S.az) && foesIn(S.az) < 4) O[0].prog = Math.min(O[0].max, O[0].prog + dt); if (O[0].prog >= O[0].max) { Mission.end(true); return; }
+        S.waveT -= dt; if (S.waveT <= 0) { S.waveT = 10; S.wave++; const k = S.wave; this.wave([['mouse', (4 + k) * m, pick(['A:nw', 'A:ne', 'A:gap', 'A:sw'])], ['spider', (1 + k * .5) * m, pick(['A:nw', 'A:ne'])], ['scout', 2 * m, 'A:drain']]); if (k % 4 === 0) this.wave([['roach', 1, 'A:gap']]); if (k === 9) this.wave([['brute', 2, 'A:sw']]); } break;
+      }
+      case 'showerqueen': {
+        if (S.phase < 3) { const z = S.az; if (inZ(z) && foesIn(z) < 3) { O[S.phase].prog += dt; if (O[S.phase].prog >= 12) { O[S.phase].done = true; banner('✅ ' + O[S.phase].text.replace('Capture the ', '').toUpperCase() + ' CAPTURED!', 2.5); Audio_.play('win'); S.phase++; this.capZone(S, S.phase); if (S.phase === 3) { this.wave([['queen', 1, 'A:drain'], ['roach', 2, 'A:nw']], true); banner('👑 THE SPIDER QUEEN CRAWLS OUT OF THE DRAIN!', 3); } } } }
+        else { if (!S.queenSeen && Enemies.list.some(e => e.type === 'queen' && !e.dead)) S.queenSeen = 1; if (S.queenSeen && !Enemies.list.some(e => e.type === 'queen' && !e.dead)) { O[3].prog = 1; Mission.end(true); return; } }
+        S.waveT -= dt; if (S.waveT <= 0) { S.waveT = 12; this.wave([['spider', 3 * m, pick(['A:nw', 'A:ne', 'A:sw'])], ['mouse', 4 * m, 'A:gap']]); } break;
+      }
+    }
+  }
+};
+
 /* =========================== WORLD ===========================
    Units: an army dude is ~1.0 tall. The bathtub interior is 132 x 54.
    ============================================================= */
@@ -870,6 +1138,7 @@ const World = {
     return 2 + 5 * smooth(-56, 30, x) - 1.5 * Math.exp(-d2(x, z, DRAIN.x, DRAIN.z) / 10) + this.soapH(x, z);
   },
   baseFloor(x, z) { // the floor directly under a point, ignoring furniture
+    if (Arena.has(x, z)) return Arena.floor(x, z);
     if (this.inTub(x, z)) return this.tubFloor(x, z);
     if (this.inTubOuter(x, z)) return TUB.rim;
     return 0;
@@ -883,6 +1152,7 @@ const World = {
     return h;
   },
   water(x, z, y) { // water surface height at x,z or -Infinity
+    if (Arena.has(x, z)) return Arena.water(x, z);
     if (!this.inTub(x, z) || (y !== undefined && y < -30)) return -Infinity;
     return this.waterLevel + this.wave(x, z, this.t);
   },
@@ -897,7 +1167,7 @@ const World = {
     }
     let h = -999, slip = 0, plat = null;
     const bf = this.baseFloor(x, z);
-    if (x > ROOM.x0 && x < ROOM.x1 && z > ROOM.z0 && z < ROOM.z1 && (bf <= yTop + .01 || (this.inTub(x, z) && yTop - bf > -4))) { h = bf; if (this.inTub(x, z) && this.soapH(x, z) > .3) slip = 1; }
+    if (((x > ROOM.x0 && x < ROOM.x1 && z > ROOM.z0 && z < ROOM.z1) || Arena.has(x, z)) && (bf <= yTop + .01 || ((this.inTub(x, z) || Arena.has(x, z)) && yTop - bf > -4))) { h = bf; if (this.inTub(x, z) && this.soapH(x, z) > .3) slip = 1; }
     for (const b of this.boxes) if (!b.noFloor && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && b.y1 <= yTop && b.y1 > h) { h = b.y1; slip = 0; }
     for (const c of this.cyls) if (c.y1 <= yTop && c.y1 > h && d2(x, z, c.x, c.z) <= c.r * c.r) { h = c.y1; slip = 0; }
     for (const s of this.surfs) if (x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1) { const sh = s.fn(x, z); if (sh <= yTop && sh > h) { h = sh; slip = 0; } }
@@ -953,8 +1223,10 @@ const World = {
       }
     }
     // room walls
+    if (!Arena.has(e.x, e.z)) {
     if (e.x < ROOM.x0 + e.r) { e.x = ROOM.x0 + e.r; res.hit = true; } if (e.x > ROOM.x1 - e.r) { e.x = ROOM.x1 - e.r; res.hit = true; }
     if (e.z < ROOM.z0 + e.r) { e.z = ROOM.z0 + e.r; res.hit = true; } if (e.z > ROOM.z1 - e.r) { e.z = ROOM.z1 - e.r; res.hit = true; }
+    }
     return res;
   },
   /* move a body: gravity, walls, steps, water, climbing, platforms, soap */
@@ -1012,7 +1284,7 @@ const World = {
     return push;
   },
   /* the whole war happens in (and on the rim of) the bathtub */
-  keepInTub(e) { const r = e.r || .3; if (e.char && e.y > YARD.y - 4 && e.x > TUB.ox1 - 6) { e.x = clamp(e.x, TUB.ox0 + r, YARD.x1 - r); e.z = clamp(e.z, YARD.z0 + r, YARD.z1 - r); return; } if (e.x < TUB.ox0 + r) { e.x = TUB.ox0 + r; e.vx = Math.max(0, e.vx || 0); } if (e.x > TUB.ox1 - r) { e.x = TUB.ox1 - r; e.vx = Math.min(0, e.vx || 0); } if (e.z < TUB.oz0 + r) { e.z = TUB.oz0 + r; e.vz = Math.max(0, e.vz || 0); } if (e.z > TUB.oz1 - r) { e.z = TUB.oz1 - r; e.vz = Math.min(0, e.vz || 0); } },
+  keepInTub(e) { if (Arena.has(e.x, e.z)) { Arena.clamp(e); return; } const r = e.r || .3; if (e.char && e.y > YARD.y - 4 && e.x > TUB.ox1 - 6) { e.x = clamp(e.x, TUB.ox0 + r, YARD.x1 - r); e.z = clamp(e.z, YARD.z0 + r, YARD.z1 - r); return; } if (e.x < TUB.ox0 + r) { e.x = TUB.ox0 + r; e.vx = Math.max(0, e.vx || 0); } if (e.x > TUB.ox1 - r) { e.x = TUB.ox1 - r; e.vx = Math.min(0, e.vx || 0); } if (e.z < TUB.oz0 + r) { e.z = TUB.oz0 + r; e.vz = Math.max(0, e.vz || 0); } if (e.z > TUB.oz1 - r) { e.z = TUB.oz1 - r; e.vz = Math.min(0, e.vz || 0); } },
   /* ray against the world: returns distance to first solid hit (and whether it hit water first) */
   ray(ox, oy, oz, dx, dy, dz, maxD, stopAtWater) {
     let best = maxD, kind = 'none';
@@ -1039,7 +1311,7 @@ const World = {
     let prevAbove = true;
     for (let t = 0; t < best; t += step) {
       const x = ox + dx * t, y = oy + dy * t, z = oz + dz * t;
-      if (x < ROOM.x0 || x > ROOM.x1 || z < ROOM.z0 || z > ROOM.z1 || y > ROOM.h) { best = t; kind = 'wall'; break; }
+      if ((x < ROOM.x0 || x > ROOM.x1 || z < ROOM.z0 || z > ROOM.z1 || y > ROOM.h) && !Arena.has(x, z)) { best = t; kind = 'wall'; break; }
       if (y < this.baseFloor(x, z)) { best = t; kind = 'floor'; break; }
       if (stopAtWater && this.inTub(x, z)) {
         const above = y > this.waterLevel; if (!above && prevAbove && t > 0) { best = t; kind = 'water'; break; } prevAbove = above;
@@ -2314,7 +2586,7 @@ const Players = {
     p.climbing = false; p.mounted = null; Weapons.refill(p); for (const k in p.ammo) p.ammo[k].mag = WEAPONS[k].mag; p.traps = Math.max(p.traps || 0, 4); p.sentries = Math.max(p.sentries || 0, Gadgets.maxSentries(p)); if (Battle.rolesOn() && Battle.roleOf(p) === 'demo') p.grenades = Math.max(p.grenades, p.char.grenades + 4); if (Battle.rolesOn() && Battle.roleOf(p) === 'quartermaster') for (const k in p.ammo) if (k !== 'rifle') p.ammo[k].res = WEAPONS[k].mag * 10; toastFor(p, 'Redeployed at HQ — ammo & grenades restocked');
   },
   damage(p, dmg, from) {
-    if (p.down || p.invuln > 0 || Game.peaceful) return;
+    if (p.down || p.invuln > 0 || Game.peaceful || Game.paused) return; // nobody gets hurt while their game is paused
     if (p.veh) { Vehicles.damage(p.veh, dmg); return; }
     p.hp -= dmg * (p.crouch ? .85 : 1) * DIFF().taken; p.hurtT = .45; p.combatT = 5; Audio_.play('hurt');
     if (from && from.x != null) { p.hitFrom = { x: from.x, z: from.z, t: 1.2 }; p.lastHitBy = from.type ? ENEMY[from.type].n : from.n || null; }
@@ -2331,7 +2603,7 @@ const Players = {
     // look
     const lk = p.zoomF || 1; p.yaw -= ctl.look[0] * lk; p.pitch = clamp(p.pitch - ctl.look[1] * lk, -1.25, 1.1);
     if (p.cam && !p.down && ((p._otT = (p._otT || 0) + 1) % 3 === 0)) { const r_ = Weapons.aimPoint(p, 0, false, WEAPONS[p.weapon].range, 0, true); p.onTarget = !!r_.enemy; }
-    const away = Mission.def && Mission.def.id !== 'patrol' && !World.inTubOuter(p.veh ? p.veh.x : p.x, p.veh ? p.veh.z : p.z) && p.y > -30;
+    const away = Mission.def && Mission.def.id !== 'patrol' && !Arena.cur && !World.inTubOuter(p.veh ? p.veh.x : p.x, p.veh ? p.veh.z : p.z) && p.y > -30;
     if (away && !p.awayHint) { p.awayHint = true; toastFor(p, '📻 A mission is on! Press T to teleport back to HQ', 5); } if (!away) p.awayHint = false;
     if (ctl.nuke) Nuke.request(p);
     if (ctl.order && away) { if (p.veh) Vehicles.exit(p); const s = Game.spawnPoint(p.slot); p.x = s.x; p.y = s.y; p.z = s.z; p.vx = p.vz = p.vy = 0; p.climbing = false; p.mounted = null; FX.puff({ x: p.x, y: p.y + 1, z: p.z }, 14, FX.mats.heal, 3, .15, .8, 2); Audio_.play('pickup'); toastFor(p, '📻 Teleported back to HQ!'); }
@@ -2416,8 +2688,8 @@ const Weapons = {
     const canThrow = !p.climbing && !(Daily.active && Daily.active.noGrenade);
     if (ctl.grenade && Gadgets.c4s.some(c => c.owner === p.key)) { Gadgets.detonate(p); p.c4Hold = true; }
     if (p.c4Hold) { if (!ctl.grenadeHeld) p.c4Hold = false; ctl.grenade = false; ctl.grenadeHeld = false; }
-    if (ctl.grenadeHeld && canThrow) { if (p.grenades > 0) { p.gAim = true; if (!p.gPlan || !p.gAimOn || now() - (p.gPlanT || 0) > .07) { p.gPlan = this.grenadePlan(p); p.gPlanT = now(); } p.gAimOn = true; } else if (ctl.grenade) toastFor(p, 'Out of grenades! Grab ammo boxes or visit the Armory'); }
-    else if (p.gAim) { p.gAim = false; p.gAimOn = false; if (p.grenades > 0 && canThrow) { const g = this.grenadePlan(p); p.grenades--; p.gAimRecent = now() + 3; Projectiles.grenade(g.o, g.v, p.key, { landFuse: .35, dmg: 130, r: 6, stick: true }); Audio_.play('thud', p); p.shootKick = 1; } }
+    if (ctl.grenadeHeld && canThrow) { if (p.grenades > 0) { if (!p.gAim) p.gHold0 = now(); p.gAim = true; if (!p.gPlan || !p.gAimOn || now() - (p.gPlanT || 0) > .07) { p.gPlan = this.grenadePlan(p); p.gPlanT = now(); } p.gAimOn = true; } else if (ctl.grenade) toastFor(p, 'Out of grenades! Grab ammo boxes or visit the Armory'); }
+    else if (p.gAim) { p.gAim = false; p.gAimOn = false; if (p.grenades > 0 && canThrow) { const g = this.grenadePlan(p, now() - (p.gHold0 || 0) < .22); p.grenades--; p.gAimRecent = now() + 3; Projectiles.grenade(g.o, g.v, p.key, { landFuse: .35, dmg: 130, r: 6, stick: true }); Audio_.play('thud', p); p.shootKick = 1; } }
     if (W.melee) { if ((ctl.firePressed || ctl.fire) && p.fireT <= 0 && !p.climbing) { p.fireT = W.rate; p.shootKick = 1.5; p.combatT = 4; this.fire(p, p.weapon); } return; }
     if (W.charge) {
       if (ctl.fire && p.reloadT <= 0 && A.mag > 0 && !p.climbing) { p.charge = Math.min(1, (p.charge || 0) + dt); if (Math.random() < dt * 6) Audio_.play('charge_hum', p); }
@@ -2436,12 +2708,15 @@ const Weapons = {
       if (A.mag <= 0 && A.res > 0) { p.reloadT = W.reload; setTimeout(() => Audio_.play('reload', p), 200); }
     }
   },
-  grenadePlan(p) {
+  grenadePlan(p, quick) {
     const [fx, fz] = fwd(p.yaw), o = { x: p.x + fx * .4, y: p.y + 1.25, z: p.z + fz * .4 };
-    // throw distance comes only from how far up you look (not from what the camera ray hits): look down = close, level = ~30, look up = far (60)
-    const f = clamp((p.pitch + 1.1) / 2, 0, 1), want = 3 + 57 * Math.pow(f, 1.25);
-    let dx = fx * want, dz = fz * want, dh = want; const gx = o.x + dx, gz = o.z + dz;
-    const t = { x: gx, y: World.ground(gx, gz, Math.max(o.y + 20, 40)).h, z: gz }; if (t.y < -900) t.y = o.y - 1;
+    // quick tap = short toss in front of you. Hold G = lands where your crosshair points (up to 60);
+    // aiming at the sky throws further the higher you look
+    let dx, dz, dh, t;
+    const hit = quick ? null : this.aimPoint(p, 0, true, 90, 0, true), hd = hit ? Math.hypot(hit.x - o.x, hit.z - o.z) : 0;
+    if (hit && hit.kind !== 'none' && hd <= 60 && hd > 1.5) { dx = hit.x - o.x; dz = hit.z - o.z; dh = hd; t = { x: hit.x, y: hit.y, z: hit.z }; }
+    else { const f = clamp((p.pitch + 1.1) / 2, 0, 1), want = quick ? 10 : hit && hit.kind !== 'none' ? 60 : clamp(20 + p.pitch * 45, 20, 60);
+      dx = fx * want; dz = fz * want; dh = want; const gx = o.x + dx, gz = o.z + dz; t = { x: gx, y: World.ground(gx, gz, Math.max(o.y + 20, 40)).h, z: gz }; if (t.y < -900) t.y = o.y - 1; }
     dh = Math.max(dh, 1.5); const dy = t.y - o.y, tx = o.x + dx, tz = o.z + dz;
     // try a few arcs (flat to high lob) and keep the one that really lands closest to the target, so long throws go over stuff
     const base = clamp(dh / 18, .45, 1.9); let best = null;
@@ -2456,6 +2731,7 @@ const Weapons = {
   /* shots go from the camera through the crosshair */
   fire(p, wk, charge) {
     const W = WEAPONS[wk], m = this.muzzle(p), mul = this.dmgMul(p, wk) * (charge != null ? .25 + charge * .75 : 1);
+    if (!p.ai) Spy.shootAllies(p, W, mul, m);
     Audio_.play(wk === 'shotgun' || wk === 'bazooka' ? wk : wk, p); FX.shot(m, p.yaw, p.pitch, wk); p.gunKick = W.rocket || wk === 'shotgun' || wk === 'sniper' || W.charge ? 1 : W.melee ? 0 : .5;
     if (W.rocket || W.lob) {
       const aim = this.aimPoint(p, 0, false), dx = aim.x - m.x, dy = aim.y - m.y, dz = aim.z - m.z, l = Math.hypot(dx, dy, dz) || 1;
@@ -2571,7 +2847,7 @@ const Projectiles = {
       vy -= 22 * sdt; const nx = x + vx * sdt, ny = y + vy * sdt, nz = z + vz * sdt, g = World.ground(nx, nz, y + .2);
       if (ny <= g.h + .1) { pts.push({ x: nx, y: g.h + .05, z: nz }); return { pts, end: { x: nx, y: g.h, z: nz } }; }
       if (World.pushOut({ x: nx, z: nz, y: ny - .1, r: .12, h: .2 }, 0).hit) { vx = -vx * .4; vz = -vz * .4; } else { x = nx; y = ny; z = nz; }
-      if (World.inTub(x, z) && y < World.waterLevel) { pts.push({ x, y: World.waterLevel, z }); return { pts, end: { x, y: World.waterLevel - .1, z } }; }
+      const wy = World.water(x, z, y); if (y < wy) { pts.push({ x, y: wy, z }); return { pts, end: { x, y: wy - .1, z } }; }
       if (k % 3 === 0) pts.push({ x, y, z });
     }
     return { pts, end: { x, y, z } };
@@ -2634,7 +2910,7 @@ const Projectiles = {
           else { p.x = nx; p.y = ny; p.z = nz; }
         }
         if (p.kind !== 'grenade' || p.impact) for (const en of Enemies.list) { if (!en.dead && d2(p.x, p.z, en.x, en.z) < (ENEMY[en.type].r + .3) ** 2 && p.y > en.y - .2 && p.y < en.y + ENEMY[en.type].h + .3) { boom = true; break; } }
-        if (p.stick && World.inTub(p.x, p.z) && p.y < World.waterLevel) { p.y = World.waterLevel - .1; p.vx = p.vy = p.vz = 0; if (p.landT < 0) p.landT = p.t; } // hand grenades go off where they splash down
+        if (p.stick && p.y < World.water(p.x, p.z, p.y)) { p.y = World.water(p.x, p.z, p.y) - .1; p.vx = p.vy = p.vz = 0; if (p.landT < 0) p.landT = p.t; } // hand grenades go off where they splash down
         else if (World.inTub(p.x, p.z) && p.y < World.waterLevel && p.kind === 'grenade' && p.vy < 0) { p.vx *= .9; p.vz *= .9; p.vy *= .7; }
       }
       if (p.kind !== 'grenade' && p.kind !== 'bomb' && Math.random() < .7) FX.puff(p, 1, FX.mats.smoke, .3, .12, .5, .2);
@@ -2656,6 +2932,7 @@ function explode(pos, dmg, r, owner) {
   }
   // the blast throws army dudes around too (friendly blasts don't hurt them)
   if (Game.isHost) for (const a of Allies.list) { if (a.dead || a.rig && !a.grunt) continue; const d = Math.hypot(a.x - pos.x, a.z - pos.z); if (d < r * .8) Battle.fling(a, pos, 7 * (1 - d / r) + 2); }
+  if (Game.isHost) Spy.blast(owner, pos, r, dmg);
   if (Players.list.some(p => p.key === owner)) Net.queueFx('boom', pos);
 }
 /* ---------------------------- ENEMIES ---------------------------- */
@@ -2668,6 +2945,7 @@ const Enemies = {
     else if (where === 'overflow') { x = OVERFLOW.x + 1; y = OVERFLOW.y - 1; z = OVERFLOW.z + rand(-1, 1); vx = rand(3, 6); vy = 2; }
     else if (where === 'mousehole') { x = OVERFLOW.x + 1; y = OVERFLOW.y - 1; z = OVERFLOW.z + rand(-1, 1); vx = rand(3, 6); vy = 2; }
     else if (where === 'tunnel') { const r = opt.rect || pick(TUNNELS.slice(1)); x = rand(r.x0 + 1, r.x1 - 1); z = rand(r.z0 + 1, r.z1 - 1); y = TUNNEL_Y; }
+    else if (typeof where === 'string' && where.startsWith('A:') && Arena.cur) { const q = Arena.point(where.slice(2)); x = q.x; y = q.y; z = q.z; if (where === 'A:water') y = Arena.cur.waterY - 1.2; }
     else if (where === 'water') { x = rand(-60, -20); z = rand(-114, -74); y = World.waterLevel - 1.4; }
     else { x = opt.x; y = opt.y; z = opt.z; }
     const e = {
@@ -2709,7 +2987,7 @@ const Enemies = {
   /* targets anyone can hunt: local players, remote players, allies, vehicles */
   targets() {
     const t = [];
-    for (const p of Players.list) if (!p.down) t.push({ kind: 'player', ref: p, key: p.key, x: p.veh ? p.veh.x : p.x, y: p.veh ? p.veh.y : p.y, z: p.veh ? p.veh.z : p.z, r: p.veh ? 1.4 : .35 });
+    for (const p of Players.list) if (!p.down && !Spy.ignoredBy(p)) t.push({ kind: 'player', ref: p, key: p.key, x: p.veh ? p.veh.x : p.x, y: p.veh ? p.veh.y : p.y, z: p.veh ? p.veh.z : p.z, r: p.veh ? 1.4 : .35 });
     for (const rp of Remotes.list.values()) if (!rp.down) t.push({ kind: 'remote', ref: rp, key: rp.key, x: rp.x, y: rp.y, z: rp.z, r: rp.veh ? 1.4 : .35 });
     for (const a of Allies.list) if (!a.dead) t.push({ kind: 'ally', ref: a, x: a.x, y: a.y, z: a.z, r: .35 });
     for (const v of Vehicles.list) if (!v.destroyed && v.type !== 'heli' && !v.driver) t.push({ kind: 'vehicle', ref: v, x: v.x, y: v.y, z: v.z, r: 1.5 });
@@ -2753,6 +3031,7 @@ const Enemies = {
       if (best) { gx = best.x; gz = best.z; }
       else if (e.guard) { gx = e.guard.x + Math.sin(World.t * .3 + e.id) * 4; gz = e.guard.z + Math.cos(World.t * .3 + e.id) * 4; }
       else if (e.goal) { gx = e.goal.x; gz = e.goal.z; }
+      else if (Arena.has(e.x, e.z)) { let bp = null, bb = 1e12; for (const t of T) { if (t.kind === 'vehicle') continue; const dd = d2(t.x, t.z, e.x, e.z); if (dd < bb) { bb = dd; bp = t; } } const az = Mission.ms && Mission.ms.az; if (bp) { gx = bp.x; gz = bp.z; } else if (az) { gx = az.x; gz = az.z; } else { gx = Arena.cur.cx; gz = Arena.cur.cz; } }
       else if (e.y < -30) { gx = TUNNEL_EXIT.x; gz = TUNNEL_EXIT.z; }
       else if (!World.inTubOuter(e.x, e.z)) { gx = e.x + Math.sin(e.id + World.t * .2) * 10; gz = e.z + Math.cos(e.id + World.t * .2) * 10; } // roaming the bathroom floor
       else { gx = hqGoal.x; gz = hqGoal.z; }
@@ -2806,6 +3085,7 @@ const Enemies = {
     const floor = Math.max(World.ground(e.x, e.z, e.y + 1).h, World.water(e.x, e.z, e.y) || -99), wantH = Math.max(floor, best ? best.y : floor) + (e.dive ? .8 : 11 + Math.sin(e.id) * 3);
     e.diveT = (e.diveT == null ? rand(2, 5) : e.diveT) - dt; e.atkT -= dt; e.attack = Math.max(0, e.attack - dt * 2.5);
     let tx, tz; if (best) { const a = World.t * .9 + e.id; tx = best.x + (e.dive ? 0 : Math.cos(a) * 9); tz = best.z + (e.dive ? 0 : Math.sin(a) * 9); if (!e.dive && e.diveT <= 0) { e.dive = true; Audio_.play('squeak', e); } }
+    else if (Arena.cur) { tx = Arena.cur.cx + Math.cos(World.t * .3 + e.id) * 20; tz = Arena.cur.cz + Math.sin(World.t * .3 + e.id) * 12; }
     else { tx = HQ.cx - 20 + Math.cos(World.t * .3 + e.id) * 25; tz = HQ.cz + Math.sin(World.t * .3 + e.id) * 20; }
     let dx = tx - e.x, dz = tz - e.z; const d = Math.hypot(dx, dz) || 1; const sp = def.spd * (e.dive ? 1.5 : 1) * (DIFF().espd || 1); e.vx = lerp(e.vx, dx / d * sp, clamp(dt * 3, 0, 1)); e.vz = lerp(e.vz, dz / d * sp, clamp(dt * 3, 0, 1));
     e.x += e.vx * dt; e.z += e.vz * dt; e.y = lerp(e.y, wantH, clamp(dt * (e.dive ? 3 : 1.5), 0, 1)); World.keepInTub(e); e.speedNow = Math.hypot(e.vx, e.vz); e.yaw = Math.atan2(e.vx, e.vz); e.inWater = false; e.swimming = false;
@@ -3014,7 +3294,7 @@ const Vehicles = {
       } else if ((v.type === 'jeep' || v.type === 'boat' || v.type === 'hover' || v.type === 'mech') && v.heat < 1) {
         v.fireT = v.type === 'mech' ? .07 : .1; v.heat += v.type === 'mech' ? .025 : .045; const mside = v.type === 'mech' ? ((v.shotN = (v.shotN || 0) + 1) % 2 ? 1.3 : -1.3) : 0; const m = { x: v.x - Math.sin(v.yaw) * .4 + Math.cos(v.yaw) * mside, y: v.y + (v.type === 'mech' ? 3.6 : 1.85), z: v.z - Math.cos(v.yaw) * .4 - Math.sin(v.yaw) * mside };
         p.cam && (p.shots++);
-        const res = Weapons.aimPoint(p, .015, false, 120); FX.tracer(m, res); FX.flash(m, .2); Audio_.play('rifle', v);
+        const res = Weapons.aimPoint(p, .015, false, 120); FX.tracer(m, res); FX.flash(m, .2); Audio_.play('rifle', v); Spy.lineHit(p, m, res, 12, 1);
         if (res.enemy) { dealDamage(res.enemy, v.type === 'mech' ? 15 : 12, p.key, res.dir); p.hitT = .12; } else if (res.kind === 'water') FX.splash(res, false);
         p.lastShot = [m.x, m.y, m.z, res.x, res.y, res.z, 'v'];
       }
@@ -3052,7 +3332,7 @@ const Vehicles = {
     if (ctl.fire && v.fireT <= 0 && v.heat < 1) {
       v.fireT = .075; v.heat += .025; if (v.heat >= 1) toastFor(p, '🔥 Guns overheated — wait for them to cool down');
       const m = { x: v.x + fx * 2, y: v.y + .5, z: v.z + fz * 2 };
-      const res = Weapons.aimPoint(p, .022, false, 200); FX.tracer(m, res); FX.flash(m, .25); Audio_.play('rifle', v);
+      const res = Weapons.aimPoint(p, .022, false, 200); FX.tracer(m, res); FX.flash(m, .25); Audio_.play('rifle', v); Spy.lineHit(p, m, res, 12, 1.2);
       if (res.enemy) { dealDamage(res.enemy, 12, p.key, res.dir); p.hitT = .12; } else if (res.kind === 'water') FX.splash(res, false); else if (res.kind !== 'none') FX.puff(res, 2, FX.mats.dust, 1.5, .1, .4);
       p.lastShot = [m.x, m.y, m.z, res.x, res.y, res.z, 'v'];
     }
@@ -3386,7 +3666,7 @@ const Gadgets = {
     const lvl = this.lvlOf(p, 'trap'); if (!lvl) { toastFor(p, '🪤 You need to buy Mouse Traps in the HQ Armory first'); return; }
     if ((p.traps || 0) <= 0) { toastFor(p, 'No mouse traps left — refill at a 📦 RESUPPLY crate'); return; }
     if (this.traps.filter(t => t.owner === p.key).length >= 4) { toastFor(p, 'You already have 4 traps set'); return; }
-    p.traps--; const [fx, fz] = fwd(p.yaw), x = p.x + fx * 1.4, z = p.z + fz * 1.4, y = Math.max(World.ground(x, z, p.y + 1).h, World.inTub(x, z) ? World.waterLevel - .05 : -1e9);
+    p.traps--; const [fx, fz] = fwd(p.yaw), x = p.x + fx * 1.4, z = p.z + fz * 1.4, y = Math.max(World.ground(x, z, p.y + 1).h, World.water(x, z, 50) - .05);
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = p.yaw; const body = new THREE.Group(); g.add(body);
     const sc = lvl >= 2 ? 1.8 : 1; body.scale.setScalar(sc);
     const base = new THREE.Mesh(new THREE.BoxGeometry(.9, .1, 1.6), R.mats.woodLight); base.position.y = .05; base.castShadow = true; body.add(base);
@@ -3400,7 +3680,7 @@ const Gadgets = {
     if (p.veh || p.climbing || (p.ai && p.swimming)) return; if (!p.ai && Daily.active && Daily.active.noGadget) { toastFor(p, '📅 No sentries in this challenge'); return; }
     const lvl = this.lvlOf(p, 'sentry'); if (!lvl) { toastFor(p, '🛡️ You need to buy a Sentry Turret in the HQ Armory first'); return; }
     if ((p.sentries || 0) <= 0) { toastFor(p, 'No sentry turrets left — refill at a 📦 RESUPPLY crate'); return; }
-    p.sentries--; const [fx, fz] = fwd(p.yaw), x = p.x + fx * 1.5, z = p.z + fz * 1.5, y = Math.max(World.ground(x, z, p.y + 1).h, World.inTub(x, z) ? World.waterLevel - .05 : -1e9);
+    p.sentries--; const [fx, fz] = fwd(p.yaw), x = p.x + fx * 1.5, z = p.z + fz * 1.5, y = Math.max(World.ground(x, z, p.y + 1).h, World.water(x, z, 50) - .05);
     const g = new THREE.Group(); g.position.set(x, y, z);
     for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1, 5), R.mats.armyDark); const a = i * 2.1; l.position.set(Math.sin(a) * .3, .45, Math.cos(a) * .3); l.rotation.z = Math.sin(a) * .5; l.rotation.x = -Math.cos(a) * .5; g.add(l); }
     const laser = lvl >= 3, gold = new THREE.MeshStandardMaterial({ color: 0xf2c94c, metalness: .7, roughness: .3 }), glow = new THREE.MeshBasicMaterial({ color: 0xff3030 });
@@ -3431,17 +3711,19 @@ const Gadgets = {
       if (snap) { dealDamage(snap, ENEMY[snap.type].boss ? t.dmg * .55 : t.dmg, t.owner, { x: 0, z: 0 }); Audio_.play('snap', t); FX.chips({ x: t.x, y: t.y + .3, z: t.z }, 8); FX.puff({ x: t.x, y: t.y + .4, z: t.z }, 6, FX.mats.dust, 2, .12, .4, 1); const pl = Players.list.find(q => q.key === t.owner); if (pl) { pl.hitT = .15; }
         if (--t.uses <= 0) { R.scene.remove(t.g); this.traps.splice(i, 1); } else t.cool = 1.2; }
     }
+    const claimed = new Map(); // spread the guns out: a mouse that is already being shot at is a worse pick
     for (let i = this.sentries.length - 1; i >= 0; i--) {
       const s = this.sentries[i]; s.t -= dt; s.fireT -= dt;
       if (s.t <= 0) { FX.puff({ x: s.x, y: s.y + 1, z: s.z }, 8, FX.mats.smoke, 2, .2, .8, 1); R.scene.remove(s.g); this.sentries.splice(i, 1); continue; }
-      let best = null, bd = 30 * 30; for (const e of Enemies.list) { if (e.dead || Math.abs(e.y - s.y) > 6) continue; const dd = d2(e.x, e.z, s.x, s.z); if (dd < bd) { bd = dd; best = e; } }
       const lvl = s.lvl || 1, heads = s.heads || [s.head], laser = lvl >= 3; s.fts = s.fts || heads.map(() => 0);
-      const tg = []; if (best) tg.push(best);
-      if (heads.length > 1) { const near = Enemies.list.filter(e => !e.dead && Math.abs(e.y - s.y) < 6 && d2(e.x, e.z, s.x, s.z) < 30 * 30).sort((a, b) => d2(a.x, a.z, s.x, s.z) - d2(b.x, b.z, s.x, s.z)); for (const e of near) { if (tg.length >= heads.length) break; if (!tg.includes(e)) tg.push(e); } }
+      const RNG = 24, near = Enemies.list.filter(e => !e.dead && Math.abs(e.y - s.y) < 6 && d2(e.x, e.z, s.x, s.z) < RNG * RNG), tg = [];
+      for (let k = 0; k < heads.length && near.length; k++) { // each head takes the closest mouse nobody else is shooting yet
+        let best = null, bs = 1e12; for (const e of near) { if (tg.includes(e)) continue; const sc = Math.sqrt(d2(e.x, e.z, s.x, s.z)) + (claimed.get(e) || 0) * 14; if (sc < bs) { bs = sc; best = e; } }
+        if (!best) break; tg.push(best); claimed.set(best, (claimed.get(best) || 0) + 1); }
       heads.forEach((h, k) => {
         const e = tg[k % Math.max(1, tg.length)]; s.fts[k] -= dt; if (!e) return; const hx = s.x + h.position.x, hz = s.z + h.position.z; h.rotation.y = Math.atan2(e.x - hx, e.z - hz);
-        if (s.fts[k] <= 0) { s.fts[k] = lvl >= 4 ? .14 : laser ? .1 : lvl >= 2 ? .1 : .2; const m = { x: hx, y: s.y + h.position.y + .05, z: hz }, d = Math.hypot(e.x - hx, e.z - hz) || 1;
-          FX.tracer(m, { x: e.x, y: e.y + .5, z: e.z }, laser ? FX.mats.laser : null); FX.flash(m, .12); Audio_.play(laser ? 'laser' : 'smg', m); dealDamage(e, laser ? 15 : 9, s.owner, { x: (e.x - hx) / d, z: (e.z - hz) / d }); }
+        if (s.fts[k] <= 0) { s.fts[k] = lvl >= 4 ? .2 : laser ? .16 : lvl >= 2 ? .16 : .24; const m = { x: hx, y: s.y + h.position.y + .05, z: hz }, d = Math.hypot(e.x - hx, e.z - hz) || 1;
+          FX.tracer(m, { x: e.x, y: e.y + .5, z: e.z }, laser ? FX.mats.laser : null); FX.flash(m, .12); Audio_.play(laser ? 'laser' : 'smg', m); dealDamage(e, laser ? 10 : 8, s.owner, { x: (e.x - hx) / d, z: (e.z - hz) / d }); }
       });
     }
   },
@@ -3501,6 +3783,7 @@ const ROLE_LIST = [
   { id: 'engineer', n: 'Engineer', icon: '🔧', rank: 2, hp: 20, d: 'F builds a sandbag wall. Gets 3 sentry turrets and repairs vehicles you stand next to.' },
   { id: 'trickster', n: 'Trickster', icon: '🧀', rank: 3, hp: 0, d: 'F throws a cheese decoy. Mice swarm it… then it explodes.' },
   { id: 'demo', n: 'Demolitions', icon: '💣', rank: 3, hp: 30, d: 'Grenade + Ducky Launchers free, +4 grenades. F plants C4 (up to 3), G blows them all up.' },
+  { id: 'spy', n: 'Spy', icon: '🕵️', rank: 4, hp: 0, d: 'Works in every mission (solo/host). Pretend to be one of us… The mice leave you alone. Every night report to the mice, follow their secret orders, shoot your own squad (don\'t get caught!) and F summons a mouse.' },
   { id: 'cmd', n: 'Commander', icon: '⭐', rank: 5, hp: 40, d: 'Sounds the CHARGE (F) and calls bomber airstrikes where you aim (F). Only ONE per battle: the highest-ranked qualified dude.' }
 ];
 const ROLES = Object.fromEntries(ROLE_LIST.map(r => [r.id, r]));
@@ -3755,28 +4038,61 @@ const Music = {
   SCALE: { maj: [0, 2, 4, 5, 7, 9, 11], min: [0, 2, 3, 5, 7, 8, 10] },
   // each song: tempo, key, scale, chord progressions per section (scale degrees, one per bar), and the order of sections
   SONGS: {
-    menu: { bpm: 108, root: 58, sc: 'maj', mel: 70, sec: { A: [0, 3, 4, 0], B: [5, 3, 1, 4], C: [0, 5, 3, 4] }, order: ['A', 'B', 'A', 'C'], style: 'march' },
+    menu: { vol: 1.4, bpm: 108, root: 58, sc: 'maj', mel: 70, sec: { A: [0, 3, 4, 0], B: [5, 3, 1, 4], C: [0, 5, 3, 4] }, order: ['A', 'B', 'A', 'C'], style: 'march' },
     bunker: { bpm: 84, root: 50, sc: 'min', mel: 69, sec: { A: [0, 0, 5, 4], B: [3, 5, 6, 4] }, order: ['A', 'A', 'B', 'B'], style: 'tense' },
     battle: { bpm: 146, root: 50, sc: 'min', mel: 74, sec: { A: [0, 5, 2, 6], B: [3, 0, 4, 4], C: [5, 6, 0, 0], D: [0, 6, 5, 4] }, order: ['A', 'A', 'B', 'C', 'D', 'B'], style: 'epic' },
     night: { bpm: 100, root: 48, sc: 'min', mel: 72, sec: { A: [0, 0, 3, 4], B: [5, 3, 4, 4] }, order: ['A', 'B', 'A', 'B'], style: 'stealth' },
-    victory: { bpm: 120, root: 58, sc: 'maj', mel: 70, sec: { A: [0, 3, 4, 0], B: [5, 3, 4, 0] }, order: ['A', 'B'], style: 'fanfare', once: true }
+    victory: { bpm: 120, root: 58, sc: 'maj', mel: 70, sec: { A: [0, 3, 4, 0], B: [5, 3, 4, 0] }, order: ['A', 'B'], style: 'fanfare', once: true },
+    sink: { bpm: 132, root: 60, sc: 'maj', mel: 72, sec: { A: [0, 3, 4, 0], B: [3, 4, 0, 5] }, order: ['A', 'A', 'B', 'A'], style: 'bouncy', vol: 1.15 },
+    tank: { bpm: 88, root: 45, sc: 'min', mel: 69, sec: { A: [0, 0, 5, 4], B: [3, 3, 0, 4] }, order: ['A', 'B', 'A', 'B'], style: 'dub' },
+    shower: { bpm: 112, root: 52, sc: 'min', mel: 64, sec: { A: [0, 3, 0, 3], B: [5, 6, 0, 4] }, order: ['A', 'A', 'B', 'A'], style: 'funk', vol: 1.7 },
+    boss: { bpm: 168, root: 46, sc: 'min', mel: 70, sec: { A: [0, 0, 5, 6], B: [3, 3, 4, 4] }, order: ['A', 'A', 'B', 'B'], style: 'epic', hot: true }
+  },
+  // hand-written themes (per section, per bar: [start 16th, length, scale step above the tune's root]) so the songs are catchy and come back
+  TUNES: {
+    menu: { A: [[[0, 4, 4], [4, 2, 2], [6, 2, 3], [8, 4, 4], [12, 4, 7]], [[0, 4, 5], [4, 4, 7], [8, 2, 8], [10, 2, 7], [12, 4, 5]], [[0, 4, 4], [4, 2, 6], [6, 2, 5], [8, 4, 4], [12, 2, 3], [14, 2, 1]], [[0, 6, 2], [6, 2, 1], [8, 8, 0]]],
+      B: [[[0, 4, 5], [4, 4, 2], [8, 4, 7], [12, 4, 5]], [[0, 2, 3], [2, 2, 4], [4, 4, 5], [8, 4, 3], [12, 4, 0]], [[0, 4, 1], [4, 2, 3], [6, 2, 5], [8, 6, 8], [14, 2, 7]], [[0, 8, 6], [8, 4, 4], [12, 4, 1]]],
+      C: [[[0, 3, 7], [3, 1, 7], [4, 4, 9], [8, 4, 7], [12, 4, 4]], [[0, 4, 5], [4, 4, 9], [8, 4, 7], [12, 4, 5]], [[0, 2, 3], [2, 2, 5], [4, 2, 7], [6, 2, 8], [8, 8, 7]], [[0, 4, 6], [4, 4, 4], [8, 4, 1], [12, 4, 4]]] },
+    battle: { A: [[[0, 6, 0], [6, 2, 2], [8, 4, 4], [12, 4, 7]], [[0, 6, 5], [6, 2, 4], [8, 8, 2]], [[0, 4, 4], [4, 4, 2], [8, 4, 6], [12, 4, 4]], [[0, 8, 1], [8, 4, 3], [12, 4, 6]]],
+      B: [[[0, 4, 3], [4, 2, 5], [6, 2, 7], [8, 8, 8]], [[0, 4, 7], [4, 4, 4], [8, 4, 2], [12, 4, 0]], [[0, 6, 4], [6, 2, 6], [8, 4, 8], [12, 4, 11]], [[0, 12, 8], [12, 4, 6]]],
+      C: [[[0, 2, 7], [2, 2, 7], [4, 4, 9], [8, 2, 7], [10, 2, 7], [12, 4, 10]], [[0, 4, 8], [4, 4, 6], [8, 8, 4]], [[0, 3, 7], [3, 3, 4], [6, 2, 2], [8, 8, 0]], [[0, 4, 0], [4, 4, 2], [8, 4, 4], [12, 4, 6]]],
+      D: [[[0, 8, 7], [8, 4, 9], [12, 4, 7]], [[0, 4, 6], [4, 4, 8], [8, 8, 6]], [[0, 4, 5], [4, 4, 4], [8, 4, 2], [12, 4, 5]], [[0, 8, 4], [8, 8, 6]]] },
+    sink: { A: [[[0, 2, 0], [2, 2, 2], [4, 2, 4], [6, 2, 2], [8, 2, 4], [10, 2, 7], [12, 4, 4]], [[0, 2, 3], [2, 2, 5], [4, 2, 7], [6, 2, 5], [8, 4, 3], [12, 4, 5]], [[0, 2, 4], [2, 2, 6], [4, 2, 8], [6, 2, 6], [8, 2, 4], [10, 2, 6], [12, 4, 1]], [[0, 4, 2], [4, 4, -3], [8, 8, 0]]],
+      B: [[[0, 6, 5], [6, 2, 3], [8, 6, 5], [14, 2, 7]], [[0, 6, 8], [6, 2, 6], [8, 8, 4]], [[0, 4, 7], [4, 4, 9], [8, 4, 7], [12, 4, 4]], [[0, 4, 5], [4, 4, 2], [8, 8, 4]]] },
+    tank: { A: [[[0, 6, 0], [8, 2, 2], [10, 6, 4]], [[0, 4, 7], [6, 4, 4], [12, 4, 2]], [[0, 8, 5], [10, 2, 4], [12, 4, 2]], [[0, 12, 4], [12, 4, 1]]],
+      B: [[[0, 6, 3], [8, 8, 5]], [[0, 4, 7], [4, 4, 5], [8, 8, 3]], [[0, 8, 4], [8, 8, 2]], [[0, 8, 1], [8, 8, -1]]] },
+    shower: { A: [[[0, 1, 7], [3, 1, 7], [6, 2, 5], [10, 1, 7], [12, 2, 9], [14, 2, 7]], [[0, 2, 8], [3, 1, 7], [6, 2, 5], [8, 4, 3], [14, 2, 2]], [[0, 1, 4], [2, 1, 4], [4, 2, 5], [6, 2, 7], [10, 2, 4], [12, 4, 0]], [[0, 2, 3], [3, 1, 3], [6, 2, 5], [8, 2, 7], [12, 4, 8]]],
+      B: [[[0, 4, 9], [4, 4, 7], [8, 8, 5]], [[0, 4, 10], [4, 4, 8], [8, 8, 6]], [[0, 4, 7], [4, 2, 9], [6, 2, 10], [8, 8, 11]], [[0, 8, 11], [8, 8, 8]]] },
+    boss: { A: [[[0, 2, 0], [2, 2, 0], [4, 2, 7], [6, 2, 0], [8, 2, 6], [10, 2, 0], [12, 4, 5]], [[0, 2, 0], [2, 2, 0], [4, 2, 7], [6, 2, 0], [8, 4, 8], [12, 4, 7]], [[0, 8, 5], [8, 4, 4], [12, 4, 2]], [[0, 8, 6], [8, 8, 8]]],
+      B: [[[0, 4, 10], [4, 4, 8], [8, 4, 7], [12, 4, 5]], [[0, 4, 8], [4, 4, 7], [8, 4, 5], [12, 4, 3]], [[0, 8, 4], [8, 4, 6], [12, 4, 8]], [[0, 16, 11]]] }
+  },
+  // which song fits right now: bosses get the boss theme, each place has its own song
+  pickMode() {
+    if (!Game.playing) return 'menu'; if (Mission.ms && Mission.ms.result) return null;
+    if (Battle.active() && (Battle.phase === 'staging' || Battle.phase === 'door')) return 'bunker';
+    if (Enemies.list.some(e => !e.dead && (ENEMY[e.type].boss || 0) >= 2)) return 'boss';
+    if (Arena.id) return Arena.id; return this.battleMode();
   },
   RHY: [[[0, 4], [4, 2], [6, 2], [8, 6], [14, 2]], [[0, 2], [2, 2], [4, 4], [8, 2], [10, 2], [12, 4]], [[0, 6], [6, 2], [8, 4], [12, 4]], [[0, 3], [3, 1], [4, 4], [8, 3], [11, 1], [12, 4]], [[0, 2], [2, 2], [4, 2], [6, 2], [8, 4], [12, 4]], [[0, 4], [4, 4], [8, 2], [10, 2], [12, 2], [14, 2]]],
-  battleMode() { return Battle.active() && Battle.sc().night ? 'night' : 'battle'; },
+  battleMode() { return (Battle.active() && Battle.sc().night) || Spy.isNight() ? 'night' : 'battle'; },
   start(mode) {
-    if (!Audio_.ctx || !SAVE.settings.music) return; if (mode === 'battle') mode = this.battleMode(); if (this.on && this.mode === mode) return;
+    if (!Audio_.ctx || !SAVE.settings.music) return; if (mode === 'battle') mode = this.battleMode(); if (mode === 'battle' && Arena.id) mode = Arena.id; if (this.on && this.mode === mode) return;
     this.stop(); this.setupBus(); this.on = true; this.mode = mode || 'battle'; this.song = this.SONGS[this.mode] || this.SONGS.battle; this.step = -16 * (this.song.style === 'epic' ? 1 : 0); this.next = Audio_.ctx.currentTime + .12; this.lastMel = this.song.mel; this.melCache = {};
-    this.timer = setInterval(() => this.sched(), 25);
+    if (this.gain) this.gain.gain.value = .5 * (this.song.vol || 1); if (this.dly) this.dly.delayTime.value = Math.min(1.5, 60 / this.song.bpm * .75); this.timer = setInterval(() => this.sched(), 25);
   },
   stop() { this.on = false; this.mode = null; clearInterval(this.timer); },
-  auto() { if (!SAVE.settings.music) { this.stop(); return; } if (!Game.playing) this.start('menu'); else if (Battle.active() && (Battle.phase === 'staging' || Battle.phase === 'door')) this.start('bunker'); else this.start('battle'); },
+  auto() { if (!SAVE.settings.music) { this.stop(); return; } this.start(this.pickMode() || 'battle'); },
   setupBus() {
     const c = Audio_.ctx; if (this.gain) return;
-    this.gain = c.createGain(); this.gain.gain.value = .5; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; this.gain.connect(comp); comp.connect(Audio_.master);
+    this.gain = c.createGain(); this.gain.gain.value = .5; const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; this.gain.connect(comp); // music gets its own volume (it used to share the quieter sound-effects level)
+    if (!Audio_.musicOut || Audio_.musicOut.context !== c) { Audio_.musicOut = c.createGain(); Audio_.musicOut.connect(c.destination); } Audio_.setVol(SAVE.settings.vol); comp.connect(Audio_.musicOut);
     // simple reverb: decaying stereo noise impulse
     const len = Math.floor(c.sampleRate * 2.4), ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
     this.verb = c.createConvolver(); this.verb.buffer = ir; this.verbIn = c.createGain(); this.verbIn.gain.value = .9; this.verbIn.connect(this.verb); this.verb.connect(this.gain);
+    // tape echo for leads (the dub song lives on it)
+    this.dly = c.createDelay(2); this.dly.delayTime.value = .4; this.dlyIn = c.createGain(); this.dlyIn.gain.value = 1; const fb = c.createGain(); fb.gain.value = .42; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+    this.dlyIn.connect(this.dly); this.dly.connect(lp); lp.connect(fb); fb.connect(this.dly); lp.connect(this.gain);
   },
   sched() { const c = Audio_.ctx; if (!c || !this.on) return; while (this.next < c.currentTime + .2) { this.play(this.step, this.next); this.next += 60 / this.song.bpm / 4; this.step++; } },
   /* ---------- instruments ---------- */
@@ -3788,6 +4104,7 @@ const Music = {
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.setValueAtTime(vol, t + Math.max(att, dur - rel)); g.gain.exponentialRampToValueAtTime(.0001, t + dur + .02);
     node.connect(g); let out = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); out = p; }
     out.connect(this.gain); if (o.verb) { const s = c.createGain(); s.gain.value = o.verb; out.connect(s); s.connect(this.verbIn); }
+    if (o.echo && this.dlyIn) { const s = c.createGain(); s.gain.value = o.echo; out.connect(s); s.connect(this.dlyIn); }
     osc.start(t); osc.stop(t + dur + .1);
   },
   noise(t, dur, freq, type, vol, q, verb, pan) {
@@ -3812,6 +4129,7 @@ const Music = {
   rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 10000) / 10000; }; },
   melody(secName, barInSec, deg, last) { // the same section always gets the same tune, so themes come back
     const key = secName + barInSec + this.mode; if (this.melCache[key]) return this.melCache[key];
+    const TU = this.TUNES[this.mode]; if (TU && TU[secName] && TU[secName][barInSec]) { const base = this.song.root + 12 * Math.round((this.song.mel - this.song.root) / 12); return (this.melCache[key] = TU[secName][barInSec].map(([st, ln, d]) => [st, ln, base - this.song.root + this.deg(d)])); }
     const R = this.rng((secName.charCodeAt(0) * 977 + barInSec * 131 + this.mode.length * 17) * 7919), pat = last ? [[0, 4], [4, 12]] : this.RHY[Math.floor(R() * this.RHY.length)];
     const ct = this.chord(deg).map(m => m + 12 * Math.round((this.song.mel - m) / 12)), S = this.SCALE[this.song.sc];
     let prev = this.lastMel; const notes = pat.map(([s, len], i) => {
@@ -3824,7 +4142,7 @@ const Music = {
     this.lastMel = prev; return (this.melCache[key] = notes);
   },
   play(step, t) {
-    const sg = this.song, spb = 60 / sg.bpm / 4, I = this.mode === 'battle' ? clamp(this.intensity, 0, 1) : this.mode === 'bunker' ? clamp(1 - (isFinite(Battle.count) ? Battle.count / 60 : 1), .2, 1) : .6;
+    const sg = this.song, spb = 60 / sg.bpm / 4, I = sg.hot ? 1 : this.mode === 'battle' ? clamp(this.intensity, 0, 1) : this.mode === 'bunker' ? clamp(1 - (isFinite(Battle.count) ? Battle.count / 60 : 1), .2, 1) : .6;
     if (step < 0) { // intro: drums only
       const s = (step + 16) % 16; if (s % 4 === 0) this.taiko(t, .7); if (s >= 12) this.snare(t, .1 + (s - 12) * .08); if (s === 0) this.timp(t, this.deg(0, -1), .5); return;
     }
@@ -3837,6 +4155,9 @@ const Music = {
       else if (sg.style === 'epic') { if (I > .25 || secName === 'B' || secName === 'C') this.brass(t, m, len * spb * .95, .045 + I * .03); else this.strings(t, m, len * spb * .9, .035, .2); }
       else if (sg.style === 'tense') { if (secName === 'B' && I > .5) this.brass(t, m - 12, len * spb, .03); }
       else if (sg.style === 'stealth') { this.pizz(t, m, .07, .2); if (len >= 4) this.pizz(t + spb * 2, m - 12, .05, -.2); }
+      else if (sg.style === 'bouncy') { this.glock(t, m + 12, .07); this.pizz(t, m, .13, .2); this.voice(t, this.hz(m), len * spb * .8, 'square', .018, { cut: 1800, att: .005, pan: -.2 }); }
+      else if (sg.style === 'dub') { this.voice(t, this.hz(m), len * spb * .9, 'triangle', .07, { cut: 1500, att: .02, verb: .3, echo: .55, pan: .15, vib: len >= 6 }); }
+      else if (sg.style === 'funk') { this.voice(t, this.hz(m), Math.min(len, 2) * spb * .8, 'square', .12, { cut: 1400, cutEnv: 2400, q: 3, att: .003, pan: .2, echo: .12 }); this.voice(t, this.hz(m + 12), Math.min(len, 2) * spb * .6, 'sawtooth', .025, { cut: 3000, att: .003, pan: -.2 }); }
     }
     // bass & harmony
     if (sg.style === 'march' || sg.style === 'fanfare') {
@@ -3857,6 +4178,21 @@ const Music = {
       if (s16 % 2 === 0) this.strings(t, ch[0] - 12 + (s16 % 8 === 6 ? 1 : 0), spb * 1.6, .03 + I * .02, s16 % 4 ? .3 : -.3);
       if (s16 === 0) { this.pad(t, ch, spb * 16, .014); this.timp(t, ch[0] - 12, .25 + I * .25); }
       if (s16 % 4 === 2) this.hat(t, .03 + I * .03); if (I > .5 && s16 % 4 === 0) this.taiko(t, .25 + I * .3); if (I > .8 && lastBar && s16 >= 8) this.snare(t, .06 + (s16 - 8) * .03);
+    } else if (sg.style === 'bouncy') { // the sink: a cheerful toy band
+      if (s16 % 4 === 0) this.bass(t, (s16 % 8 ? ch[0] + 7 : ch[0]) - 24, spb * 1.6, .3);
+      if (s16 % 4 === 2) ch.forEach((m, i) => this.pizz(t, m + 12, .03, (i - 1) * .5));
+      if (s16 === 0 || s16 === 8) this.kick(t, .45); if (s16 === 4 || s16 === 12) { this.snare(t, .14); this.noise(t, .08, 1500, 'bandpass', .12, 2, .1); } if (s16 % 2 === 0) this.hat(t, s16 % 4 ? .05 : .03);
+      if (lastBar && s16 >= 12) this.glock(t, ch[0] + 24 + (s16 - 12) * 2, .03); if (barTot % 8 === 0 && s16 === 0) this.crash(t, .1);
+    } else if (sg.style === 'dub') { // the toilet tank: deep, wet and echoey
+      if (s16 === 0 || s16 === 6 || s16 === 10) this.bass(t, ch[0] - 12 + (s16 === 10 ? 7 : 0), spb * (s16 === 0 ? 5 : 3), .24);
+      if (s16 === 4 || s16 === 12) ch.forEach((m, i) => this.voice(t, this.hz(m + 12), spb * .6, 'square', .012, { cut: 1400, att: .003, rel: .05, echo: .35, pan: (i - 1) * .4 }));
+      if (s16 === 8) { this.kick(t, .55); this.noise(t, .05, 1800, 'bandpass', .16, 4, .2, .1); } if (s16 % 2 === 0) this.hat(t, .025);
+      if (s16 === 0 && barIn === 0) this.pad(t, ch, spb * 32, .012); if (lastBar && s16 === 14) this.noise(t, .4, 900, 'bandpass', .1, 1, .6);
+    } else if (sg.style === 'funk') { // the shower: slap bass and tight drums
+      const BP = { 0: 0, 3: 0, 6: 12, 8: 0, 10: 10, 13: 7, 14: 12 }; if (BP[s16] !== undefined) this.voice(t, this.hz(ch[0] - 12 + BP[s16]), spb * (s16 === 0 ? 1.6 : .8), 'sawtooth', .2, { cut: 800, cutEnv: 1400, att: .003 });
+      if (s16 % 4 === 2) ch.forEach((m, i) => this.voice(t, this.hz(m + 12), spb * .35, 'square', .03, { cut: 2600, att: .002, rel: .03, pan: (i - 1) * .5 }));
+      if (s16 === 0 || s16 === 7 || s16 === 10) this.kick(t, .6); if (s16 === 4 || s16 === 12) this.snare(t, .28); if (s16 === 14 || s16 === 11) this.snare(t, .05);
+      this.hat(t, s16 % 4 === 2 ? .09 : .04, s16 === 14); if (s16 === 0 && barIn === 0) this.pad(t, ch.map(m => m + 12), spb * 32, .008);
     } else if (sg.style === 'stealth') {
       if (s16 % 4 === 0) this.bass(t, ch[0] - 12, spb * 2, .2); if (s16 % 8 === 6) this.bass(t, ch[0] - 5, spb, .12);
       if (s16 === 0) this.pad(t, ch, spb * 16, .012); if (s16 % 4 === 2) this.hat(t, .035); if (s16 === 0 || s16 === 10) this.kick(t, .4); if (s16 === 8) this.snare(t, .12);
@@ -3930,7 +4266,7 @@ const Battle = {
   need() { const z = this.zones()[Math.min(this.zi, this.zones().length - 1)]; const sc = this.sc(); return sc.mode === 'hold' ? sc.hold : (z.need || sc.need || 40); },
   dynTargets() { const sc = this.sc(); if (sc.mode === 'nests') return Enemies.list.filter(e => !e.dead && e.type === 'nest'); if (sc.mode === 'boss') return Enemies.list.filter(e => !e.dead && e.bossTarget); return null; },
   setLighting(night) { this.night = night; },
-  roleOf(p) { const r = p.role || (p.char && p.char.role) || 'rifle'; if (r === 'cmd' && this.commanderKey !== p.key) return 'rifle'; return ROLES[r] ? r : 'rifle'; },
+  roleOf(p) { const r = p.role || (p.char && p.char.role) || 'rifle'; if (r === 'cmd' && this.commanderKey !== p.key) return 'rifle'; if (r === 'spy' && !Spy.on(p)) return 'rifle'; return ROLES[r] ? r : 'rifle'; },
   canRole(char, id) { return !!ROLES[id] && rankOf(char.xp) >= ROLES[id].rank; },
   setRole(p, id) {
     if (!ROLES[id]) return;
@@ -4194,6 +4530,8 @@ const Battle = {
     if (this.active() && this.phase !== 'battle') return;
     if (this.active() && this.sc().mode === 'bottle' && SoapBottle.on && SoapBottle.hp > 0 && d2(p.x, p.z, SoapBottle.x, SoapBottle.z) < 9 * 9) { Gadgets.c4(p); return; }
     const r = this.roleOf(p);
+    if (r === 'spy' || (p.role || (p.char && p.char.role)) === 'spy') { Spy.summon(p); return; }
+    if (r !== 'cmd' && (p.role || (p.char && p.char.role)) === 'cmd') { toastFor(p, '⭐ Only one Commander per battle — ' + (this.commanderName || 'someone else') + ' has the radio'); return; }
     if (r === 'cmd') this.strike(p);
     else if (r === 'medic') {
       if ((p.healT || 0) > now()) { toastFor(p, 'Med kit ready in ' + Math.ceil(p.healT - now()) + 's'); return; }
@@ -4404,8 +4742,13 @@ const Nuke = {
   makeCloud(c) {
     this.clearCloud(); const S = THREE, N = { fire: 260, smoke: 520, debris: 80 }, rnd = Math.random;
     const mk = (n, mat, geo) => { const m = new S.InstancedMesh(geo, mat, n); m.frustumCulled = false; if (m.instanceMatrix && m.instanceMatrix.setUsage) m.instanceMatrix.setUsage(S.DynamicDrawUsage); R.scene.add(m); return m; };
-    const fire = mk(N.fire, new S.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .95, depthWrite: false }), new S.IcosahedronGeometry(1, 1)); fire.renderOrder = 6;
-    const smoke = mk(N.smoke, new S.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: .62, depthWrite: false }), new S.IcosahedronGeometry(1, 1)); smoke.renderOrder = 5;
+    // lumpy 3D fire balls: bumpy geometry + shading that is bright in the middle and darker at the edges, so every blob looks round
+    const lumpy = (seed) => { const g = new S.IcosahedronGeometry(1, 2), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i), f = 1 + .2 * Math.sin(x * 4.1 + seed) * Math.sin(y * 3.7 + seed * 2) * Math.sin(z * 4.6 + 1) + .1 * Math.sin(x * 9 + y * 7 + seed); pa.setXYZ(i, x * f, y * f, z * f); } g.computeVertexNormals(); return g; };
+    const shade3D = mat => { mat.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNkRim;').replace('#include <project_vertex>', '#include <project_vertex>\n  vec3 nkN = normal;\n  #ifdef USE_INSTANCING\n  nkN = mat3(instanceMatrix) * nkN;\n  #endif\n  nkN = normalize(normalMatrix * nkN);\n  vNkRim = clamp(dot(nkN, normalize(-mvPosition.xyz)), 0.0, 1.0);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNkRim;').replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= 0.28 + 0.72 * pow(vNkRim, 0.7);\n  diffuseColor.rgb += vec3(0.35, 0.16, 0.02) * pow(vNkRim, 5.0);'); }; return mat; };
+    const fire = mk(N.fire, shade3D(new S.MeshBasicMaterial({ color: 0xffffff })), lumpy(1.3)); fire.renderOrder = 6; // solid, so the front of the cloud hides what's behind it
+    const smoke = mk(N.smoke, shade3D(new S.MeshBasicMaterial({ color: 0xffffff })), lumpy(4.1)); smoke.renderOrder = 5;
     const debris = mk(N.debris, new S.MeshLambertMaterial({ color: 0x3a3a34 }), new S.BoxGeometry(1, 1, 1));
     const P = { fire: [], smoke: [], debris: [] };
     for (let i = 0; i < N.fire; i++) { const ember = i > 200; const th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * 1.6 - .6);
@@ -4436,7 +4779,7 @@ const Nuke = {
       else if (t < 1.2) { const r = Math.min(1, t / .5) * (22 + p.rr * 12); x = c.x + p.dx * r; y = c.y + Math.max(0, p.dy) * r * .9 + 1; z = c.z + p.dz * r; s = p.size * (.6 + t * 1.6); temp = 1; }
       else { const tt = t - 1.2, j = Math.min(1, tt / 3); p.th += dt * (1.6 + p.rr) * (1 - j * .5); const R0 = Rm * (.55 + p.rr * .4), r0 = rm * .8; // migrate into the vortex core of the cap
         const tx = c.x + Math.cos(p.phi) * (R0 + r0 * Math.cos(p.th)), ty = cy + r0 * Math.sin(p.th) * .8, tz = c.z + Math.sin(p.phi) * (R0 + r0 * Math.cos(p.th));
-        x = lerp(c.x + p.dx * 25, tx, j) + noise(t, p.ph) * 2.5; y = lerp(c.y + 14, ty, j) + noise(t, p.ph + 4) * 2.5; z = lerp(c.z + p.dz * 25, tz, j) + noise(t, p.ph + 8) * 2.5; s = p.size * (1.4 - Math.min(1, tt / p.life) * 1.1); temp = clamp(1 - tt / (p.life + 4), 0, 1); }
+        x = lerp(c.x + p.dx * 25, tx, j) + noise(t, p.ph) * 2.5; y = lerp(c.y + 14, ty, j) + noise(t, p.ph + 4) * 2.5; z = lerp(c.z + p.dz * 25, tz, j) + noise(t, p.ph + 8) * 2.5; s = p.size * (1.4 - Math.min(1, tt / 40) * .6); temp = clamp(1 - tt / 55, .42, 1); }
       D.position.set(x, y, z); D.scale.setScalar(Math.max(.001, s * fade)); D.rotation.set(p.ph + t, p.ph, 0); D.updateMatrix(); k.fire.setMatrixAt(i, D.matrix);
       // white-hot → yellow → orange → deep red
       if (temp > .75) C.setRGB(1, 1, .85 - (1 - temp) * 1.6); else if (temp > .4) C.setRGB(1, .45 + (temp - .4) * 1.4, .08); else C.setRGB(.55 + temp * 1.1, .08 + temp * .6, .03);
@@ -4449,17 +4792,17 @@ const Nuke = {
       if (tt > 0) {
         if (p.kind === 'cap') { p.th += dt * 1.3 * p.sp * Math.exp(-tt / 25); const R0 = Rm * (.75 + p.rr * .45), r0 = rm * (.7 + p.rr * .6), wob = noise(tt * .6, p.ph) * 3;
           x = c.x + Math.cos(p.phi) * (R0 + r0 * Math.cos(p.th)) + wob; y = cy + r0 * Math.sin(p.th) * .85 + 2 + noise(tt * .5, p.ph + 3) * 2.5; z = c.z + Math.sin(p.phi) * (R0 + r0 * Math.cos(p.th)) + noise(tt * .6, p.ph + 6) * 3;
-          s = p.size * Math.min(1, tt / 2) * (1 + tt * .02); heat = clamp(1 - tt / 9, 0, 1) * (Math.sin(p.th) < 0 ? 1 : .6); grey = .32 + p.rr * .25 + (Math.sin(p.th) > .3 ? .12 : 0); }
+          s = p.size * Math.min(1, tt / 2) * (1 + tt * .02); heat = clamp(1 - tt / 70, .55, 1) * (Math.sin(p.th) < 0 ? 1 : .85); grey = .12 + p.rr * .1; }
         else if (p.kind === 'stem') { const f = (p.h + tt * .07 * p.sp) % 1, top = Math.max(4, H); y = c.y + 2 + f * top; const rad = 2.5 + (1 - f) * 3 + f * f * 6 + p.rr * 2.5, a = p.phi + tt * (1.2 + p.rr);
-          x = c.x + Math.cos(a) * rad + noise(tt + f * 4, p.ph) * 1.8; z = c.z + Math.sin(a) * rad + noise(tt + f * 4, p.ph + 5) * 1.8; s = p.size * Math.min(1, tt * 1.5) * (.8 + f * .7); heat = clamp(1 - tt / 6, 0, 1) * (1 - f * .5); grey = .38 + p.rr * .2; }
+          x = c.x + Math.cos(a) * rad + noise(tt + f * 4, p.ph) * 1.8; z = c.z + Math.sin(a) * rad + noise(tt + f * 4, p.ph + 5) * 1.8; s = p.size * Math.min(1, tt * 1.5) * (.8 + f * .7); heat = clamp(1 - tt / 60, .5, 1) * (1 - f * .25); grey = .12 + p.rr * .1; }
         else if (p.kind === 'skirt') { const r = (8 + p.rr * 14) + 30 * (1 - Math.exp(-tt / 2.5)) * (.6 + p.rr * .6), a = p.phi + noise(tt * .3, p.ph) * .15;
-          x = c.x + Math.cos(a) * r; z = c.z + Math.sin(a) * r; y = World.baseFloor(clamp(x, TUB.x0, TUB.x1), clamp(z, TUB.z0, TUB.z1)) + .5 + p.h * 1.5; s = p.size * .7 * (1 + tt * .05) * Math.min(1, tt * 3); heat = clamp(.5 - tt / 3, 0, .5); grey = .48 + p.rr * .18; }
+          x = c.x + Math.cos(a) * r; z = c.z + Math.sin(a) * r; y = World.baseFloor(clamp(x, TUB.x0, TUB.x1), clamp(z, TUB.z0, TUB.z1)) + .5 + p.h * 1.5; s = p.size * .7 * (1 + tt * .05) * Math.min(1, tt * 3); heat = clamp(.9 - tt / 25, .4, .9); grey = .15 + p.rr * .1; }
         else { const ringH = p.h < .5 ? .45 : .7, r = (Rm * .55 + 6) * (1 + (tt) * .05), a = p.phi + tt * .1; // condensation rings: white veils around the stem
-          x = c.x + Math.cos(a) * r; z = c.z + Math.sin(a) * r; y = c.y + H * ringH + noise(tt, p.ph) * .6; s = p.size * 2.2 * Math.min(1, tt) * clamp(1 - (tt - 8) / 6, 0, 1); heat = 0; grey = .9; }
+          x = c.x + Math.cos(a) * r; z = c.z + Math.sin(a) * r; y = c.y + H * ringH + noise(tt, p.ph) * .6; s = 0; heat = 0; grey = 0; } // no white smoke rings: it stays all fire
       }
       if (cam) { const dc = Math.hypot(x - cam.x, y - cam.y, z - cam.z) - s; if (dc < 14) s *= clamp(dc / 14, 0, 1); }
       D.position.set(x, y, z); D.scale.setScalar(Math.max(.001, s * fade)); D.rotation.set(p.ph + t * .2, p.ph * 2, 0); D.updateMatrix(); k.smoke.setMatrixAt(i, D.matrix);
-      const g = grey * (1 - heat); C.setRGB(g + heat * 1, g * .95 + heat * .42, g * .9 + heat * .08); if (k.smoke.setColorAt) k.smoke.setColorAt(i, C);
+      const g = grey * (1 - heat), fl = .85 + .15 * Math.sin(t * 9 + p.ph * 3); C.setRGB((g + heat) * fl, (g * .9 + heat * (.32 + .3 * p.rr)) * fl, g * .8 + heat * .05); if (k.smoke.setColorAt) k.smoke.setColorAt(i, C);
     });
     // flying debris with gravity and bounces
     k.P.debris.forEach((d, i) => {
@@ -4561,6 +4904,161 @@ const Daily = {
   restoreDiff() { const S = SAVE && SAVE.settings; if (S && S.diffPrev != null) { S.diff = S.diffPrev; delete S.diffPrev; } }
 };
 
+/* =========================== THE SPY ===========================
+   A double agent. Free Patrol only (solo or as the host). The army thinks you're one of them,
+   the mice know you're theirs. Every night sneak to the drain and report to the mice.
+   You can shoot your own squad (careful: too much suspicion and you get caught),
+   F summons a mouse, and every HQ call comes with secret orders from the mice. */
+const SPY_DAY = 150, SPY_NIGHT = 55;
+const Spy = {
+  st: null, hud: null, marks: [],
+  on(p) { return !!(p && !p.ai && Game.playing && Game.isHost && Mission.def && (p.role || (p.char && p.char.role)) === 'spy'); }, // works in every mission (solo or as the host)
+  meet() { if (Arena.cur) { const q = Object.values(Arena.cur.points)[0]; return { x: q.x, z: q.z }; } return { x: DRAIN.x + 4, z: DRAIN.z }; }, // where the mice meet you at night
+  me() { return Players.list.find(p => this.on(p)) || null; },
+  reset() { this.tr = null; this.trMs = null; this.clearMarks(); if (this.flagG) { R.scene.remove(this.flagG); this.flagG = null; } this.st = { clock: 0, night: false, reported: false, rep: 0, susp: 0, exposed: 0, angry: false, task: null, taskWait: 8, summonT: 0, ev: null, kills: 0 }; },
+  isNight() { return !!(this.st && this.st.night && this.me()); },
+  ignoredBy(p) { return this.on(p) && this.st && !this.st.angry; }, // mice leave their spy alone
+  init() { const d = document.createElement('div'); d.id = 'spyhud'; d.className = 'hidden'; d.style.cssText = 'position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:30;font:bold 13px sans-serif;color:#f0e6ff;background:rgba(40,10,50,.78);padding:6px 12px;border-radius:8px;border:1px solid #9a5ad8;max-width:70vw;text-align:center;pointer-events:none;text-shadow:0 1px 2px #000'; document.body.appendChild(d); this.hud = d; this.reset(); },
+  /* ---------- markers ---------- */
+  mark(x, z, label, col) { const S = THREE, g = new S.Group(); const ring = new S.Mesh(new S.RingGeometry(3.2, 3.8, 32), new S.MeshBasicMaterial({ color: col || 0xb04ad8, transparent: true, opacity: .8, side: S.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .3; g.add(ring);
+    const beam = new S.Mesh(new S.CylinderGeometry(.25, .25, 30, 8, 1, true), new S.MeshBasicMaterial({ color: col || 0xb04ad8, transparent: true, opacity: .35, depthWrite: false })); beam.position.y = 15; g.add(beam);
+    const s = nameSprite(label, '#e8b8ff'); s.scale.set(7, 1.6, 1); s.position.y = 5; g.add(s); g.position.set(x, World.ground(x, z, 60).h, z); R.scene.add(g); this.marks.push(g); return g; },
+  mouseFlag() { if (this.flagG) return; const S = THREE, g = new S.Group(); const pole = new S.Mesh(new S.CylinderGeometry(.08, .08, 5, 6), new S.MeshStandardMaterial({ color: 0x666666 })); pole.position.y = 2.5; g.add(pole); const f = new S.Mesh(new S.PlaneGeometry(2.4, 1.5), new S.MeshStandardMaterial({ color: 0xf2c94c, side: S.DoubleSide })); f.position.set(1.2, 4.2, 0); g.add(f); const e = new S.Mesh(new S.CircleGeometry(.45, 16), new S.MeshStandardMaterial({ color: 0x8a6a40, side: S.DoubleSide })); e.position.set(1.2, 4.2, .01); g.add(e); g.position.set(HQ.cx + 6, HQ.top, HQ.cz + 6); R.scene.add(g); this.flagG = g; feed('🏳️ A mouse flag flies over HQ… nobody knows who put it there', '#e8b8ff'); },
+  clearMarks() { for (const g of this.marks) R.scene.remove(g); this.marks = []; },
+  /* ---------- secret orders from the mice, a different job for every HQ call ---------- */
+  TASKS: {
+    sabotage: { text: 'Plant a bug on the HQ radio (stand on the HQ for 5s)', setup(T) { T.x = HQ.cx; T.z = HQ.cz; T.need = 5; T.m = Spy.mark(HQ.cx, HQ.cz, '📻 PLANT THE BUG'); } },
+    steal: { text: 'Steal the battle plans from HQ, then bring them to the drain', setup(T) { T.x = HQ.cx; T.z = HQ.cz; T.need = 2; T.stage = 0; T.m = Spy.mark(HQ.cx, HQ.cz, '📜 SECRET PLANS'); } },
+    assassinate: { text: 'Take out the marked soldier without getting caught', setup(T) { const g = Allies.list.filter(a => !a.dead && !a.brass && a.rig); T.target = g.length ? pick(g) : null; if (T.target) { const s = nameSprite('🎯 TARGET', '#ff6a6a'); s.scale.set(4, 1, 1); s.position.y = 3.2; T.target.rig.group.add(s); T.sprite = s; } } },
+    summon: { text: 'Summon 5 mice next to HQ (F)', setup(T) { T.n = 0; T.need = 5; if (Arena.cur) T.text = 'Summon 5 mice (F)'; else T.m = Spy.mark(HQ.cx - 8, HQ.cz, '🐭 SUMMON HERE'); } },
+    frame: { text: 'Hide stolen cheese on the marked soldier (stand next to him for 4s — don\'t shoot!)', setup(T) { const g = Allies.list.filter(a => !a.dead && !a.brass && a.rig); T.target = g.length ? pick(g) : null; T.need = 4; if (T.target) { const s = nameSprite('🧀 FRAME HIM', '#ffd84a'); s.scale.set(4.5, 1.1, 1); s.position.y = 3.2; T.target.rig.group.add(s); T.sprite = s; } } },
+    flag: { text: 'Raise a mouse flag on the HQ roof (stand up there for 5s)', setup(T) { T.x = HQ.cx; T.z = HQ.cz; T.y = HQ.top - .6; T.need = 5; T.m = Spy.mark(HQ.cx, HQ.cz, '🏳️ MOUSE FLAG'); } },
+    poison: { text: 'Pour mouse potion into the bath water (stay in the water for 6s)', setup(T) { T.need = 6; } },
+    wreck: { text: 'Sabotage the marked army vehicle (stand next to it for 5s)', setup(T) { const vs = Vehicles.list.filter(v => !v.destroyed && !v.driver && World.inTubOuter(v.x, v.z)); T.veh = vs.length ? pick(vs) : null; T.need = 5; if (T.veh) T.m = Spy.mark(T.veh.x, T.veh.z, '🔧 SABOTAGE'); } },
+    crumbs: { text: 'Collect 3 cheese crumbs for the hungry mice', setup(T) { T.pts = []; for (let i = 0; i < 3; i++) { const A = Arena.cur, x = A ? rand(A.x0 + 6, A.x1 - 6) : rand(TUB.x0 + 8, TUB.x1 - 8), z = A ? rand(A.z0 + 6, A.z1 - 6) : rand(TUB.z0 + 6, TUB.z1 - 6); T.pts.push({ x, z, m: Spy.mark(x, z, '🧀 CRUMB', 0xf2c94c) }); } T.n = 0; } },
+    listen: { text: 'Eavesdrop on the squad (stay close to 2 soldiers for 8s)', setup(T) { T.need = 8; } },
+    radio: { text: 'Hide in the Faucet Fortress and radio the mice (stand there 6s)', setup(T) { const f = { x: -47, z: -116 }; T.x = f.x; T.z = f.z; T.y = 15; T.need = 6; T.m = Spy.mark(f.x, f.z, '📡 RADIO THE MICE'); } }
+  },
+  MISSION_TASK: { battle: 'sabotage', hold: 'steal', nests: 'summon', soapstorm: 'radio', prison: 'steal', croc: 'assassinate', tankrush: 'sabotage', night: 'assassinate', blitz: 'summon', gauntlet: 'steal', soapbottle: 'summon', bugs: 'radio', airforce: 'sabotage', queen: 'assassinate', kingdrain: 'assassinate', final: 'steal' },
+  newTask(p) {
+    const st = this.st, ev = Mission.patrolEvent || Mission.def.id !== 'patrol' ? Mission.def : null; const canHit = Allies.list.some(a => !a.dead && !a.brass && a.rig);
+    // mix it up: never the same job twice in a row, and stealing plans is the rarest job
+    const W = { sabotage: 3, assassinate: 3, summon: 3, radio: 3, steal: 1, frame: 3, flag: 3, poison: 3, wreck: 2, crumbs: 3, listen: 3 }; if (!canHit) { delete W.assassinate; delete W.frame; } if (!Vehicles.list.some(v => !v.destroyed && !v.driver && World.inTubOuter(v.x, v.z))) delete W.wreck;
+    if (Arena.cur) for (const k of ['sabotage', 'steal', 'radio', 'flag', 'wreck', 'poison']) delete W[k]; // HQ & the fortress are back in the tub
+    if (Arena.cur && Arena.cur.waterY > 3) W.poison = 3; delete W[st.lastTask];
+    let id = ev && this.MISSION_TASK[ev.id]; if (!id || id === st.lastTask || !W[id] || (id === 'steal' && Math.random() < .6)) { const ks = Object.keys(W), tot = ks.reduce((a, k) => a + W[k], 0); let r = Math.random() * tot; id = ks.find(k => (r -= W[k]) < 0) || ks[0]; }
+    st.lastTask = id;
+    const T = { id, t: 0, prog: 0, from: ev ? ev.n : null }; this.TASKS[id].setup(T); if ((id === 'assassinate' || id === 'frame') && !T.target || (id === 'wreck' && !T.veh)) { st.taskWait = 10; return; }
+    st.task = T; banner('🕵️ SECRET ORDERS' + (T.from ? ' (' + T.from + ')' : '') + ': ' + (T.text || this.TASKS[id].text).toUpperCase(), 4); Audio_.play('click');
+  },
+  endTask(p, ok) {
+    const T = this.st.task; if (!T) return; if (T.pts) for (const c of T.pts) if (c.m) { R.scene.remove(c.m); this.marks = this.marks.filter(g => g !== c.m); } if (T.m) { R.scene.remove(T.m); this.marks = this.marks.filter(g => g !== T.m); } if (T.sprite && T.sprite.parent) T.sprite.parent.remove(T.sprite);
+    if (ok) { Game.reward(p, 160, 70, 'spy job done'); feed('🕵️ The mice are pleased with your work', '#e8b8ff'); Audio_.play('win'); }
+    this.st.task = null; this.st.taskWait = 25;
+  },
+  /* ---------- shooting your own squad ---------- */
+  shootAllies(p, W, mul, m) {
+    if (W.rocket || W.lob || W.bubble || W.blow) return;
+    if (!this.on(p)) { if (this.tr) this.shootTraitor(p, m, Weapons.aimPoint(p, 0, false, W.range || 80), (W.dmg || 20) * mul * (W.pellets || 1)); return; }
+    this.lineHit(p, m, Weapons.aimPoint(p, 0, false, W.range || 80), (W.dmg || 20) * mul * (W.pellets || 1), W.melee ? 1.4 : .8);
+  },
+  // any spy bullet (guns, vehicle guns, helicopter guns) can hit army dudes on its way
+  lineHit(p, m, aim, dmg, rad) {
+    if (!this.on(p)) return; let minAlong = 0;
+    // trace from the camera (that's the line through your crosshair), but ignore anybody behind you
+    if (p.cam) { const c = p.cam; minAlong = Math.hypot(c.x - p.x, c.y - (p.y + 1), c.z - p.z) * .8; m = { x: c.x, y: c.y, z: c.z }; } const dx = aim.x - m.x, dy = aim.y - m.y, dz = aim.z - m.z, L = Math.hypot(dx, dy, dz) || 1;
+    let best = null, bt = L + .5;
+    const hl = Math.hypot(dx, dz) || 1e-6, R = Math.max(.6, (rad || .8) * .75);
+    for (const a of Allies.list) { if (a.dead || a.brass) continue;
+      // a soldier is a standing capsule (feet to head): find where the shot passes closest to it sideways, then check the height there
+      const t = clamp(((a.x - m.x) * dx + (a.z - m.z) * dz) / (hl * hl), 0, 1), px = m.x + dx * t, pz = m.z + dz * t, py = m.y + dy * t, along = t * L;
+      if (along > bt || along < minAlong || Math.hypot(a.x - px, a.z - pz) > R) continue; if (py < a.y - .2 || py > a.y + 2) continue; best = a; bt = along; }
+    if (!best) return; this.hurtAlly(p, best, dmg);
+  },
+  hurtAlly(p, best, dmg) {
+    if (best.dead || best.brass) return; Allies.damage(best, dmg); p.hitT = .15; Audio_.play('hit', best); if (!best.dead && Math.random() < .5) Bubbles.say(best, pick(['OW!', 'Hey! Watch your fire!', 'Who shot me?!', 'Friendly fire!!', 'Ouch, my plastic!'])); FX.puff({ x: best.x, y: best.y + 1, z: best.z }, 4, FX.mats.spark, 3, .08, .3, 1);
+    if (best.dead || best.hp <= 0) { this.st.kills++; let wit = Allies.list.filter(o => o !== best && !o.dead && d2(o.x, o.z, best.x, best.z) < 22 * 22).length;
+      // in the chaos of a war zone (lots of mice around) or a big crowd of soldiers, nobody notices who did it
+      const foes = Enemies.list.filter(e => !e.dead && d2(e.x, e.z, best.x, best.z) < 20 * 20).length; const sniped = d2(p.x, p.z, best.x, best.z) > (p.y - best.y > 8 ? 22 * 22 : 30 * 30); // far away (or way up high): nobody can tell where the shot came from // from far away nobody can tell where the shot came from
+      if (foes >= 4 || wit >= 6 || sniped) { wit = 0; toastFor(p, sniped ? '🤫 Nobody saw where that shot came from' : '🤫 Nobody noticed in all the chaos'); }
+      this.st.susp += wit ? 30 + wit * 6 : (foes >= 4 || sniped || Allies.list.filter(o => !o.dead && d2(o.x, o.z, best.x, best.z) < 22 * 22).length >= 6 ? 0 : 8); Game.reward(p, 10, 12, 'the mice paid you'); if (wit) feed('👀 ' + wit + ' soldier' + (wit > 1 ? 's' : '') + ' saw that…', '#ff9a9a'); }
+    else { const busy = Enemies.list.filter(e => !e.dead && d2(e.x, e.z, best.x, best.z) < 20 * 20).length >= 4; if (!busy && d2(p.x, p.z, best.x, best.z) < 30 * 30) this.st.susp += 2; }
+  },
+  blast(owner, pos, r, dmg) { const p = Players.list.find(q => q.key === owner); if (!p || !this.on(p)) return; for (const a of Allies.list.slice()) { if (a.dead || a.brass) continue; const d = Math.hypot(a.x - pos.x, a.z - pos.z); if (d < r) this.hurtAlly(p, a, dmg * (1 - d / r * .6)); } },
+  summon(p) {
+    if (!this.on(p)) { toastFor(p, '🕵️ Spy powers only work when you play solo or host the game'); return; }
+    const st = this.st; if (st.summonT > now()) { toastFor(p, '🐭 Next mouse in ' + Math.ceil(st.summonT - now()) + 's'); return; } st.summonT = now() + 5;
+    const [fx, fz] = fwd(p.yaw), x = p.x + fx * 2.5, z = p.z + fz * 2.5; Enemies.spawn('mouse', 'pos', { x, y: World.ground(x, z, p.y + 2).h + .2, z, hpMul: 1.5 }); FX.puff({ x, y: p.y + .5, z }, 10, FX.mats.dust, 3, .15, .5, 1); Audio_.play('squeak');
+    toastFor(p, '🐭 *squeak* — a mouse answers your call'); const T = st.task; if (T && T.id === 'summon' && (Arena.cur || d2(x, z, HQ.cx, HQ.cz) < 30 * 30)) T.n++;
+  },
+  /* ---------- a secret mouse spy hiding in YOUR army (when you're not the spy) ---------- */
+  tr: null, trMs: null,
+  traitorUpdate(dt) {
+    if (!Game.playing || !Game.isHost || !Mission.ms || Mission.ms.result) return;
+    if (this.trMs !== Mission.ms) { this.trMs = Mission.ms; this.clearTraitor(); this.trWait = rand(6, 12); this.trRoll = Mission.def.id !== 'patrol' && Math.random() < .4; } // 40% of missions have one
+    if (!this.tr && this.trRoll && !this.me()) { this.trWait -= dt; if (this.trWait <= 0) { this.trRoll = false; const g = Allies.list.filter(a => !a.dead && !a.brass && a.rig); if (g.length) { this.tr = { a: pick(g), t: rand(15, 25) }; banner('⚠️ INTEL: a MOUSE SPY is hiding in your army! Watch your squad… shoot the traitor!', 4); Audio_.play('alarm'); } } }
+    const T = this.tr; if (!T) return; const a = T.a;
+    if (a.dead || !Allies.list.includes(a)) { this.clearTraitor(); return; }
+    T.t -= dt; if (T.t > 0) return; T.t = rand(16, 30);
+    if (Math.random() < .55) { const vs = Allies.list.filter(o => o !== a && !o.dead && !o.brass && d2(o.x, o.z, a.x, a.z) < 25 * 25); const v = vs.length ? pick(vs) : null;
+      if (v) { FX.tracer({ x: a.x, y: a.y + 1.2, z: a.z }, { x: v.x, y: v.y + 1, z: v.z }); Audio_.play('rifle', a); Allies.damage(v, 35); feed('💥 Someone shot ' + v.name + ' in the back!', '#ff9a9a'); if (!v.dead) Bubbles.say(v, pick(['Who did that?!', 'There\'s a traitor!', 'OW! From behind?!'])); return; } }
+    for (let i = 0; i < 2; i++) Enemies.spawn('mouse', 'pos', { x: a.x + rand(-3, 3), y: a.y + .3, z: a.z + rand(-3, 3) }); Audio_.play('squeak', a); feed('🐭 Mice popped up out of nowhere right next to the squad…', '#ff9a9a');
+  },
+  clearTraitor() { this.tr = null; },
+  // a normal player's bullet: only the traitor can be hurt by it; everybody else just complains
+  shootTraitor(p, m, aim, dmg) {
+    if (!this.tr || this.on(p)) return; const save = this.st, a0 = this.tr.a; let hit = null;
+    const c = p.cam || m, dx = aim.x - c.x, dy = aim.y - c.y, dz = aim.z - c.z, L = Math.hypot(dx, dy, dz) || 1, hl = Math.hypot(dx, dz) || 1e-6, minA = p.cam ? Math.hypot(c.x - p.x, c.z - p.z) * .8 : 0; let bt = L + .5;
+    for (const a of Allies.list) { if (a.dead || a.brass) continue; const t = clamp(((a.x - c.x) * dx + (a.z - c.z) * dz) / (hl * hl), 0, 1), along = t * L, py = c.y + dy * t; if (along > bt || along < minA || Math.hypot(a.x - (c.x + dx * t), a.z - (c.z + dz * t)) > .6 || py < a.y - .2 || py > a.y + 2) continue; hit = a; bt = along; }
+    if (!hit) return; if (hit !== a0) { if (Math.random() < .5) Bubbles.say(hit, pick(['Hey! I\'m on your side!', 'Not me!!', 'Watch it!'])); return; }
+    a0.hp -= dmg; a0.flashT = .1; p.hitT = .15; Audio_.play('hit', a0);
+    if (a0.hp <= 0) { Bubbles.say(a0, 'SQUEAK!! You got me…'); banner('🕵️ YOU CAUGHT THE MOUSE SPY: ' + a0.name.toUpperCase() + '!', 4); Game.reward(p, 220, 120, 'caught the mouse spy'); Audio_.play('win'); a0.hp = 1; Allies.damage(a0, 99); this.clearTraitor(); }
+    else if (Math.random() < .4) Bubbles.say(a0, pick(['Uh… friendly!', 'I\'m one of you, I swear!', 'squ— I mean, OW!']));
+  },
+  /* ---------- every frame ---------- */
+  update(dt) {
+    this.traitorUpdate(dt);
+    const p = this.me(), st = this.st; if (!st) return;
+    if (!p) { if (st.night || st.task || this.marks.length) { st.night = false; if (st.task) this.endTask(null, false); this.clearMarks(); } this.hud && this.hud.classList.add('hidden'); return; }
+    // day & night
+    st.clock += dt; const ph = st.clock % (SPY_DAY + SPY_NIGHT), night = ph > SPY_DAY;
+    if (night && !st.night) { st.night = true; st.reported = false; st.rep = 0; { const mt = this.meet(); st.repMark = this.mark(mt.x, mt.z, '🐭 SECRET MEETING'); } banner('🌙 NIGHT FALLS — sneak to the drain and tell the mice what you saw!', 4); Audio_.play('alarm'); }
+    if (!night && st.night) { st.night = false; if (st.repMark) { R.scene.remove(st.repMark); this.marks = this.marks.filter(g => g !== st.repMark); st.repMark = null; }
+      if (!st.reported) { st.angry = true; banner('☀️ You missed the meeting! The mice are ANGRY — they will attack you today', 4); } else { st.angry = false; banner('☀️ Morning. Act normal…', 2.5); } }
+    if (st.night && !st.reported && (() => { const mt = this.meet(); return d2(p.x, p.z, mt.x, mt.z) < 5 * 5; })()) { st.rep += dt; if (st.rep >= 4) { st.reported = true; st.angry = false; if (st.repMark) { R.scene.remove(st.repMark); st.repMark = null; } Game.reward(p, 140, 60, 'told the mice everything'); banner('🐭 The mice heard your report. Good spy.', 3); Audio_.play('squeak'); } }
+    // suspicion, getting caught
+    if (st.exposed > 0) {
+      st.exposed -= dt;
+      for (const a of Allies.list) { if (a.dead || a.brass || d2(a.x, a.z, p.x, p.z) > 20 * 20 || Math.abs(a.y - p.y) > 8) continue; a.spyShotT = (a.spyShotT || rand(0, 1)) - dt; if (a.spyShotT <= 0) { a.spyShotT = rand(.8, 1.4);
+          { const ox = a.x, oy = a.y + 1.2, oz = a.z, vx = p.x - ox, vy = p.y + 1 - oy, vz = p.z - oz, dd = Math.hypot(vx, vy, vz) || 1, hit = World.ray(ox, oy, oz, vx / dd, vy / dd, vz / dd, dd, false); if (hit && hit.t < dd - .8) continue; } /* no shooting through walls */ a.yaw = Math.atan2(p.x - a.x, p.z - a.z) + Math.PI; FX.tracer({ x: a.x, y: a.y + 1.2, z: a.z }, { x: p.x + rand(-.5, .5), y: p.y + 1, z: p.z + rand(-.5, .5) }); Audio_.play('rifle', a); if (Math.random() < .6) Players.damage(p, 4, { x: a.x, z: a.z, n: 'the army (you got caught spying)' }); } }
+      if (st.exposed <= 0) banner('😮‍💨 The army forgot about it. Your disguise is back on.', 3);
+    } else { st.susp = Math.max(0, st.susp - dt * 2.5); if (st.susp >= 100) { st.susp = 0; st.exposed = 30; banner('🚨 YOU\'VE BEEN CAUGHT SPYING! THE ARMY IS SHOOTING AT YOU! 🚨', 4); Audio_.play('alarm'); } }
+    if (p.down && st.exposed > 0) st.exposed = 0;
+    // secret orders
+    if (!st.task) { st.taskWait -= dt; if (st.taskWait <= 0) this.newTask(p); }
+    if (Mission.patrolEvent && st.ev !== Mission.def.id) { st.ev = Mission.def.id; if (st.task) this.endTask(p, false); this.newTask(p); } else if (!Mission.patrolEvent) st.ev = null;
+    const T = st.task;
+    if (T) { T.t += dt;
+      if (T.id === 'sabotage' || T.id === 'radio') { if (d2(p.x, p.z, T.x, T.z) < 6 * 6 && (T.y == null || p.y > T.y)) T.prog += dt; if (T.prog >= T.need) this.endTask(p, true); }
+      else if (T.id === 'steal') { if (T.stage === 0) { if (d2(p.x, p.z, T.x, T.z) < 6 * 6) T.prog += dt; if (T.prog >= 2) { T.stage = 1; T.prog = 0; R.scene.remove(T.m); { const mt = this.meet(); T.m = this.mark(mt.x, mt.z, '📜 DELIVER THE PLANS'); } toastFor(p, '📜 Got the plans! Bring them to the drain'); st.susp += 15; } }
+        else if ((() => { const mt = this.meet(); return d2(p.x, p.z, mt.x, mt.z) < 5 * 5; })()) this.endTask(p, true); }
+      else if (T.id === 'assassinate') { if (!T.target || T.target.dead || !Allies.list.includes(T.target)) this.endTask(p, true); }
+      else if (T.id === 'summon') { if (T.n >= T.need) this.endTask(p, true); }
+      else if (T.id === 'frame') { if (!T.target || T.target.dead) { toastFor(p, '🕵️ He was supposed to stay alive! Job failed'); this.endTask(p, false); } else { if (d2(p.x, p.z, T.target.x, T.target.z) < 3 * 3) T.prog += dt; if (T.prog >= T.need) { Bubbles.say(T.target, pick(['Huh? Where did this cheese come from?!', 'That\'s not my cheese!!', 'I didn\'t steal it, I swear!'])); this.endTask(p, true); } } }
+      else if (T.id === 'flag') { if (d2(p.x, p.z, T.x, T.z) < 9 * 9 && p.y > T.y) T.prog += dt; if (T.prog >= T.need) { this.mouseFlag(); this.endTask(p, true); } }
+      else if (T.id === 'poison') { if (p.swimming || p.y < World.water(p.x, p.z, p.y) - .3) T.prog += dt; if (T.prog >= T.need) { FX.puff({ x: p.x, y: World.waterLevel, z: p.z }, 20, FX.mats.heal, 4, .2, 1.2, 1); this.endTask(p, true); } }
+      else if (T.id === 'wreck') { const v = T.veh; if (!v || v.destroyed) { this.endTask(p, !!v); } else { if (T.m) T.m.position.set(v.x, World.ground(v.x, v.z, 60).h, v.z); if (d2(p.x, p.z, v.x, v.z) < 4.5 * 4.5) T.prog += dt; if (T.prog >= T.need) { Vehicles.damage(v, 1e6); this.endTask(p, true); } } }
+      else if (T.id === 'crumbs') { for (const c of T.pts) if (c.m && d2(p.x, p.z, c.x, c.z) < 3 * 3) { R.scene.remove(c.m); this.marks = this.marks.filter(g => g !== c.m); c.m = null; T.n++; Audio_.play('pickup'); toastFor(p, '🧀 Crumb ' + T.n + '/3'); } if (T.n >= 3) this.endTask(p, true); }
+      else if (T.id === 'listen') { const near = Allies.list.filter(a => !a.dead && d2(a.x, a.z, p.x, p.z) < 6 * 6).length; if (near >= 2) T.prog += dt; if (T.prog >= T.need) { feed('🕵️ You overheard: "' + pick(['the General is scared of spiders', 'the HQ turrets jam when it rains', 'the drain plug is loose', 'nobody guards the soap at night']) + '"', '#e8b8ff'); this.endTask(p, true); } }
+      if (T && st.task && T.t > 240) { toastFor(p, '🕵️ The mice gave that job to someone else'); this.endTask(p, false); } }
+    // HUD
+    const left = st.night ? SPY_DAY + SPY_NIGHT - ph : SPY_DAY - ph, Tk = st.task;
+    const job = Tk ? (Tk.text || this.TASKS[Tk.id].text) + (Tk.id === 'crumbs' ? ' (' + Tk.n + '/3)' : Tk.id === 'summon' ? ' (' + Tk.n + '/5)' : Tk.need && Tk.prog > 0 ? ' (' + Math.floor(Tk.prog) + '/' + Tk.need + 's)' : Tk.id === 'steal' && Tk.stage ? ' — bring them to the drain!' : '') : 'waiting for new orders…';
+    this.hud.classList.remove('hidden');
+    this.hud.innerHTML = `🕵️ SPY · ${st.night ? '🌙 NIGHT' : '☀️ DAY'} ${Math.ceil(left)}s${st.night ? (st.reported ? ' · reported ✅' : ' · report at the drain!') : ''} · ${st.exposed > 0 ? '🚨 CAUGHT! ' + Math.ceil(st.exposed) + 's' : '👀 Suspicion ' + Math.round(st.susp) + '%'}${st.angry ? ' · 🐭 mice angry' : ''}<br>🎯 ${esc(job)}`;
+  }
+};
+
 /* =========================== MISSIONS =========================== */
 const MISSIONS = [
   { id: 'battle', battle: true, n: 'THE BIG BATTLE', rank: 0, icon: '⚔️', area: 'The Whole Bathtub', brief: 'Gear up in the bunker with the whole army. When the blast door opens: CHARGE! Tanks, helicopters and bombers back you up as you push through swarms of mice to plug the drain.', rw: { xp: 700, coins: 260, sup: 90, promo: 2 } },
@@ -4579,6 +5077,30 @@ const MISSIONS = [
   { id: 'queen', battle: true, n: 'The Spider Queen', rank: 7, icon: '👑', area: 'Drain Outpost', brief: 'A gigantic crowned Spider Queen and two cockroach tanks are nesting at the drain. She lays spiders and webs everyone in range. Bring everything you have.', rw: { xp: 2500, coins: 1000, sup: 250, promo: 4 } },
   { id: 'kingdrain', battle: true, n: 'Siege of the Rat King', rank: 6, icon: '👑', area: 'Drain Outpost', brief: 'The Rat King, two Croc Alphas and three Brutes are camped at the drain. Bring everything you have and take them all down.', rw: { xp: 1600, coins: 600, sup: 150, promo: 3 } },
   { id: 'final', n: 'The Final Invasion', rank: 7, icon: '☠️', area: 'The Entire Bathtub', brief: 'Everything they have: ten waves from every entrance, minibosses, and the Rat King himself. Defend the whole bathtub.', rw: { xp: 3000, coins: 1000, sup: 300, promo: 5 } },
+  { id: 'sinkwave', arena: 'sink', n: 'Sink Showdown', rank: 2, icon: '🚰', area: 'The Sink', brief: 'A whole new battlefield: the bathroom sink! Mice pour out of the drain, the overflow hole and even drop from the faucet. Survive 6 waves — the last one brings the Rat King.', rw: { xp: 1100, coins: 420, sup: 100, promo: 2 } },
+  { id: 'sinkclog', arena: 'sink', n: 'Clog Busters', rank: 3, icon: '🪠', area: 'The Sink', brief: 'Four giant clog nests are stuck in the sink bowl, pumping out mice. Blow them all up. Climb the soap dish and toothbrush cup for a good shot.', rw: { xp: 1200, coins: 450, sup: 110, promo: 2 } },
+  { id: 'tankhold', arena: 'tank', n: 'Toilet Tank Trouble', rank: 3, icon: '🚽', area: 'The Toilet Tank', brief: 'Inside the toilet tank! The water is deep and full of crocodiles. Get onto the Float Ball and hold it for 2 minutes while mice climb out of the fill valve.', rw: { xp: 1200, coins: 450, sup: 110, promo: 2 } },
+  { id: 'tankflush', arena: 'tank', n: 'Flush Them Out', rank: 5, icon: '🌀', area: 'The Toilet Tank', brief: 'Three Croc Alphas rule the toilet tank. Take them down, then stand on the Flush Valve for 5 seconds to FLUSH every last critter away.', rw: { xp: 1500, coins: 560, sup: 130, promo: 3 } },
+  { id: 'showersiege', arena: 'shower', n: 'Shower Siege', rank: 4, icon: '🚿', area: 'The Shower', brief: 'The shower is running and bugs are pouring in from every corner. Hold the Drain Grate for 150 seconds against mice, spiders and cockroach tanks.', rw: { xp: 1400, coins: 520, sup: 120, promo: 2 } },
+  { id: 'showerqueen', arena: 'shower', n: 'Shampoo Summit', rank: 6, icon: '🧴', area: 'The Shower', brief: 'Capture the Soap Bar, the Loofah and the top of the giant Shampoo bottle. Then the Spider Queen crawls out of the shower drain. Squash her.', rw: { xp: 2200, coins: 850, sup: 200, promo: 4 } },
+  { id: 'sinkcup', arena: 'sink', kind: 'hold', n: 'Cup Crown', rank: 3, icon: '🪥', area: 'The Sink', goal: 'Hold the top of the Toothbrush Cup', time: 90, zone: { x: 968, z: -25, r: 4.2, y: 21, n: 2 }, every: 10,
+    mix: [['mouse', 4, .4, ['drain', 'left']], ['scout', 2, .3, ['faucet']], ['spider', 0, .4, ['cup', 'left']], ['flyer', 0, .35, ['right']]], brief: 'King of the sink! Climb the Toothbrush Cup and hold the top for 90 seconds. Mice climb up, spiders crawl up and flying rats swoop in.', rw: { xp: 1300, coins: 480, sup: 110, promo: 2 } },
+  { id: 'sinkdrop', arena: 'sink', kind: 'kills', n: 'Faucet Flood', rank: 4, icon: '🌊', area: 'The Sink', goal: 'Squash 120 mice', kill: ['mouse', 'scout', 'boomer'], count: 120, every: 8,
+    mix: [['mouse', 5, .15, ['faucet', 'drain', 'overflow']], ['scout', 2, .1, ['faucet']], ['boomer', 0, .1, ['left', 'right']]], brief: 'The faucet is spitting out mice nonstop! Squash 120 of them before they take over the sink.', rw: { xp: 1400, coins: 520, sup: 120, promo: 2 } },
+  { id: 'sinkboss', arena: 'sink', kind: 'boss', n: 'Clogzilla', rank: 6, icon: '👹', area: 'The Sink', goal: 'Defeat the Rat King and his two Brutes', bosses: [['king', 1, 'drain'], ['brute', 2, 'overflow']], every: 14,
+    mix: [['mouse', 4, .3, ['drain', 'faucet']], ['boomer', 1, .1, ['left', 'right']]], brief: 'The biggest clog ever just climbed out of the drain: the Rat King, with two Rat Brutes. Take them all down.', rw: { xp: 2000, coins: 760, sup: 170, promo: 3 } },
+  { id: 'tankcroc', arena: 'tank', kind: 'kills', n: 'Croc Hunt', rank: 4, icon: '🐊', area: 'The Toilet Tank', goal: 'Hunt 25 crocodiles', kill: ['croc', 'alpha'], count: 25, every: 9,
+    mix: [['croc', 3, .25, ['water']], ['mouse', 2, .2, ['valve']]], extra: { 4: [['alpha', 1, 'water']], 8: [['alpha', 1, 'water']] }, brief: 'The toilet tank is crawling with crocodiles. Hunt 25 of them from the ledges and bridges — and stay out of the water!', rw: { xp: 1400, coins: 520, sup: 120, promo: 2 } },
+  { id: 'tankvalve', arena: 'tank', kind: 'hold', n: 'Bridge Defense', rank: 5, icon: '🌉', area: 'The Toilet Tank', goal: 'Hold the Middle Bridge', time: 100, zone: { x: 2010, z: 0, r: 4.5, y: 10.5, n: 3 }, every: 11,
+    mix: [['croc', 2, .3, ['water']], ['mouse', 3, .3, ['valve', 'ledgeL', 'ledgeR']], ['flyer', 1, .3, ['ledgeL', 'ledgeR']]], brief: 'Hold the metal bridge in the middle of the tank for 100 seconds. Crocs jump from the water, mice run along the ledges and flying rats dive at you.', rw: { xp: 1600, coins: 600, sup: 130, promo: 3 } },
+  { id: 'tankking', arena: 'tank', kind: 'boss', n: 'Throne of the Tank', rank: 7, icon: '👑', area: 'The Toilet Tank', goal: 'Defeat the Rat King and the Spider Queen', bosses: [['king', 1, 'ledgeL'], ['queen', 1, 'ledgeR']], every: 15,
+    mix: [['croc', 2, .2, ['water']], ['spider', 2, .2, ['valve']]], brief: 'The Rat King and the Spider Queen both want the toilet tank. Beat BOTH of them.', rw: { xp: 2600, coins: 950, sup: 220, promo: 4 } },
+  { id: 'showerbugs', arena: 'shower', kind: 'waves', n: 'Bug Shower', rank: 5, icon: '🕷️', area: 'The Shower', goal: 'Survive 8 waves of bugs', waves: 8,
+    mix: [['spider', 3, 1, ['nw', 'ne', 'sw']], ['mouse', 3, .6, ['gap', 'drain']], ['roach', 0, .2, ['gap', 'nw']]], extra: { 8: [['queen', 1, 'drain']] }, brief: 'Bugs are washing in with the water. Survive 8 waves of spiders and cockroach tanks. Wave 8 has a surprise.', rw: { xp: 1700, coins: 640, sup: 140, promo: 3 } },
+  { id: 'showermat', arena: 'shower', kind: 'hold', n: 'Hold the Mat', rank: 5, icon: '🟦', area: 'The Shower', goal: 'Hold the Bath Mat', time: 120, zone: { x: 3000, z: 37, r: 8, y: 1.6, n: 4 }, every: 10,
+    mix: [['mouse', 5, .5, ['nw', 'ne', 'drain']], ['spider', 1, .4, ['sw', 'gap']], ['brute', 0, .1, ['drain']]], brief: 'The bath mat is the only spot with grip in the whole shower. Hold it for 2 minutes.', rw: { xp: 1600, coins: 600, sup: 130, promo: 3 } },
+  { id: 'showerair', arena: 'shower', kind: 'kills', n: 'Steam Raid', rank: 7, icon: '🦇', area: 'The Shower', goal: 'Shoot down 40 flying rats', kill: ['flyer'], count: 40, every: 8,
+    mix: [['flyer', 4, .3, ['nw', 'ne', 'gap']], ['mouse', 2, .2, ['drain']]], brief: 'Flying rats are swooping through the steam. Shoot down 40 of them.', rw: { xp: 2000, coins: 760, sup: 170, promo: 3 } },
   { id: 'patrol', n: 'Free Patrol', rank: 0, icon: '🚶', area: 'The Whole Bathroom', brief: 'Roam the bathtub: hunt lost medals, ride the Faucet Fortress zipline and fire the fortress cannon. Every couple of minutes HQ radios in a random mission and it starts right where you are.', rw: { xp: 0, coins: 0, sup: 0, promo: 0 } },
   { id: 'endless', n: 'Endless Invasion', rank: 0, icon: '♾️', area: 'The Bathtub', brief: 'Waves that never stop and keep getting harder. Rewards for every wave you survive.', rw: { xp: 0, coins: 0, sup: 0, promo: 0 } },
 ];
@@ -4607,8 +5129,10 @@ const Mission = {
     this.ms = { id: this.def.id, t: 0, wave: 0, waveT: 4, phase: 0, queue: [], obj: [], hq: hqMax, hqMax, result: null, kills: 0, valve: 0, cageProg: [0, 0, 0], cageFreed: [0, 0, 0], delivered: 0, zone: 0, recon: [0, 0, 0, 0, 0], nests: 0, raidT: 40, earned: { xp: 0, coins: 0 } };
     this.clearProps();
     World.faucetOn = false; World.waterTarget = W0; World.waterLevel = W0;
-    if (!this.def.battle) { if (Battle.phase !== 'off') { for (const a of Allies.list.slice()) if (a.grunt || a.brass) Allies.remove(a); for (const v of Vehicles.list.slice()) if (v.owner === 'army') Vehicles.remove(v); } Battle.phase = 'off'; Battle.setLighting(false); Battle.clearAir(); Music.start('battle'); $('#howto').classList.add('hidden'); Battle.setDoor(1); }
+    if (!this.def.battle) { if (Battle.cork) { R.scene.remove(Battle.cork); Battle.cork = null; } // unplug the drain after a battle
+      if (Battle.phase !== 'off') { for (const a of Allies.list.slice()) if (a.grunt || a.brass) Allies.remove(a); for (const v of Vehicles.list.slice()) if (v.owner === 'army') Vehicles.remove(v); } Battle.phase = 'off'; Battle.setLighting(false); Battle.clearAir(); Music.start('battle'); $('#howto').classList.add('hidden'); Battle.setDoor(1); }
     const S = this.ms;
+    if (this.def.arena && Arena.id !== this.def.arena) { if (Arena.id) Arena.exit(); Arena.enter(this.def.arena); }
     if (this.def.battle) Battle.setup();
     switch (this.def.id) {
       case 'drain': S.obj = [this.o('Hold the Drain Outpost', 90), this.o('Defeat invaders', 70)]; this.zone(OUTPOST.x, OUTPOST.z, 9); break;
@@ -4633,6 +5157,7 @@ const Mission = {
         for (let i = 0; i < 6; i++) Enemies.spawn('mouse', 'tunnel', { hpMul: this.hpMul() }); break;
       case 'final': S.obj = [this.o('Survive the Final Invasion', 10), this.o('Keep HQ standing', 0, true)]; break;
       case 'endless': S.obj = [this.o('Waves survived', 0), this.o('Keep HQ standing', 0, true)]; break;
+      default: if (this.def.arena) Arena.missionStart(S, this.def.id); break;
       case 'patrol': S.obj = [this.o('Find lost medals in the tub', MEDAL_SPOTS.length), this.o('Visit Faucet Fortress: zipline & cannon', 0, true), this.o('Next HQ mission call…', 0, true)]; S.raidT = 20; S.alertT = rand(100, 150); break;
     }
   },
@@ -4695,7 +5220,7 @@ const Mission = {
     // spawn queue
     if (!Nuke.calm()) for (let i = S.queue.length - 1; i >= 0; i--) { const q = S.queue[i]; if (S.t >= q.t && Enemies.alive() < this.cap()) { Enemies.spawn(q.type, q.where, { hpMul: this.hpMul() }); S.queue.splice(i, 1); } }
     const D = this.dudes(), O = S.obj, id = this.def.id;
-    if (Game.isHost) { Battle.pickCommander(); Battle.crewVehicles(dt); if (!this.def.battle) Battle.updateTanks(dt); }
+    if (Game.isHost) { Battle.pickCommander(); if (!Arena.cur) { Battle.crewVehicles(dt); if (!this.def.battle) Battle.updateTanks(dt); } }
     if (this.def.battle) { Battle.update(dt); return; }
     const waveMission = (total, flavor, gap) => {
       const overlap = (flavor === 'final' && S.wave > 0 && S.wave < total && S.queue.length === 0 && ((S.overT = (S.overT || 0) + dt) > 30 || Enemies.alive() < 12)) || (flavor === 'endless' && S.wave > 0 && S.queue.length === 0 && ((S.overT = (S.overT || 0) + dt) > 28 || Enemies.alive() < 45));
@@ -4707,6 +5232,7 @@ const Mission = {
       }
       O[0].prog = Math.max(0, S.wave - (S.queue.length || Enemies.alive() ? 1 : 0)); if (!total) O[0].max = 0;
     };
+    if (this.def.arena) { Arena.missionUpdate(dt, S, O, D); O.forEach(o => { if (!o.info && o.max && o.prog >= o.max) o.done = true; }); return; }
     switch (id) {
       case 'drain': {
         S.waveT -= dt; if (S.waveT <= 0) { S.wave++; S.waveT = 15; this.queueWave([['mouse', 3 + S.wave, 'drain'], ['scout', S.wave * .5, 'drain'], ['croc', S.wave >= 3 ? 1 : 0, 'water'], ['mouse', S.wave >= 4 ? 2 : 0, 'overflow']]); }
@@ -4778,9 +5304,9 @@ const Mission = {
       }
       case 'patrol': {
         O[0].prog = ME().tubMedals.length;
-        if (Game.isHost) { S.alertT -= dt; if (S.alertT <= 10 && !S.alertId) { const pool = MISSIONS.filter(m => !['endless', 'patrol'].includes(m.id) && rankOf(ME().xp) >= m.rank); S.alertId = pick(pool).id; const m = MISSIONS.find(x => x.id === S.alertId); banner('📻 HQ: ' + m.icon + ' ' + m.n.toUpperCase() + ' — STARTING IN 10 SECONDS!', 4); Audio_.play('alarm'); }
+        if (Game.isHost && SAVE.settings.hqCalls !== false) { S.alertT -= dt; if (S.alertT <= 10 && !S.alertId) { const pool = MISSIONS.filter(m => !['endless', 'patrol'].includes(m.id) && !m.arena && rankOf(ME().xp) >= m.rank); S.alertId = pick(pool).id; const m = MISSIONS.find(x => x.id === S.alertId); banner('📻 HQ: ' + m.icon + ' ' + m.n.toUpperCase() + ' — STARTING IN 10 SECONDS!', 4); Audio_.play('alarm'); }
           if (S.alertT <= 0 && S.alertId) { const id = S.alertId; S.alertId = null; Game.patrolMission(id); return; } }
-        O[2].text = S.alertId ? '📻 ' + MISSIONS.find(x => x.id === S.alertId).n.toUpperCase() + ' STARTS IN ' + Math.ceil(S.alertT) + 's' : 'Next HQ mission call in about ' + Math.max(1, Math.round((S.alertT - 10) / 10) * 10) + 's';
+        O[2].text = SAVE.settings.hqCalls === false ? 'HQ mission calls are off (Settings)' : S.alertId ? '📻 ' + MISSIONS.find(x => x.id === S.alertId).n.toUpperCase() + ' STARTS IN ' + Math.ceil(S.alertT) + 's' : 'Next HQ mission call in about ' + Math.max(1, Math.round((S.alertT - 10) / 10) * 10) + 's';
         S.raidT -= dt; if (S.raidT <= 0) { S.raidT = rand(45, 75); const w = pick(['drain', 'drain', 'mousehole', 'overflow']); this.queueWave([['mouse', randi(3, 5), w], ['scout', randi(0, 2), w]]); if (Math.random() < .35) this.queueWave([['croc', 1, 'water']]); feed('Enemy raid spotted near the ' + ({ drain: 'drain', mousehole: 'mouse hole', overflow: 'overflow hole' }[w]) + '!', '#ffb070'); }
         this.ms.hq = Math.min(this.ms.hqMax, this.ms.hq + dt * 20);
         break;
@@ -4806,7 +5332,7 @@ const Mission = {
   /* compact form for the network */
   pack() {
     const S = this.ms; if (!S) return null;
-    return { nk: Nuke.pack(), bo: r1(Fortress.boilT), pe: this.patrolEvent ? 1 : 0, id: S.id, ph: S.phase, w: S.wave, hq: Math.round(S.hq), hm: S.hqMax, r: S.result ? (S.result === 'win' ? 1 : 2) : 0, y: S.why || '', o: S.obj.map(o => [o.text, r1(o.prog), o.max, o.done ? 1 : 0, o.info ? 1 : 0]), cf: S.cageFreed.join(''), cp: S.cageProg.map(r1), wl: r2(World.waterLevel), wt: r2(World.waterTarget), fo: World.faucetOn ? 1 : 0, k: S.kills, t: Math.round(S.t), bt: S.id === 'battle' ? Battle.pack() : 0 };
+    return { ck: Battle.commanderKey || 0, cn: (Battle.commanderName || '').slice(0, 32), nk: Nuke.pack(), bo: r1(Fortress.boilT), pe: this.patrolEvent ? 1 : 0, id: S.id, ph: S.phase, w: S.wave, hq: Math.round(S.hq), hm: S.hqMax, r: S.result ? (S.result === 'win' ? 1 : 2) : 0, y: S.why || '', o: S.obj.map(o => [o.text, r1(o.prog), o.max, o.done ? 1 : 0, o.info ? 1 : 0]), cf: S.cageFreed.join(''), cp: S.cageProg.map(r1), wl: r2(World.waterLevel), wt: r2(World.waterTarget), fo: World.faucetOn ? 1 : 0, k: S.kills, t: Math.round(S.t), bt: S.id === 'battle' ? Battle.pack() : 0 };
   },
   unpack(g) {
     if (!g) return;
@@ -4816,7 +5342,7 @@ const Mission = {
     S.obj = g.o.map(o => ({ text: o[0], prog: o[1], max: o[2], done: !!o[3], info: !!o[4] }));
     S.cageFreed = String(g.cf || '000').split('').map(Number); S.cageProg = g.cp || [0, 0, 0];
     World.waterTarget = g.wt; if (Math.abs(World.waterLevel - g.wl) > .3) World.waterLevel = g.wl; World.faucetOn = !!g.fo;
-    if (g.bt) Battle.unpack(g.bt);
+    if (g.bt) Battle.unpack(g.bt); else { Battle.commanderKey = typeof g.ck === 'string' ? g.ck : null; Battle.commanderName = typeof g.cn === 'string' ? g.cn : ''; }
     if (g.r && !S.result) { S.result = g.r === 1 ? 'win' : 'lose'; S.why = g.y; Game.onMissionEnd(g.r === 1, g.y); }
   }
 };
@@ -5260,7 +5786,7 @@ const UI = {
       if (e.code === 'Escape' || (e.code === 'KeyP' && !chatting)) {
         if (!$('#mapover').classList.contains('hidden')) { $('#mapover').classList.add('hidden'); return; }
         if (this.anyOpen()) { this.close(); return; }
-        if (Game.playing && Game.paused) { Game.pause(false); }
+        if (Game.playing && Game.paused) { if (performance.now() - (Game.pauseT || 0) > 400) Game.pause(false); } // the same Esc that released the mouse must not also un-pause
         else if (Game.playing) Game.pause(true); // works whether or not the mouse is captured
       }
     });
@@ -5290,7 +5816,7 @@ const UI = {
   },
   menu(m) {
     if (m === 'local') this.localPanel(); else if (m === 'online') this.onlinePanel(); else if (m === 'hq') this.hqPanel(this.roomTab);
-    else if (m === 'ranks') this.ranksPanel(); else if (m === 'custom') this.customPanel(); else if (m === 'missions') this.missionsPanel(); else if (m === 'settings') this.settingsPanel(); else if (m === 'daily') this.dailyPanel();
+    else if (m === 'ranks') this.ranksPanel(); else if (m === 'custom') this.customPanel(); else if (m === 'missions') this.missionsPanel(); else if (m === 'settings') this.settingsPanel(); else if (m === 'daily') this.dailyPanel(); else if (m === 'places') this.placesPanel();
   },
   pauseAction(a) {
     if (a === 'resume') Game.pause(false);
@@ -5302,9 +5828,10 @@ const UI = {
     else if (a === 'quit') Game.quit();
   },
   missionLocked(m, c) { return rankOf(c.xp) < m.rank; },
+  placeMissions(c) { const pl = PLACE(c); return MISSIONS.filter(m => placeOf(m) === pl); },
   missionOptions(sel) {
     const c = ME();
-    return MISSIONS.map(m => `<option value="${m.id}" ${this.missionLocked(m, c) ? 'disabled' : ''} ${m.id === sel ? 'selected' : ''}>${m.icon} ${esc(m.n)}${this.missionLocked(m, c) ? ' (needs ' + RANKS[m.rank].n + ')' : ''}</option>`).join('');
+    return this.placeMissions(c).map(m => `<option value="${m.id}" ${this.missionLocked(m, c) ? 'disabled' : ''} ${m.id === sel ? 'selected' : ''}>${m.icon} ${esc(m.n)}${this.missionLocked(m, c) ? ' (needs ' + RANKS[m.rank].n + ')' : ''}</option>`).join('');
   },
   /* -------------------- PLAY LOCAL -------------------- */
   localPanel() {
@@ -5428,7 +5955,7 @@ const UI = {
     this.open('loadout', 'ROLE & LOADOUT — ' + c.name.toUpperCase(), `
       <p class="muted" style="margin-top:0">Roles are earned: each unlocks at a rank. Only one Commander leads each battle — the highest-ranked dude who picked it${Battle.commanderKey ? ' (now: <b>' + esc(Battle.commanderName) + '</b>)' : ' (nobody yet, so Gen. Brass leads)'}.</p>
       <div class="grid">${ROLE_LIST.map(r => { const ok = rank >= r.rank; return `<div class="card ${ok ? '' : 'lock'} ${cur === r.id ? 'sel' : ''}"><h3>${r.icon} ${esc(r.n)}</h3><p>${esc(r.d)}</p><p class="muted">${r.hp ? '+' + r.hp + ' health · ' : ''}Unlocks at ${esc(RANKS[r.rank].n)}</p><button class="btn ${ok ? 'gold' : ''}" data-role="${r.id}" ${ok && cur !== r.id ? '' : 'disabled'}>${cur === r.id ? (r.id === 'cmd' && eff !== 'cmd' ? 'PICKED — OUTRANKED' : 'SELECTED') : ok ? 'TAKE ROLE' : '🔒 ' + RANKS[r.rank].s}</button></div>`; }).join('')}</div>
-      <h3 style="color:var(--y)">Weapons <span class="muted">(number keys 1-9, 0, -, = pick your owned weapons in this order; Q cycles)</span></h3><div class="grid">${Weapons.order.map((w, i) => { const W = WEAPONS[w], ok = own.includes(w), num = ok ? (['1','2','3','4','5','6','7','8','9','0','-','='][own.indexOf(w)] || '') + '. ' : ''; return `<div class="card ${ok ? '' : 'lock'} ${p.weapon === w ? 'sel' : ''}"><h3>${num}${esc(W.n)}</h3><p>${esc(W.d)}</p>${ok ? `<button class="btn ${p.weapon === w ? 'gold' : ''}" data-w="${w}">${p.weapon === w ? 'EQUIPPED' : 'EQUIP'}</button>` : `<span class="muted">🔒 Buy in HQ → Armory${W.rank ? ' (' + RANKS[W.rank].s + ')' : ''}${W.cost ? ' · ' + W.cost + '🪙' : ''}</span>`}</div>`; }).join('')}</div>
+      <h3 style="color:var(--y)">Weapons <span class="muted">(click a gun to use it — or turn on quick-switch keys in Settings)</span></h3><div class="grid">${Weapons.order.map((w, i) => { const W = WEAPONS[w], ok = own.includes(w), num = ok ? (['1','2','3','4','5','6','7','8','9','0','-','='][own.indexOf(w)] || '') + '. ' : ''; return `<div class="card ${ok ? '' : 'lock'} ${p.weapon === w ? 'sel' : ''}"><h3>${num}${esc(W.n)}</h3><p>${esc(W.d)}</p>${ok ? `<button class="btn ${p.weapon === w ? 'gold' : ''}" data-w="${w}">${p.weapon === w ? 'EQUIPPED' : 'EQUIP'}</button>` : `<span class="muted">🔒 Buy in HQ → Armory${W.rank ? ' (' + RANKS[W.rank].s + ')' : ''}${W.cost ? ' · ' + W.cost + '🪙' : ''}</span>`}</div>`; }).join('')}</div>
       <p class="muted">Heavies always get a bazooka and a minigun. You carry ${p.grenades} grenades.</p>
       ${Battle.active() && Battle.phase === 'staging' && Battle.canCharge(p) ? '<div class="row" style="justify-content:flex-end"><button class="btn gold" id="ready" style="font-size:18px;padding:10px 22px">I\'M READY — CHAAARGE! ⚔️</button></div>' : ''}`, root => {
       const rd = $('#ready'); if (rd) rd.onclick = () => { this.close(); Battle.requestCharge(p); Input.lock(); };
@@ -5491,7 +6018,7 @@ const UI = {
       }
       case 'command': {
         body = `<p class="muted">${Game.playing ? (Game.mode === 'online' && !Net.isHost ? 'The host chooses the mission for this battle.' : 'Launch a new mission right here — the battle switches immediately.') : 'Choose a mission and launch it solo, or use PLAY LOCAL / PLAY ONLINE to bring friends.'}</p>
-          <div class="grid">${MISSIONS.map(m => `<div class="card ${this.missionLocked(m, c) ? 'lock' : ''}"><h3>${m.icon} ${esc(m.n)} ${c.done[m.id] ? '✅' : ''}</h3><p>${esc(m.brief)}</p><button class="btn" data-ms="${m.id}" ${this.missionLocked(m, c) || (Game.playing && Game.mode === 'online' && !Net.isHost) ? 'disabled' : ''}>${this.missionLocked(m, c) ? 'LOCKED — ' + RANKS[m.rank].n : 'LAUNCH'}</button></div>`).join('')}</div>`;
+          <div class="grid">${this.placeMissions(c).map(m => `<div class="card ${this.missionLocked(m, c) ? 'lock' : ''}"><h3>${m.icon} ${esc(m.n)} ${c.done[m.id] ? '✅' : ''}</h3><p>${esc(m.brief)}</p><button class="btn" data-ms="${m.id}" ${this.missionLocked(m, c) || (Game.playing && Game.mode === 'online' && !Net.isHost) ? 'disabled' : ''}>${this.missionLocked(m, c) ? 'LOCKED — ' + RANKS[m.rank].n : 'LAUNCH'}</button></div>`).join('')}</div>`;
         break;
       }
       case 'war': body = `<canvas id="warmap" width="1100" height="760" style="width:100%;background:#0d1308;border-radius:8px"></canvas><p class="muted">Live battlefield map: yellow = army dudes, blue = friendly AI, red = mice, green = crocodiles, purple = bosses. Press <span class="kbd">M</span> in battle for the full-screen map.</p>`; break;
@@ -5606,12 +6133,22 @@ const UI = {
   /* -------------------- MISSIONS -------------------- */
   missionsPanel() {
     const c = ME();
-    this.open('missions', 'MISSIONS', `<div class="row" style="margin-bottom:8px"><button class="btn gold" id="godaily">📅 DAILY CHALLENGES</button></div><p class="muted" style="margin-top:0">All missions are co-op: every human and friendly AI army dude fights together. Launch solo here, or use PLAY LOCAL / PLAY ONLINE to bring friends.</p><div class="grid">${MISSIONS.map(m => {
+    const pl = PLACES.find(q => q.id === PLACE(c));
+    this.open('missions', 'MISSIONS — ' + pl.icon + ' ' + pl.n.toUpperCase(), `<div class="row" style="margin-bottom:8px"><button class="btn gold" id="goplaces">🗺 CHANGE PLACE</button><button class="btn gold" id="godaily">📅 DAILY CHALLENGES</button></div><p class="muted" style="margin-top:0">You're fighting in <b>${pl.icon} ${esc(pl.n)}</b>. These are this place's missions — pick another place in 🗺 PLACES for different ones. All missions are co-op.</p><div class="grid">${this.placeMissions(c).map(m => {
       const lk = this.missionLocked(m, c);
       return `<div class="card ${lk ? 'lock' : ''}"><h3>${m.icon} ${esc(m.n)} ${c.done[m.id] ? '✅' : ''}</h3><p class="muted">${esc(m.area)}</p><p>${esc(m.brief)}</p>${m.rw.xp ? `<p class="muted">Reward: ${m.rw.xp} XP · ${m.rw.coins}🪙 · ${m.rw.sup}📦 · ${m.rw.promo}⭐${c.done[m.id] ? '' : ' (+50% first time)'}</p>` : ''}${c.best[m.id] ? `<p class="muted">Best: ${esc(c.best[m.id])}</p>` : ''}<button class="btn ${lk ? '' : 'gold'}" data-ms="${m.id}" ${lk ? 'disabled' : ''}>${lk ? '🔒 Requires ' + RANKS[m.rank].n : 'PLAY SOLO'}</button></div>`;
     }).join('')}</div>`, root => {
       root.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { this.close(); Game.start({ mode: 'local', mission: b.dataset.ms, squad: true }); });
       const gd = root.querySelector('#godaily'); if (gd) gd.onclick = () => this.dailyPanel();
+      const gp = root.querySelector('#goplaces'); if (gp) gp.onclick = () => this.placesPanel();
+    });
+  },
+  /* -------------------- PLACES -------------------- */
+  placesPanel() {
+    const c = ME(), cur = PLACE(c), rk = rankOf(c.xp);
+    this.open('places', '🗺 PLACES', `<p class="muted" style="margin-top:0">Choose where you fight. Every place has its own missions.</p><div class="grid">${PLACES.map(pl => { const lk = rk < pl.rank, ms = MISSIONS.filter(m => placeOf(m) === pl.id), done = ms.filter(m => c.done[m.id]).length;
+      return `<div class="card ${lk ? 'lock' : ''}" style="${pl.id === cur ? 'border-color:var(--y)' : ''}"><h3 style="font-size:20px">${pl.icon} ${esc(pl.n)} ${pl.id === cur ? '📍' : ''}</h3><p>${esc(pl.desc)}</p><p class="muted">${ms.length} missions · ${done} done</p><button class="btn ${lk ? '' : 'gold'}" data-pl="${pl.id}" ${lk ? 'disabled' : ''}>${lk ? '🔒 Requires ' + RANKS[pl.rank].n : pl.id === cur ? 'YOU ARE HERE — MISSIONS' : 'GO HERE'}</button></div>`; }).join('')}</div>`, root => {
+      root.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { c.place = b.dataset.pl; save(); Audio_.play('click'); this.missionsPanel(); });
     });
   },
   /* -------------------- DAILY CHALLENGES -------------------- */
@@ -5635,7 +6172,10 @@ const UI = {
       <label class="row">Difficulty <select id="sdiff">${Object.entries(DIFFS).map(([k, d]) => `<option value="${k}" ${S.diff === k ? 'selected' : ''}>${d.n}</option>`).join('')}</select> <span class="muted">(☠️ Nightmare: 10× swarms, 50% more bosses, tougher & faster enemies, upgrades cost 50% more. Damage you take, swarm size, capture speed, reinforcements)</span></label>
       <label class="row">Screen shake <select id="sshake">${['off', 'low', 'full'].map(k => `<option ${S.shake === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
       <label class="row"><input type="checkbox" id="sassist" ${S.assist ? 'checked' : ''}> Aim assist (shots snap to a mouse right next to your crosshair)</label>
+      <label class="row"><input type="checkbox" id="shqc" ${S.hqCalls !== false ? 'checked' : ''}> HQ mission calls during Free Patrol</label>
+      <label class="row"><input type="checkbox" id="sqs" ${S.quickSwap ? 'checked' : ''}> Quick gun-switch keys (Q, scroll wheel, number keys)</label>
       <label class="row"><input type="checkbox" id="smus" ${S.music ? 'checked' : ''}> Music</label>
+      <label class="row">Music volume <input type="range" id="smv" min="0" max="1.5" step=".05" value="${S.musVol == null ? 1 : S.musVol}"> <span id="smvv">${Math.round((S.musVol == null ? 1 : S.musVol) * 100)}%</span></label>
       <div class="card"><h3>Controls</h3><p><b>Aiming:</b> move the mouse so the <b>+</b> in the middle of the screen sits on a mouse (it turns red when you're on target), then left-click. Hold right-click to zoom in for careful shots. <br><span class="kbd">WASD</span> move · <span class="kbd">Mouse</span> look · <span class="kbd">Space</span> jump / swim up · <span class="kbd">Shift</span> run · <span class="kbd">E</span> interact / enter & exit vehicles (hold to revive, free prisoners, turn valves) · <span class="kbd">C</span> crouch / dive · <span class="kbd">LMB</span> fire · <span class="kbd">RMB</span> aim · <span class="kbd">R</span> reload · <span class="kbd">1-9</span> or <span class="kbd">Q</span> weapons · <span class="kbd">G</span> grenade · <span class="kbd">T</span> squad orders · <span class="kbd">M</span> map · <span class="kbd">Esc</span> pause. Walk into towels, curtains, cabinets and shelves to climb them.</p>
       <p>In vehicles: <span class="kbd">W/S</span> throttle · <span class="kbd">A/D</span> steer · <span class="kbd">Space</span> brake · <span class="kbd">LMB</span> fire (jeep, boat, tank).</p></div>
       <div class="card"><h3>Progress</h3><p class="muted">${saveWorks() ? 'Progress saves automatically on this device' + (CloudSave.ready ? ' and to your account' : '') + '.' : '⚠️ This website does not let the game save, so progress is lost when you reload. Use a SAVE CODE below to keep it.'}</p>
@@ -5649,6 +6189,9 @@ const UI = {
       $('#sdiff').onchange = e => { if (Daily.active) return; S.diff = e.target.value; save(); toast('Difficulty: ' + DIFF().n); };
       $('#sshake').onchange = e => { S.shake = e.target.value; save(); };
       $('#sassist').onchange = e => { S.assist = e.target.checked; save(); };
+      $('#smv').oninput = e => { S.musVol = +e.target.value; $('#smvv').textContent = Math.round(S.musVol * 100) + '%'; Audio_.setVol(S.vol); save(); };
+      $('#shqc').onchange = e => { S.hqCalls = e.target.checked; save(); };
+      $('#sqs').onchange = e => { S.quickSwap = e.target.checked; save(); };
       $('#smus').onchange = e => { S.music = e.target.checked; save(); if (S.music) Music.auto(); else Music.stop(); };
       $('#sexp').onclick = async () => { const code = exportSave(); $('#scode').value = code; $('#scode').select(); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) { try { ok = document.execCommand('copy'); } catch (x) { } } $('#smsg').textContent = ok ? '✅ Save code copied! Paste it somewhere safe (like a note).' : 'Select the code in the box and copy it (Ctrl+C).'; };
       $('#simp').onclick = () => { const r = importSave($('#scode').value); $('#smsg').textContent = r === true ? '✅ Progress loaded!' : '❌ ' + r; if (r === true) { this.refreshWho && this.refreshWho(); setTimeout(() => this.settingsPanel(), 900); } };
@@ -5752,14 +6295,24 @@ function applyQuality() {
   r.setSize(innerWidth, innerHeight);
 }
 /* top-down battlefield map (used by the minimap, the War Room and the M overlay) */
+// the small minimap turns with you (where you look is always up); the big map stays north-up
 function drawMap(g, W, H, full) {
-  const P = Players.list[0]; g.clearRect(0, 0, W, H);
+  const P = Players.list[0];
+  if (full || !P) { drawMapInner(g, W, H, full); return; }
+  g.fillStyle = '#1d2416'; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2); g.rotate(P.yaw); g.translate(-W / 2, -H / 2); drawMapInner(g, W, H, false, true); g.restore();
+  const a = P.yaw, nx = W / 2 - Math.sin(a) * (W / 2 - 10), ny = H / 2 - Math.cos(a) * (H / 2 - 10); // north marker on the edge
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(nx, ny, 8, 0, 7); g.fill(); g.fillStyle = '#ff6a5a'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + .5); g.textAlign = 'start'; g.textBaseline = 'alphabetic';
+}
+function drawMapInner(g, W, H, full, turning) {
+  if (Arena.cur) { Arena.drawMap(g, W, H, full, turning); return; }
+  const P = Players.list[0]; if (!turning) g.clearRect(0, 0, W, H);
   const tunnel = P && P.y < -30;
   let cx, cz, sc;
   if (full) { cx = 0; cz = -94; sc = Math.min(W / 150, H / 70); }
-  else { cx = P ? clamp(P.x, TUB.ox0 + 30, TUB.ox1 - 30) : 0; cz = P ? clamp(P.z, TUB.oz0 + 20, TUB.oz1 - 20) : -94; sc = W / 110; }
+  else { cx = P ? clamp(P.x, TUB.ox0, TUB.ox1) : 0; cz = P ? clamp(P.z, TUB.oz0, TUB.oz1) : -94; sc = W / 110; }
   const X = x => W / 2 + (x - cx) * sc, Z = z => H / 2 + (z - cz) * sc;
-  g.fillStyle = '#1d2416'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1d2416'; g.fillRect(-W, -H, W * 3, H * 3);
   const rect = (x0, x1, z0, z1, col) => { g.fillStyle = col; g.fillRect(X(x0), Z(z0), (x1 - x0) * sc, (z1 - z0) * sc); };
   rect(TUB.ox0, TUB.ox1, TUB.oz0, TUB.oz1, '#ffffff'); rect(TUB.x0, TUB.x1, TUB.z0, TUB.z1, '#eef2f2');
   // water extent
@@ -5814,7 +6367,7 @@ const Game = {
     if (this.split) { const c2 = SAVE.chars[o.p2] || (SAVE.chars[o.p2] = newCharacter('Pvt. Buddy')); Players.create(1, c2, 0, 0, 0); }
     for (const c of [ME()].concat(this.split ? [SAVE.chars[o.p2]] : [])) c.stats.played++;
     UI.buildHud(Players.list.length);
-    Mission.patrolEvent = false; Nuke.reset();
+    Mission.patrolEvent = false; Nuke.reset(); Spy.reset();
     if (this.isHost) Mission.start(o.mission); else { Mission.def = null; Mission.ms = null; if (o.joinState && o.joinState.m) Mission.unpack(o.joinState.m); }
     for (const p of Players.list) Players.respawn(p);
     Turrets.rebuild(); refreshHQVisuals(); Pickups.build(); Pickups.addDepot(34.5, -112.2); Pickups.addDepot(HQ.x0 - 4, -112); Pickups.addDepot(-38, -118);
@@ -5881,6 +6434,7 @@ const Game = {
     banner(Mission.def.icon + ' ' + Mission.def.n.toUpperCase(), 3); Net.missionId = id; Net.lobbyPresence();
   },
   deployVehicle(p, type, at) {
+    if (Arena.cur) { toastFor(p, 'No vehicles fit in ' + Arena.cur.n + '!'); return; }
     if (!Daily.allowVehicle(type)) { toastFor(p, '📅 Not allowed in this challenge'); return; }
     if (!p) return;
     for (const v of Vehicles.list.slice()) if (v.owner === p.key && v.type === type) { if (v.driver) Vehicles.exit(v.driver); Vehicles.remove(v); }
@@ -5894,7 +6448,7 @@ const Game = {
     Audio_.play('engine', v);
   },
   pause(on) {
-    if (on) { this.paused = true; Input.unlock(); $('#pause').classList.remove('hidden'); $('#pausewho').textContent = Mission.def ? Mission.def.n + (this.mode === 'online' ? ' · online battle continues while paused' : '') : ''; $('#clickhint').classList.add('hidden'); }
+    if (on) { if (!this.paused) this.pauseT = performance.now(); this.paused = true; Input.unlock(); $('#pause').classList.remove('hidden'); $('#pausewho').textContent = Mission.def ? Mission.def.n + (this.mode === 'online' ? ' · online battle continues while paused' : '') : ''; $('#clickhint').classList.add('hidden'); }
     else { this.paused = false; $('#pause').classList.add('hidden'); UI.close(); Input.lock(); }
   },
   quit(silent) {
@@ -5931,7 +6485,7 @@ const Game = {
     this.medalCheck(c);
   },
   onKill(e, byKey) {
-    if (Mission.ms) Mission.ms.kills++;
+    if (Mission.ms) Mission.ms.kills++; Arena.onKill(e);
     if (!byKey) return;
     const ally = byKey.endsWith('#ally'), key = ally ? byKey.slice(0, -5) : byKey;
     const p = Players.list.find(q => q.key === key);
@@ -5994,11 +6548,12 @@ const Game = {
     Input.endFrame();
   },
   step(dt) {
-    World.update(dt);
+    World.update(dt); Arena.sync(); Arena.updateFx(dt);
     if (!this.playing) { FX.update(dt); updateWater(); Crowd.draw(dt); return; }
+    if ((this.musicT = (this.musicT || 0) - dt) <= 0) { this.musicT = 1; const mm = Music.pickMode(); if (mm && Music.on !== undefined && SAVE.settings.music) Music.start(mm); }
     Music.intensity = lerp(Music.intensity || 0, clamp(Enemies.alive() / 90, 0, 1), clamp(dt * .5, 0, 1));
     const online = this.mode === 'online';
-    const frozen = this.paused && !online;
+    const frozen = this.paused && (!online || Remotes.list.size === 0); // online alone = a real pause too
     if (!frozen) {
       const uiBlock = UI.anyOpen() || this.paused;
       Players.list.forEach((p, i) => {
@@ -6011,9 +6566,10 @@ const Game = {
       else Net.interp(dt);
       Vehicles.update(dt); Projectiles.update(dt); Pickups.update(dt); Gadgets.update(dt);
       if (Emplacement.user && !Players.list.includes(Emplacement.user)) Emplacement.user = null;
+      Spy.update(dt); Daily.update(dt); Nuke.update(dt);
     }
     Net.tick(dt);
-    Fortress.update(dt); Yard.update(dt); Daily.update(dt); Nuke.update(dt); Battle.frame(dt); Crowd.draw(dt); Bubbles.update(dt); GrenadeArc.update();
+    Fortress.update(dt); Yard.update(dt); Battle.frame(dt); Crowd.draw(dt); Bubbles.update(dt); GrenadeArc.update();
     FX.update(dt); updateWater();
     this.shakeT = Math.max(0, this.shakeT - dt); if (this.shakeT <= 0) this.shakeA = 0;
     // draw state
@@ -6033,9 +6589,10 @@ const Game = {
     // follow shadows around the action
     const fc = P ? (P.y < -30 ? { x: P.x, z: P.z } : { x: P.x, z: P.z }) : { x: 0, z: -94 };
     R.sun.position.set(fc.x + 60, (P ? Math.max(P.y, 0) : 0) + 160, fc.z + 90); R.sun.target.position.set(fc.x, P ? Math.max(P.y, 0) : 0, fc.z);
-    const tunnel = P && P.y < -30; if (R.tunnels && R.tunnels.visible !== !!tunnel) R.tunnels.visible = !!tunnel; const night = this.playing && Battle.active() && Battle.night && !tunnel;
+    const tunnel = P && P.y < -30; if (R.tunnels && R.tunnels.visible !== !!tunnel) R.tunnels.visible = !!tunnel; const night = this.playing && ((Battle.active() && Battle.night) || Spy.isNight()) && !tunnel;
     if (night) { R.scene.fog.near = 25; R.scene.fog.far = 150; R.scene.fog.color.setHex(0x060a16); R.scene.background.setHex(0x060a16); R.hemi.intensity = .12; R.hemi.color.setHex(0x8fa6ff); R.sun.intensity = .28; R.sun.color.setHex(0x9fb4ff); if (R.fill) R.fill.intensity = .03; }
     else { R.scene.fog.near = tunnel ? 10 : 160; R.scene.fog.far = tunnel ? 70 : 520; R.scene.fog.color.setHex(tunnel ? 0x10140c : 0xb9c4c9); R.scene.background.setHex(tunnel ? 0x10140c : 0xb9c4c9); R.hemi.intensity = tunnel ? .25 : .75; R.hemi.color.setHex(0xf2f6ff); R.sun.intensity = tunnel ? 0 : 1.55; R.sun.color.setHex(0xfff4e0); if (R.fill) R.fill.intensity = .45; }
+    if (Arena.cur && !night) { R.scene.fog.color.setHex(0x2e3a40); R.scene.background.setHex(0x2e3a40); R.hemi.intensity = .45; R.sun.intensity = 1.25; if (R.fill) R.fill.intensity = .15; if (!Nuke.cloud) R.renderer.toneMappingExposure = .9; }
     if (!this.playing) {
       const t = performance.now() / 1000 * .06, cam = R.menuCam; cam.aspect = W / H; cam.updateProjectionMatrix();
       cam.position.set(Math.sin(t) * 75 + 10, 48 + Math.sin(t * 1.7) * 8, -94 + Math.cos(t) * 55 + 40); cam.lookAt(5, 6, -94);
@@ -6100,7 +6657,7 @@ async function boot() {
   try {
     loadSave(); Input.init();
     buildCollision(); initRenderer(); FX.init(); Emplacement.build(); Fortress.build(); Yard.build(); Crowd.init(); Bubbles.init(); Chat.init(); Battle.setDoor(1);
-    Daily.restoreDiff(); UI.init(); Touch.init(); Pad.init(); Turrets.rebuild(); refreshHQVisuals(); Pickups.build();
+    Daily.restoreDiff(); UI.init(); Touch.init(); Pad.init(); Spy.init(); Turrets.rebuild(); refreshHQVisuals(); Pickups.build();
     $('#loading').classList.add('hidden'); $('#menu').classList.remove('hidden');
     requestAnimationFrame(t => Game.frame(t));
     Net.init(); CloudSave.init(); Hot.init();
