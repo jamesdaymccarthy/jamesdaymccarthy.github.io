@@ -35,7 +35,7 @@ have no fixed power, so the plug-in does **not** do that. Ask him if he wants so
 
 - `localStorage['pondlife.robots.v1']`: written by Pondlife, only read here. `{ v: 1, r: [{ id: '1.0', d: design }] }`, a design is `{ n: name, b: body, f: finish, p: parts }`. It only works when both games are on the same website.
 - In the army dude's own save (`SAVE.chars[..]`): `pondRobots` (yours: `{ id, slot, d: own copy of the design, own, n: in the Garage }`), `pondCodes` (pasted codes), `pondbots` and `pondbotsOwned` (counts for BotKit), `deployed.pond`, `roboOrders.pond`.
-- Robot codes (`ROBOT1*name*body*finish*parts*check`) come from the button "Copy for Army Sim" on Pondlife's build screen. They work anywhere, also in artifacts.
+- There is no code to copy or paste: Toadboi didn't want one (2026-12-25). Pondlife also never tells the player that robots go to the army sim. (`PondRobots.paste` is still there, for tests only.)
 
 ## Good to know
 
@@ -49,9 +49,9 @@ have no fixed power, so the plug-in does **not** do that. Ask him if he wants so
 It was tested with three.js r128 (plus a stand-in for `CapsuleGeometry`) and r187, because r149, the one the game loads, could not be downloaded here.
 **So look at it once in the real game with r149**: the robots' colors, the pictures in the shop, and one fight. Real online play with two computers was not tested either.
 
-1. In the console: `PondRobots.kit().byoCode(PondRobots.kit().byoSurprise(5))` gives a code of a random robot. Change the number for another one.
-2. Open the Tech Lab of Bob, paste it in the robot code box, ADD ROBOT, buy it, deploy it from the Garage, and try Hunt, Follow and Charge with H.
-3. Without the plug-in's data (a fresh browser) the shop shows only the robot code box.
+1. In the console: `localStorage.setItem('pondlife.robots.v1', JSON.stringify({ v: 1, r: [5, 12, 19].map((n, i) => ({ id: '1.' + i, d: PondRobots.kit().byoSurprise(n) })) }))` puts three random robots there. (This replaces what Pondlife wrote, until Pondlife is opened again.)
+2. Open the Tech Lab of Bob, buy one, deploy it from the Garage, and try Hunt, Follow and Charge with H.
+3. Without the plug-in's data (a fresh browser) the shop shows nothing extra.
 
 ## Make it again
 
