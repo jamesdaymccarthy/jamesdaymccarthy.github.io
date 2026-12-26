@@ -918,7 +918,7 @@ const Xmas = {
     const k = Math.floor(this.t * 2); this.lights.forEach((b, i) => { b.material.emissiveIntensity = ((i + k) % 3 === 0) ? .15 : .9; });
     if (this.bulbMats) this.bulbMats.forEach((m, i) => { m.emissiveIntensity = ((i + k) % 2) ? 1.2 : .2; });
     if (this.star) this.star.rotation.y += dt;
-    const cam = R.cams && R.cams[0], s = this.snow; if (!cam || !s) return; s.visible = !(MiceWorld.on() || LabShop.inn || PooKing.inn || PoopFrog.inside(cam.position.x, cam.position.z)); /* no snow indoors */ if (!s.visible) return; const a = s.geometry.attributes.position, A = a.array;
+    const cam = R.cams && R.cams[0], s = this.snow; if (!cam || !s) return; s.visible = !(MiceWorld.on() || Wormory.inn || LabShop.inn || PooKing.inn || PoopFrog.inside(cam.position.x, cam.position.z)); /* no snow indoors */ if (!s.visible) return; const a = s.geometry.attributes.position, A = a.array;
     s.position.set(Math.round(cam.position.x / 10) * 10, Math.max(-20, cam.position.y - 25), Math.round(cam.position.z / 10) * 10);
     for (let i = 0; i < A.length; i += 3) { A[i + 1] -= dt * (2.2 + (i % 7) * .25); A[i] += Math.sin(this.t + i) * dt * .4; if (A[i + 1] < 0) A[i + 1] += 60; }
     a.needsUpdate = true;
@@ -7653,7 +7653,7 @@ const Interact = {
       case 'elev': { const to = t.data ? ELEV.yard : ELEV.hq; p.x = to.x + (t.data ? 2.5 : -2.5); p.z = to.z; p.y = (t.data ? YARD.y : HQ.top) + .2; p.vx = p.vz = p.vy = 0; Audio_.play('click'); toastFor(p, t.data ? '🏗️ Expansion Yard' : 'Back in HQ'); break; }
       case 'techlab': LabShop.enter(p); break;
       case 'airbase': UI.airBasePanel(p); break;
-      case 'secret': Tech.secretOpen(p); break; case 'robopick': case 'flossline': case 'suds': case 'plug': case 'scap': case 'duckboard': case 'carry': case 'nboat': case 'bship': case 'harbor': case 'harborback': case 'duckdock': case 'pentrade': case 'trapempty': case 'trapreset': case 'trapbag': case 'golemfix': case 'fleetsupply': case 'fleetheli': case 'fleetcrane': case 'fleetdgun': case 'fleetdpilot': case 'fanchain': case 'fangun': case 'fanpilot': case 'fanammo': case 'fanmed': case 'fanbay': case 'fandrop': case 'holotable': case 'fishdrone': case 'mship': case 'baybooth': case 'aspara': case 'sinkchest': case 'drainroom': case 'shelfchest': case 'soapcave': case 'froggrotto': case 'nopepipe': case 'rockmove': case 'ownride': case 'ownbuild': case 'poopfrog': case 'poodim': case 'pooking': case 'poohunt': case 'labshop': case 'miceworld': case 'poopack': case 'wormidol': case 'decklift': case 'treehouse': case 'blimpchest': case 'mshipwake': case 'rangechest': case 'faucetroom': case 'golemfill': case 'golemport': case 'golemroom': case 'sausage': case 'fightyard': Bob2.use(p, t); break; case 'secretwait': break;
+      case 'secret': Tech.secretOpen(p); break; case 'robopick': case 'flossline': case 'suds': case 'plug': case 'scap': case 'duckboard': case 'carry': case 'nboat': case 'bship': case 'harbor': case 'harborback': case 'duckdock': case 'pentrade': case 'trapempty': case 'trapreset': case 'trapbag': case 'golemfix': case 'fleetsupply': case 'fleetheli': case 'fleetcrane': case 'fleetdgun': case 'fleetdpilot': case 'fanchain': case 'fangun': case 'fanpilot': case 'fanammo': case 'fanmed': case 'fanbay': case 'fandrop': case 'holotable': case 'fishdrone': case 'mship': case 'baybooth': case 'aspara': case 'sinkchest': case 'drainroom': case 'shelfchest': case 'soapcave': case 'froggrotto': case 'nopepipe': case 'rockmove': case 'ownride': case 'ownbuild': case 'poopfrog': case 'poodim': case 'pooking': case 'poohunt': case 'labshop': case 'miceworld': case 'wormory': case 'poopack': case 'wormidol': case 'decklift': case 'treehouse': case 'blimpchest': case 'mshipwake': case 'rangechest': case 'faucetroom': case 'golemfill': case 'golemport': case 'golemroom': case 'sausage': case 'fightyard': Bob2.use(p, t); break; case 'secretwait': break;
       case 'xp_factory': UI.expPanel(p, 'factory'); break; case 'xp_hospital': UI.expPanel(p, 'hospital'); break; case 'xp_range': UI.expPanel(p, 'range'); break;
       case 'boxcharge': case 'boxtake': Tech.chargerUse(p, t.kind); break; case 'boxwait': break;
       case 'buynuke': { const c = p.char; if ((c.nukes || 0) >= 1) break; const co = PRICE(NUKE_COST.coins), su = PRICE(NUKE_COST.sup); if (c.coins < co || c.supplies < su) { toastFor(p, 'A nuke costs ' + co + '🪙 + ' + su + '📦 — you need more'); break; } c.coins -= co; c.supplies -= su; c.nukes = 1; save(); Audio_.play('alarm'); banner('☢ NUCLEAR BOMB ACQUIRED — PRESS B TO DROP IT ☢', 3.5); break; }
@@ -20268,7 +20268,7 @@ const BobDoor = {
     W.pile.forEach((h, k) => { h.visible = k < (p.char.bobPile ? 2 : 5); }); this.ducks = this.ducks.filter(d => { d.t += dt; d.v -= 22 * dt; d.g.position.y += d.v * dt; if (d.g.position.y < 0) { d.g.position.y = 0; if (Math.abs(d.v) > 2.5) { d.v *= -.5; Audio_.tone(rand(800, 1200), 500, .07, .05, 'triangle', { x: LabShop.X + d.g.position.x, y: 0, z: d.g.position.z }); } else d.v = 0; } if (d.t < 25) return true; this.wg.remove(d.g); return false; }); },
   /* ---------- E ---------- */
   interact(p, add, x) { const Z = p.z, D = (a, b) => Math.hypot(x - a, Z - b); if (Z < -26.4) { this.LEV.forEach(([a, b], k) => { if (D(a, b) < 2.1) add('labshop', .12, '🕹️ pull the ' + this.NAME[k] + ' lever', { go: 'lever', k }); }); if (D(...this.GB) < 2.2 && !this.held && !this.put && !this.open) add('labshop', .13, this.loose ? '⚙️ take out the loose gear' : '⚙️ grab a gear', { go: 'gear' }); if (D(...this.SLOT) < 2.6 && !this.put && !this.open) add('labshop', .11, !this.look ? '🖼️ fix the crooked poster' : this.held ? '⚙️ put the gear in the hole' : '🕳️ look in the gear-shaped hole', { go: 'slot' }); if (!this.open && D(0, -26.6) < 2) add('labshop', .15, '🚫 open the BOB ONLY door', { go: 'no' }); return; }
-    if (D(0, 9.4) < 2.4) add('labshop', .1, '🔴 press the button you should not press', { go: 'btn' }); if (!p.char.bobPile && D(-13.5, -18.5) < 4.4) add('labshop', .15, '💰 look in the PAY PIPE pile', { go: 'pile' }); if (D(0, 21.4) < 3) add('labshop', .2, '🕳️ look in the hole', { go: 'hole' }); if (D(-17.5, 7) < 3.4) add('labshop', .2, '☕ touch the tiny cup', { go: 'cup' }); if (D(-28, -1) < 4) add('labshop', .2, '📜 look at the blueprint', { go: 'bp' }); },
+    if (D(0, 9.4) < 2.4) add('labshop', .1, '🔴 press the button you should not press', { go: 'btn' }); if (!p.char.bobPile && D(-13.5, -18.5) < 4.4) add('labshop', .15, '💰 look in the PAY PIPE pile', { go: 'pile' }); if (D(0, 21.4) < 3) add('labshop', .2, '🕳️ climb down into the muddy hole', { go: 'hole' }); if (D(-17.5, 7) < 3.4) add('labshop', .2, '☕ touch the tiny cup', { go: 'cup' }); if (D(-28, -1) < 4) add('labshop', .2, '📜 look at the blueprint', { go: 'bp' }); },
   use(p, d) { const g = d.go, say = (s, n) => toastFor(p, s, n || 4); if (g === 'lever') this.pull(p, d.k); else if (g === 'gear') { if (this.loose) this.take(p); else { Audio_.noise(.15, 1500, 2, .2, 'bandpass', p); say('⚙️ OW! They\'re all spinning. You can\'t grab one while it turns.', 3); } } else if (g === 'slot') { if (!this.look) this.swing(p); else if (this.held) this.insert(p); else say('🕳️ A hole shaped like a GEAR. You need a gear that fits.', 3); } else if (g === 'no') { Audio_.noise(.15, 900, 1, .2, 'bandpass', p); say('🚫 BOB ONLY. It\'s locked, and there\'s no keyhole. Just 5 little lights. ...Did something just giggle?'); } else if (g === 'btn') this.press(p); else if (g === 'pile') this.loot(p); else if (g === 'hole') say('🕳️ It goes down and down into the dirt. Bob must take a LOT of baths.'); else if (g === 'cup') say('☕ It\'s still warm! And it\'s SO small. Bob must have tiny hands.'); else if (g === 'bp') say('📜 "THE ROBUSTER. TOP SECRET." Number 6 says: "Battery. Do not lick."'); }
 };
 
@@ -20473,6 +20473,739 @@ Arena.drawMap = (function (o) { return function (g, W, H, full, turning) { const
 { const u0 = Tech.update.bind(Tech); Tech.update = function (dt) { u0(dt); MiceWorld.tick(dt); MiceWorld.tub(dt); }; }
 { const i0 = Bob3.interact.bind(Bob3); Bob3.interact = function (p, add) { i0(p, add); MiceWorld.interact(p, add); }; }
 { const u0 = Bob3.use.bind(Bob3); Bob3.use = function (p, t) { if (t.kind === 'miceworld') { MiceWorld.use(p, t.data); return; } return u0(p, t); }; }
+
+/* made by tools/mkworm.py out of Pondlife's own files (wormory.js, laboratory.js, shared.js): change it there, then make it again */
+const WormArt = (() => {
+  const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k, G = {}, TEX = { detail: null, bark: null }, W = { skyCube: null }, SAVE = { stats: { portal: 3, gens: [0, 1, 2], plugDug: 1, lore: [], lorePlaced: [], loreBook: 0 }, unlocks: { species: { includes: k => k !== 'gnorw' } } }, PL = { pos: { x: 9e5, y: 0, z: 9e5 } }, GAME = { t: 0 }, CAM = { shake: 0 }, WDLG = { open: false }, LOREUI = { forming: 0, open: false }, AU = { on: false }, SPECIES = new Proxy({}, { get: () => ({ size: 1 }) }), scene = { add() { } }, SFX = { chime() { } }, LITES = [];
+  const no = () => { }, persist = no, toast = no, tone = no, noiseHit = no, sparkle = no, banner = no, dirtPuff = no, sayChain = no, wormSay = no, unlockAch = no, hurt = no, loreMigrate = no, showLore = no, openLoreBook = no, rbStatue = no, speciesOn = () => true, isBookTitle = () => false, bookPlaced = () => 0, BOOK_LORE = [1], curSp = () => ({}), rgpu = () => false; let V3, CL, SEED = 1, _e, _q, _v, _s, _m4, FROG;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function rnd() { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; }
+const rr = (a, b) => a + (b - a) * rnd();
+const mr = (a, b) => a + (b - a) * Math.random();
+function hash2(x, y) {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return lerp(lerp(a, b, u), lerp(c, d, u), v) * 2 - 1;
+}
+function setInst(mesh, i, x, y, z, ry, sx, sy, sz, rx, rz) {
+  _e.set(rx || 0, ry || 0, rz || 0); _q.setFromEuler(_e); _v.set(x, y, z); _s.set(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz);
+  _m4.compose(_v, _q, _s); mesh.setMatrixAt(i, _m4);
+}
+function inst(geo, mat, n, shadow) { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = !!shadow; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; }
+function lumpyGeo(detail, amt, seed) {
+  const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { _v.fromBufferAttribute(p, i); const n = 1 + amt * vnoise(_v.x * 1.7 + seed, _v.y * 1.7 + _v.z * 1.3 - seed); _v.multiplyScalar(n); p.setXYZ(i, _v.x, _v.y, _v.z); }
+  g.computeVertexNormals(); return g;
+}
+function segDist(px, pz, ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz;
+  let t = l > 0 ? ((px - ax) * dx + (pz - az) * dz) / l : 0; t = clamp(t, 0, 1);
+  const qx = ax + dx * t - px, qz = az + dz * t - pz;
+  return Math.sqrt(qx * qx + qz * qz);
+}
+function polyDist(px, pz, pts) { let m = 1e9; for (let i = 0; i < pts.length - 1; i++) m = Math.min(m, segDist(px, pz, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1])); return m; }
+
+  function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function canvasTex(c) { const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+  function makeFrog() { const root = new THREE.Group(), m = new THREE.Mesh(FROG.g, FROG.m); m.castShadow = true; root.add(m); return { root }; }
+  /* a lamp is only a mark here: the few real lights go to the marks closest to you (wormory.js) */
+  function PLt(c, k, d) { const o = new THREE.Object3D(); o.color = new THREE.Color(c); o.intensity = k; o.dist = d; if (d && d < 1000) LITES.push(o); return o; }
+  const HF = 301; let gF, gC; function grid() { gF = new Float32Array(HF * HF); gC = new Float32Array(HF * HF); for (let j = 0; j < HF; j++) for (let i = 0; i < HF; i++) { const s = WORMORY.sample(i - 150, j - 150); gF[j * HF + i] = s.floor; gC[j * HF + i] = s.H; } }
+  function bil(A, x, z) { x += 150; z += 150; if (!(x >= 0 && z >= 0 && x < HF - 1 && z < HF - 1)) return 0; const i = x | 0, j = z | 0, u = x - i, v = z - j, k = j * HF + i; return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + HF] * (1 - u) + A[k + HF + 1] * u) * v; }
+  const caveFloorH = (x, z) => bil(gF, x, z), caveRoom = (x, z) => bil(gC, x, z), caveCeilH = (x, z) => bil(gF, x, z) + bil(gC, x, z), buildCaveMap = L => { L.map = { img: mkCanvas(8, 8) }; };
+  /* leave out all the solid dirt nobody can ever see */ function thin(geo, N) { const ix = geo.index.array, p = geo.attributes.position, out = [], on = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) on[i] = caveRoom(p.getX(i), p.getZ(i)) > .02 ? 1 : 0; for (let i = 0; i < ix.length; i += 3) if (on[ix[i]] || on[ix[i + 1]] || on[ix[i + 2]]) out.push(ix[i], ix[i + 1], ix[i + 2]); geo.setIndex(out); }
+const WORMORY = { key: 'wormory', y0: 0, water: -999, half: 150, res: 0.9, n: 0, open: null, floor: null, ceil: null, hub: { x: 0, z: 0 }, segs: [], mound: null, light: null,
+  entry: { x: 0, z: -102 } };
+WORMORY.doors = [WORMORY.entry];
+WORMORY.paths = [
+  [[0, -96], [6, -70], [-4, -48], [0, -24], [0, 0]],
+  [[0, 0], [-30, 8], [-56, -6], [-74, -30]], [[0, 0], [32, 6], [58, -10], [76, -34]],
+  [[0, 0], [-6, 30], [8, 56], [0, 82]], [[-56, -6], [-62, 34], [-40, 60]], [[58, -10], [64, 30], [44, 62]],
+  [[-40, 60], [-14, 70], [8, 56]], [[44, 62], [20, 70]], [[-4, -48], [-36, -60]], [[-4, -48], [30, -62]],
+  [[-62, 34], [-80, 26], [-92, 20]], [[64, 30], [82, 22], [94, 16]], [[-40, 60], [-58, 80], [-70, 92]], [[44, 62], [60, 82], [72, 94]],
+  [[-38, -62], [-62, -74], [-80, -82]], [[32, -64], [58, -76], [80, -84]], [[0, 86], [16, 96], [30, 100]], [[-4, -30], [-14, -32], [-24, -30]], [[64, 30], [72, 42], [76, 46]],
+  [[-6, 30], [-21, 31]], [[32, 6], [32, 25]], [[-38, -62], [-40, -88]], [[32, -64], [40, -88]], [[-76, -34], [-92, -14]],
+  [[-98, -8], [-110, 8], [-118, 24], [-124, 34]], [[-128, 42], [-147, 42]]
+];
+WORMORY.rooms = [
+  { x: 0, z: -96, r: 9 }, { x: 0, z: 0, r: 18 }, { x: -76, z: -34, r: 13 }, { x: 78, z: -36, r: 13 }, { x: 0, z: 86, r: 16 },
+  { x: -40, z: 62, r: 11 }, { x: 46, z: 64, r: 11 }, { x: -38, z: -62, r: 10 }, { x: 32, z: -64, r: 10 },
+  { x: -92, z: 20, r: 9 }, { x: 94, z: 16, r: 9 }, { x: -70, z: 92, r: 9 }, { x: 72, z: 94, r: 9 }, { x: -80, z: -82, r: 9 }, { x: 80, z: -84, r: 9 }, { x: 30, z: 100, r: 8 }, { x: -24, z: -30, r: 7 }, { x: 80, z: 58, r: 20 },
+  { x: -32, z: 32, r: 12, name: 'temple' }, { x: 32, z: 34, r: 10, name: 'nursery' }, { x: -40, z: -96, r: 9, name: 'grotto' }, { x: 40, z: -96, r: 9, name: 'garden' }, { x: -98, z: -8, r: 8, name: 'feast' }, { x: -128, z: 42, r: 15, name: 'lab' }
+];
+WORMORY.frogHall = { x: 80, z: 58 };
+WORMORY.sample = function (x, z) {
+  let H = 0, o = 0;
+  for (const P of WORMORY.paths) { const d = polyDist(x, z, P), w = 4.2 + 1.1 * vnoise(x * 0.06 + 9, z * 0.06); if (d < w + 2) { o = Math.max(o, smooth(w + 1.5, w - 0.5, d)); if (d < w) H = Math.max(H, Math.sqrt(w * w - d * d) * 1.4 + 1.4); } }
+  for (const R of WORMORY.rooms) { const d = Math.hypot(x - R.x, z - R.z); if (d > R.r + 2) continue; o = Math.max(o, smooth(R.r + 1.5, R.r - 0.5, d)); if (d < R.r) H = Math.max(H, Math.sqrt(R.r * R.r - d * d) * 0.7 + 2.5); }
+  const floor = WORMORY.y0 + 1.6 + vnoise(x * 0.15, z * 0.15) * 0.25;
+  return { o, H, floor, ceil: floor + H, lake: 0, flood: 0 };
+};
+
+const LORE = [
+  { at: 1, title: '1' },
+  { at: 2, title: '2' },
+  { at: 3, title: '3' },
+  { at: 4, title: '4' },
+  { at: 5, title: '5' },
+  { at: 6, title: '6' },
+  { at: 7, title: '7' },
+  { at: 8, title: '8' },
+  { at: 9, title: '9' },
+  { at: 10, title: '10' },
+  { at: 11, title: '11' },
+  { at: 12, title: '12' },
+  { at: 13, title: '13' },
+  { at: 14, title: '14' },
+  { at: 15, title: '15' },
+  { at: 16, title: '16' },
+  { frog: 'qwerty', ring: 0, title: 'qwerty' },
+  { frog: 'sixseven', ring: 0, title: 'sixseven' },
+  { frog: 'cavefrog', ring: 0, title: 'cavefrog' },
+  { frog: 'fire', ring: 0, title: 'fire' },
+  { frog: 'lava', ring: 0, title: 'lava' },
+  { frog: 'bird', ring: 0, title: 'bird' },
+  { frog: 'poop', ring: 0, title: 'poop' },
+  { frog: 'insider', ring: 0, title: 'insider' },
+  { frog: 'telepath', ring: 0, title: 'telepath' },
+  { frog: 'golden', ring: 0, title: 'golden' },
+  { frog: 'green', title: 'green' },
+  { frog: 'tree', title: 'tree' },
+  { frog: 'bull', title: 'bull' },
+  { frog: 'dart', title: 'dart' },
+  { frog: 'spadefoot', title: 'spadefoot' },
+  { frog: 'glass', title: 'glass' },
+  { frog: 'redeye', title: 'redeye' },
+  { frog: 'flying', title: 'flying' },
+  { frog: 'cannibal', title: 'cannibal' },
+  { frog: 'goliath', title: 'goliath' },
+  { frog: 'tiny', title: 'tiny' },
+  { frog: 'hotspring', title: 'hotspring' },
+  { frog: 'swamp', title: 'swamp' },
+  { frog: 'desert', title: 'desert' },
+  { frog: 'wizard', title: 'wizard' },
+  { frog: 'cactus', title: 'cactus' },
+  { frog: 'storm', title: 'storm' },
+  { frog: 'ice', title: 'ice' },
+  { frog: 'glitch', title: 'glitch' },
+  { frog: 'dragon', title: 'dragon' },
+  { frog: 'alien', title: 'alien' },
+  { frog: 'dataf', title: 'dataf' },
+  { frog: 'sock', title: 'sock' },
+  { frog: 'rock', title: 'rock' },
+  { frog: 'thunder', title: 'thunder' },
+  { frog: 'kraken', title: 'kraken' },
+  { frog: 'galaxy', title: 'galaxy' },
+  { frog: 'magma', title: 'magma' },
+  { frog: 'mech', title: 'mech' },
+  { frog: 'legend', title: 'legend' },
+  { frog: 'machine', title: 'machine' },
+  { frog: 'worm', title: 'worm' },
+  { at: 0, title: '0' } ];
+const LORE_ORDER = LORE.filter(l => l.at > 0);
+
+function buildWormoryLayer() {
+  SEED = 6464; const L = WORMORY, prevCL = CL; CL = WORMORY;
+  const g = new THREE.Group(); g.visible = false; scene.add(g); L.group = g;
+  const S = L.half * 2, N = 330;
+  for (const ceiling of [false, true]) {
+    const geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(ceiling ? Math.PI / 2 : -Math.PI / 2);
+    const p = geo.attributes.position, col = [];
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), f = caveFloorH(x, z), c = caveCeilH(x, z), H = c - f, s = smooth(0, 1.5, H), shut = f + 2 * (1 - s);
+      p.setY(i, ceiling ? Math.max(c, shut) : (H < 1.5 ? shut : f));
+      const n = vnoise(x * 0.3, z * 0.3) * 0.5 + 0.5, layer = Math.sin(p.getY(i) * 3) * 0.04;
+      let r = lerp(0.36, 0.46, n) + layer, gg = lerp(0.24, 0.31, n) + layer, b = lerp(0.14, 0.18, n);
+      if (ceiling) { r *= 0.8; gg *= 0.8; b *= 0.8; }
+      col.push(r, gg, b);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); thin(geo, N);
+    g.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: TEX.detail })));
+  }
+  const spots = (want, ok) => { const out = []; for (let k = 0; k < want * 40 && out.length < want; k++) { const x = rr(-L.half + 4, L.half - 4), z = rr(-L.half + 4, L.half - 4); if (ok(x, z)) out.push([x, z]); } return out; };
+  // roots hanging from the ceiling, glowworm lights, and worms poking out of the walls
+  const rootM = new THREE.MeshStandardMaterial({ color: 0x8a6a40, roughness: 1 });
+  const rs = spots(260, (x, z) => caveRoom(x, z) > 3); const roots = inst(G.cyl, rootM, rs.length, false); g.add(roots);
+  rs.forEach(([x, z], i) => { const c = caveCeilH(x, z), Lh = rr(0.5, 2); setInst(roots, i, x, c - Lh / 2, z, 0, 0.035, Lh, 0.035, rr(-0.3, 0.3), rr(-0.3, 0.3)); });
+  const gp = []; for (const [x, z] of spots(1500, (x, z) => caveRoom(x, z) > 2.5)) gp.push(x, caveCeilH(x, z) - 0.05, z);
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); g.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffe0a0, size: 0.14, transparent: true, opacity: 0.85, depthWrite: false })));
+  L.worms = []; const wormM = new THREE.MeshStandardMaterial({ color: 0xd88a8a, roughness: 0.4 });
+  for (const [x, z] of spots(0, (x, z) => { const r = caveRoom(x, z); return r > 1.4 && r < 2.6; })) { const w = new THREE.Group(); w.position.set(x, caveFloorH(x, z) + rr(0.3, 1.5), z); g.add(w); const segs = []; for (let k = 0; k < 7; k++) { const s = new THREE.Mesh(G.sphM, wormM); s.scale.setScalar(0.1 - k * 0.008); w.add(s); segs.push(s); } L.worms.push({ segs, ph: rnd() * 6 }); }
+  // little worm archivists: wriggling about the big hall
+  L.archivists = [];
+  for (let i = 0; i < 0; i++) { const w = new THREE.Group(); g.add(w); const segs = []; for (let k = 0; k < 9; k++) { const s = new THREE.Mesh(G.sphM, wormM); s.scale.setScalar(0.16 - k * 0.01); w.add(s); segs.push(s); } L.archivists.push({ w, segs, a: rnd() * TAU, r: rr(4, 14), sp: rr(0.15, 0.3) * (rnd() < 0.5 ? 1 : -1), ph: rnd() * 6 }); }
+  // shelves of clay tablets around the great hall
+  const clay = new THREE.MeshStandardMaterial({ color: 0x8a5e3c, roughness: 0.9 }), shelfM = new THREE.MeshStandardMaterial({ color: 0x5a3a20, roughness: 0.9 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2, x = Math.cos(a) * 15, z = Math.sin(a) * 15, f = caveFloorH(x, z); const sh = new THREE.Group(); sh.position.set(x, f, z); sh.rotation.y = -a - Math.PI / 2; g.add(sh); for (let lv = 0; lv < 3; lv++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 0.5), shelfM); b.position.y = 0.4 + lv * 0.7; sh.add(b); for (let k = 0; k < 6; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.45, 0.08), clay); t.position.set(-1 + k * 0.4, 0.66 + lv * 0.7, 0); t.rotation.z = rr(-0.15, 0.15); sh.add(t); } } }
+  // mosaics set into the floor: a coiled worm under the stand, and a little one under every tablet
+  const mosaicTex = (big) => { const c = mkCanvas(1024, 1024), x = c.getContext('2d'), C = 512;
+    x.translate(C, C); x.fillStyle = '#3a2618'; x.beginPath(); x.arc(0, 0, 500, 0, TAU); x.fill();
+    // tile rings
+    const ring = (r, w, cols) => { const n = Math.floor(TAU * r / (w * 1.15)); for (let k = 0; k < n; k++) { const a = k / n * TAU; x.save(); x.rotate(a); x.fillStyle = cols[k % cols.length]; x.fillRect(r - w / 2, -w / 2, w, w * 0.9); x.restore(); } };
+    ring(478, 34, ['#c89a50', '#8a5a30']); ring(430, 22, ['#6a4428']); if (big) ring(150, 18, ['#c89a50', '#a07040', '#7a5030']);
+    // a worm curled up in a spiral
+    const pts = []; for (let t = 0; t <= 1; t += 0.004) { const a = t * TAU * (big ? 2.3 : 1.6), r = (big ? 400 : 380) - t * (big ? 220 : 250); pts.push([Math.cos(a) * r, Math.sin(a) * r, t]); }
+    for (const [px, py, t] of pts) { const w = (big ? 46 : 60) * (0.35 + 0.65 * Math.sin(Math.min(1, t * 1.15) * Math.PI) ** 0.4); x.fillStyle = Math.floor(t * 90) % 2 ? '#e0928a' : '#c8746c'; x.beginPath(); x.arc(px, py, w, 0, TAU); x.fill(); }
+    const [hx, hy] = pts[0]; x.fillStyle = '#ffd070'; x.beginPath(); x.arc(hx, hy, big ? 34 : 40, 0, TAU); x.fill(); x.fillStyle = '#2a1408'; x.beginPath(); x.arc(hx, hy, big ? 18 : 22, 0, TAU); x.fill();
+    if (big) { x.fillStyle = '#ffd070'; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; x.beginPath(); x.arc(Math.cos(a) * 455, Math.sin(a) * 455, 9, 0, TAU); x.fill(); } }
+    return canvasTex(c); };
+  const floorDisc = (cx, cz, r, tex, glow) => { const geo = new THREE.RingGeometry(0.001, r, 72, 18); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, caveFloorH(cx + p.getX(k), cz + p.getZ(k)) + 0.06); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6, metalness: 0.1, emissive: 0x402010, emissiveMap: tex, emissiveIntensity: glow || 0.35, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(cx, 0, cz); g.add(m); return m; };
+  floorDisc(0, 6, 9.5, mosaicTex(true), 0.4);
+  const smallMosaic = mosaicTex(false);
+  for (const R of WORMORY.rooms.slice(2)) { if (R.name) continue; if (R.r >= 17) continue; floorDisc(R.x, R.z, Math.min(R.r * 0.55, 5), smallMosaic, 0.3); }
+  // stone pillars carved like worm segments, around the great hall, wherever there is no tunnel behind
+  const pillarM = new THREE.MeshStandardMaterial({ color: 0x6e5c48, roughness: 0.85, map: TEX.detail }), bandM = new THREE.MeshStandardMaterial({ color: 0x8a7458, roughness: 0.7 });
+  const lampM = new THREE.MeshStandardMaterial({ color: 0xffe0a0, emissive: 0xffc060, emissiveIntensity: 1.6 });
+  const lamp = (x, y, z, sz) => { const b = new THREE.Mesh(G.sphM, lampM); b.scale.setScalar(0.16 * sz); b.position.set(x, y, z); g.add(b); const s2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffc070, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false })); s2.position.set(x, y, z); s2.scale.setScalar(2.2 * sz); g.add(s2); };
+  for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, r = 16.2, x = Math.cos(a) * r, z = 6 + Math.sin(a) * r - 6, behind = caveRoom(Math.cos(a) * 21, Math.sin(a) * 21);
+    if (behind > 1.5 || k % 2) continue; const f = caveFloorH(x, z), c = caveCeilH(x, z), h = c - f + 0.5; if (h < 3) continue;
+    const pc = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.95, h, 12), pillarM); pc.position.set(x, f + h / 2 - 0.2, z); g.add(pc); (WORMORY.obs || (WORMORY.obs = [])).push({ x, z, r: 1.0, top: f + h + 2 });
+    for (let y = 0.8; y < h - 0.5; y += 1.1) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.13, 6, 16), bandM); b.rotation.x = Math.PI / 2; b.position.set(x, f + y, z); g.add(b); }
+    lamp(x * 0.93, f + 3.2, z * 0.93, 1); }
+  buildWormoryRooms(g, lamp, spots);
+  // glowworm lanterns hanging from the tunnel ceilings
+  const strM = new THREE.MeshStandardMaterial({ color: 0x5a4028, roughness: 1 });
+  for (const P of WORMORY.paths) for (let k = 0; k < P.length - 1; k++) { const [ax, az] = P[k], [bx, bz] = P[k + 1], len = Math.hypot(bx - ax, bz - az); for (let d = 7; d < len - 4; d += 13) { const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len; if (Math.hypot(x, z - 3) < 20) continue; const c = caveCeilH(x, z), f = caveFloorH(x, z); if (c - f < 3.2) continue; const y = c - 1.3; const st = new THREE.Mesh(G.cyl, strM); st.scale.set(0.02, 1.3, 0.02); st.position.set(x, c - 0.65, z); g.add(st); lamp(x, y, z, 0.9); } }
+  // glowing mushrooms along the walls
+  { const ms = spots(700, (x, z) => { const r = caveRoom(x, z); return r > 1.2 && r < 2.2; }), stemM = new THREE.MeshStandardMaterial({ color: 0xd8d0c0, roughness: 0.8 }), capM = new THREE.MeshStandardMaterial({ color: 0x40d0c0, emissive: 0x20b0a8, emissiveIntensity: 1.1, roughness: 0.5 }), capM2 = new THREE.MeshStandardMaterial({ color: 0xc070e0, emissive: 0x9040c0, emissiveIntensity: 1.0, roughness: 0.5 });
+    const capG = new THREE.SphereGeometry(1, 10, 6, 0, TAU, 0, Math.PI / 2), half = Math.ceil(ms.length / 2);
+    const stems = inst(G.cyl, stemM, ms.length, false), capsA = inst(capG, capM, half, false), capsB = inst(capG, capM2, ms.length - half, false); g.add(stems); g.add(capsA); g.add(capsB);
+    ms.forEach(([x, z], i) => { const f = caveFloorH(x, z), s3 = rr(0.6, 1.4), h = 0.35 * s3; setInst(stems, i, x, f + h / 2, z, 0, 0.05 * s3, h, 0.05 * s3, 0, 0); setInst(i < half ? capsA : capsB, i < half ? i : i - half, x, f + h, z, 0, 0.2 * s3, 0.14 * s3, 0.2 * s3, 0, 0); });
+    stems.instanceMatrix.needsUpdate = capsA.instanceMatrix.needsUpdate = capsB.instanceMatrix.needsUpdate = true; }
+  // the lore tablets
+  const runeTex = (() => { const c = mkCanvas(128, 192), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 192); x.strokeStyle = '#ffd070'; x.lineWidth = 3; x.lineCap = 'round'; for (let r = 0; r < 7; r++) { x.beginPath(); for (let t = 0; t <= 1; t += 0.05) { const px = 14 + t * 100, py = 22 + r * 24 + Math.sin(t * 14 + r) * 4; t ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } return canvasTex(c); })();
+  const stoneM = new THREE.MeshStandardMaterial({ color: 0x5a5048, roughness: 0.8, emissiveMap: runeTex, emissive: 0xffffff, emissiveIntensity: 0.9 });
+  L.tablets = [];
+  const frogTex = (() => { const c = mkCanvas(256, 256), x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#a0ff90'; x.fillStyle = '#a0ff90'; x.lineWidth = 6; x.beginPath(); x.arc(128, 128, 112, 0, TAU); x.stroke();
+    // a little frog drawn in glowing lines
+    x.beginPath(); x.ellipse(128, 140, 46, 36, 0, 0, TAU); x.stroke(); for (const s of [-1, 1]) { x.beginPath(); x.arc(128 + s * 26, 100, 13, 0, TAU); x.stroke(); x.beginPath(); x.arc(128 + s * 26, 100, 4, 0, TAU); x.fill();
+      x.beginPath(); x.moveTo(128 + s * 40, 162); x.quadraticCurveTo(128 + s * 82, 160, 128 + s * 70, 196); x.lineTo(128 + s * 86, 204); x.stroke(); x.beginPath(); x.moveTo(128 + s * 34, 130); x.lineTo(128 + s * 66, 120); x.lineTo(128 + s * 76, 132); x.stroke(); }
+    x.beginPath(); x.arc(128, 150, 14, 0.2, Math.PI - 0.2); x.stroke(); return canvasTex(c); })();
+  const frogStoneM = new THREE.MeshStandardMaterial({ color: 0x4a6a40, roughness: 0.6, emissiveMap: frogTex, emissive: 0xffffff, emissiveIntensity: 1.0 }), frogRimM = new THREE.MeshStandardMaterial({ color: 0x3a5230, roughness: 0.7 });
+  const FH = WORMORY.frogHall, frogLore = LORE.filter(l => l.frog), door = Math.atan2(46 - FH.z, 76 - FH.x);
+  for (const lo of LORE) {
+    let x, z, rot;
+    if (lo.frog) { const ring = frogLore.filter(l => (l.ring === 0) === (lo.ring === 0)), i = ring.indexOf(lo), R0 = lo.ring === 0 ? 7.5 : 14, a = door + 0.6 + (ring.length > 1 ? i / (ring.length - 1) : 0.5) * (TAU - 1.2); x = FH.x + Math.cos(a) * R0; z = FH.z + Math.sin(a) * R0; rot = Math.atan2(FH.x - x, FH.z - z); }
+    else { const R = WORMORY.rooms[lo.at]; x = R.x + (lo.at === 0 ? 5.5 : 0); z = R.z + (lo.at === 0 ? 1 : lo.at === 1 ? -6 : 0); rot = Math.atan2(-x, -z) || 0; }
+    const f = caveFloorH(x, z);
+    let t;
+    if (lo.frog) { t = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.3, 28), [frogRimM, frogStoneM, frogRimM]); t.geometry.rotateX(Math.PI / 2); t.geometry.rotateZ(Math.PI / 2); t.position.set(x, f + 1.3, z); t.rotation.y = rot; g.add(t);
+      var base = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 0.5, 10), frogRimM); base.position.set(x, f + 0.25, z); g.add(base); }
+    else { t = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 0.35), [stoneM, stoneM, stoneM, stoneM, stoneM, stoneM]); t.position.set(x, f + 1.1, z); t.rotation.y = rot; g.add(t); }
+    if (lo.frog) {
+      // a statue of the frog on a stone plinth, just behind its tablet
+      const k = 1 + 2.6 / Math.hypot(x - FH.x, z - FH.z), sx = FH.x + (x - FH.x) * k, sz = FH.z + (z - FH.z) * k, sf = caveFloorH(sx, sz), ph = 1.7;
+      const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.95, ph, 10), new THREE.MeshStandardMaterial({ color: 0x5a5048, roughness: 0.85 })); pl.position.set(sx, sf + ph / 2, sz); g.add(pl);
+      const F = makeFrog(lo.frog, 'classic'); F.root.scale.setScalar(clamp(SPECIES[lo.frog].size, 0.55, 1.5) * 1.5); F.root.position.set(sx, sf + ph, sz); F.root.rotation.y = rot; rbStatue(F.root); g.add(F.root);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0x80ff90, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); glow.position.set(x, f + 1.4, z); glow.scale.setScalar(3.5); g.add(glow);
+      L.tablets.push({ lo, x, z, glow, t, lt: { intensity: 0 }, y0: 1.3, parts: [base, pl, F.root] });
+      continue;
+    }
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffc060, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); glow.position.set(x, f + 1.4, z); glow.scale.setScalar(4); g.add(glow);
+    const lt = PLt(0xffb060, 0.9, 14, 1.5); lt.position.set(x, f + 2.5, z); g.add(lt);
+    L.tablets.push({ lo, x, z, glow, t, lt });
+  }
+  // the reading stand in the middle of the great hall: nine empty slots in a ring, waiting for the tablets
+  { const f = caveFloorH(0, 6); const P = new THREE.Group(); P.position.set(0, f, 6); g.add(P); L.stand = P;
+    const stoneD = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.8 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.5, 0.5, 24), stoneD); base.position.y = 0.25; P.add(base);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 1.4, 14), stoneD); col.position.y = 1.2; P.add(col);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.7, 0.2, 14), stoneD); top.position.y = 2.0; P.add(top);
+    L.slots = [];
+    LORE_ORDER.forEach((lo, i) => { const a = i / LORE_ORDER.length * TAU, sl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.7, 0.12), stoneM); sl.position.set(Math.cos(a) * 2.7, 0.9, Math.sin(a) * 2.7); sl.rotation.y = -a + Math.PI / 2; P.add(sl); const ghost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.7, 0.12), new THREE.MeshBasicMaterial({ color: 0xffd070, transparent: true, opacity: 0.12, depthWrite: false })); ghost.position.copy(sl.position); ghost.rotation.copy(sl.rotation); P.add(ghost); L.slots.push({ lo, sl, ghost }); });
+    // the finished Lore Book, hidden until all nine are placed
+    const book = new THREE.Group(); book.position.y = 2.35; P.add(book); L.book = book;
+    const cover = new THREE.MeshStandardMaterial({ color: 0x6a3a1c, roughness: 0.6, emissive: 0x2a1004 }), paper = new THREE.MeshStandardMaterial({ color: 0xf0e2c0, roughness: 0.9 });
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.22, 0.8), paper); book.add(pages);
+    for (const y of [-0.13, 0.13]) { const c = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.88), cover); c.position.y = y; book.add(c); }
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.88), cover); spine.position.x = -0.6; book.add(spine);
+    const em = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 6, 16), new THREE.MeshStandardMaterial({ color: 0xffc060, emissive: 0xff9020, emissiveIntensity: 0.8, metalness: 0.6 })); em.rotation.x = Math.PI / 2; em.position.y = 0.16; book.add(em);
+    const bg = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd070, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false })); bg.scale.setScalar(3.5); book.add(bg);
+    const sl2 = PLt(0xffd090, 1.2, 16, 1.5); sl2.position.set(0, 3.5, 0); P.add(sl2);
+  }
+  { const E = L.entry, f = caveFloorH(E.x, E.z); const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, 12, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beam.position.set(E.x, f + 6, E.z); g.add(beam); }
+  { const FH = WORMORY.frogHall, f = caveFloorH(FH.x, FH.z); const lt = PLt(0xffe0a0, 1.6, 34, 1.3); lt.position.set(FH.x, f + 7, FH.z); g.add(lt);
+    const c = mkCanvas(512, 128), x = c.getContext('2d'); x.fillStyle = '#ffd070'; x.font = 'bold 64px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#000'; x.shadowBlur = 10; x.fillText('Hall of Frogs', 256, 64);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(c), transparent: true, depthWrite: false, fog: false })); sp.scale.set(8, 2, 1); sp.position.set(FH.x, f + 6.5, FH.z); g.add(sp);
+    // a big green frog statue in the middle of the hall
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 1, 14), new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.85 })); pl.position.set(FH.x, f + 0.5, FH.z); g.add(pl);
+    const F = makeFrog('green', 'classic'); F.root.scale.setScalar(2.2); F.root.position.set(FH.x, f + 1, FH.z); F.root.rotation.y = Math.atan2(76 - FH.x, 46 - FH.z); rbStatue(F.root); g.add(F.root); }
+  // the new stone the worms carve once you tell them where the Worm came from (hidden until then)
+  { const x = -9, z = 6, f = caveFloorH(x, z); const st = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.6, 0.4), new THREE.MeshStandardMaterial({ color: 0x6a5a48, roughness: 0.7, emissiveMap: runeTex, emissive: 0xfff0c0, emissiveIntensity: 1.2 })); st.position.set(x, f + 1.3, z); st.rotation.y = Math.PI / 2 - 0.3; st.visible = false; g.add(st); L.originStone = st; L.originY = f + 1.3; }
+  L.light = PLt(0xffd8a0, 1.2, 24, 1.4); g.add(L.light);
+  g.add(PLt(0xd0a070, 0x503018, 0.95));
+  buildCaveMap(WORMORY);
+  // mark the tablets and the stand on the Wormory map
+  { const c = L.map.img, x = c.getContext('2d'), N = c.width, P = (wx, wz) => [(wx + L.half) / (L.half * 2) * N, (wz + L.half) / (L.half * 2) * N];
+    for (const tb of L.tablets) { const [a, b] = P(tb.x, tb.z); x.fillStyle = '#ffd070'; x.strokeStyle = '#3a2410'; x.lineWidth = 2; x.fillRect(a - 4, b - 6, 8, 12); x.strokeRect(a - 4, b - 6, 8, 12); }
+    const [sa, sb] = P(0, 6); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(sa, sb, 6, 0, TAU); x.fill(); const [ea, eb] = P(L.entry.x, L.entry.z); x.fillStyle = '#fff0b0'; x.beginPath(); x.arc(ea, eb, 5, 0, TAU); x.fill(); }
+  CL = prevCL;
+}
+
+function roomLabel(g, x, y, z, text, col) {
+  const c = mkCanvas(512, 128), k = c.getContext('2d'); k.fillStyle = col || '#ffd070'; k.font = 'bold 56px Georgia,serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.shadowColor = '#000'; k.shadowBlur = 10; k.fillText(text, 256, 64);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(c), transparent: true, depthWrite: false, fog: false })); sp.scale.set(7, 1.75, 1); sp.position.set(x, y, z); g.add(sp); return sp;
+}
+function buildWormoryRooms(g, lamp, spots) {
+  const room = n => WORMORY.rooms.find(R => R.name === n), F = caveFloorH, C = caveCeilH;
+  WORMORY.flames = []; const OB = WORMORY.obs || (WORMORY.obs = []);
+  const flame = (x, y, z, s) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff8030, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); sp.position.set(x, y, z); sp.scale.setScalar(s); g.add(sp); WORMORY.flames.push({ sp, s, ph: rnd() * 6 }); };
+  // --- the second Temple of the Worm: black steps, obsidian pillars, fire, and the Worm coiled on top ---
+  { const R = room('temple'), f = F(R.x, R.z);
+    const blk = new THREE.MeshStandardMaterial({ color: 0x1c1816, roughness: 0.35, metalness: 0.3 }), gold = new THREE.MeshStandardMaterial({ color: 0xd8a840, roughness: 0.3, metalness: 0.8, emissive: 0x3a2000 });
+    [[6.2, 0.7], [4.8, 0.7], [3.4, 0.7]].forEach(([r, h], i) => { const st = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.2, h, 8), blk); st.position.set(R.x, f + h / 2 + i * h, R.z); g.add(st); const rim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.05, 0.06, 4, 8), gold); rim.rotation.x = Math.PI / 2; rim.rotation.z = Math.PI / 8; rim.position.set(R.x, f + (i + 1) * h, R.z); g.add(rim); });
+    WORMORY.templeF = f; OB.push({ x: R.x, z: R.z, r: 2.9, top: f + 12 });
+    const top = f + 2.1, wormM = new THREE.MeshStandardMaterial({ color: 0x3a302a, roughness: 0.5, metalness: 0.2 });
+    // the Worm, coiled up in stone, rising into a head
+    for (let k = 0; k < 46; k++) { const t = k / 45, a = t * TAU * 2.2, r = 2.4 - t * 1.6, y = top + 0.5 + t * 2.6 + (t > 0.85 ? (t - 0.85) * 8 : 0); const sg = new THREE.Mesh(G.sph, wormM); sg.scale.setScalar(0.62 - t * 0.12); sg.position.set(R.x + Math.cos(a) * r * (t > 0.85 ? 0.4 : 1), y, R.z + Math.sin(a) * r * (t > 0.85 ? 0.4 : 1)); g.add(sg);
+      if (k % 4 === 0) { const band = new THREE.Mesh(new THREE.TorusGeometry(0.5 - t * 0.1, 0.05, 4, 12), gold); band.position.copy(sg.position); band.rotation.set(Math.PI / 2, 0, a); g.add(band); } }
+    const hx = R.x + Math.cos(TAU * 2.2) * 0.8 * 0.4, hz = R.z + Math.sin(TAU * 2.2) * 0.8 * 0.4, hy = top + 0.5 + 2.6 + 1.2;
+    const head = new THREE.Mesh(G.sph, wormM); head.scale.set(0.75, 0.7, 0.75); head.position.set(hx, hy, hz); g.add(head);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.1, 6, 14), gold); mouth.position.set(hx, hy + 0.55, hz); mouth.rotation.x = Math.PI / 2; g.add(mouth);
+    const eyeM = new THREE.MeshBasicMaterial({ color: 0xff5050 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(G.sphM, eyeM); e.scale.setScalar(0.12); e.position.set(hx + s * 0.3, hy + 0.2, hz + 0.6); g.add(e); }
+    // obsidian pillars with gold bands, and fire bowls on top
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.5, x = R.x + Math.cos(a) * 9, z = R.z + Math.sin(a) * 9, ff = F(x, z), h = Math.min(5, C(x, z) - ff - 0.6); if (h < 2.5) continue;
+      const pc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, h, 8), blk); pc.position.set(x, ff + h / 2, z); g.add(pc); OB.push({ x, z, r: 0.65, top: ff + h + 2 });
+      for (const yy of [0.4, h - 0.3]) { const b = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.07, 4, 10), gold); b.rotation.x = Math.PI / 2; b.position.set(x, ff + yy, z); g.add(b); }
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.3, 0.35, 10), gold); bowl.position.set(x, ff + h + 0.15, z); g.add(bowl); flame(x, ff + h + 0.55, z, 1.4); }
+    const lt = PLt(0xff9040, 2.0, 30, 1.4); lt.position.set(R.x, f + 6, R.z); g.add(lt);
+    roomLabel(g, R.x, f + 8.2, R.z, 'Temple of the Worm', '#ff9060'); }
+  // --- the Worm Nursery: piles of pearly worm eggs and baby worms ---
+  { const R = room('nursery'), eggM = new THREE.MeshStandardMaterial({ color: 0xf8e0e8, roughness: 0.2, transparent: true, opacity: 0.75, emissive: 0x603040, emissiveIntensity: 0.6 }), babyM = new THREE.MeshStandardMaterial({ color: 0xf0a0a0, roughness: 0.4 });
+    for (let c = 0; c < 9; c++) { const a = c / 9 * TAU, d = c ? rr(3, 6.5) : 0, cx = R.x + Math.cos(a) * d, cz = R.z + Math.sin(a) * d, ff = F(cx, cz); for (let k = 0; k < 14; k++) { const e = new THREE.Mesh(G.sphM, eggM); const s2 = rr(0.18, 0.3); e.scale.set(s2, s2 * 1.2, s2); e.position.set(cx + rr(-0.6, 0.6), ff + s2 + (k > 9 ? 0.35 : 0), cz + rr(-0.6, 0.6)); g.add(e); } }
+    WORMORY.babies = []; for (let k = 0; k < 0; k++) { const w = new THREE.Group(); g.add(w); const segs = []; for (let i = 0; i < 6; i++) { const sg = new THREE.Mesh(G.sphM, babyM); sg.scale.setScalar(0.08 - i * 0.008); w.add(sg); segs.push(sg); } WORMORY.babies.push({ segs, a: rnd() * TAU, r: rr(1.5, 7.5), sp: rr(0.3, 0.7) * (rnd() < 0.5 ? 1 : -1), ph: rnd() * 6, R }); }
+    const lt = PLt(0xffa0c0, 1.3, 20, 1.5); lt.position.set(R.x, F(R.x, R.z) + 4, R.z); g.add(lt);
+    roomLabel(g, R.x, F(R.x, R.z) + 6, R.z, 'Worm Nursery', '#ffb0c8'); }
+  // --- the Glowworm Grotto: a still pool under a ceiling full of blue lights ---
+  { const R = room('grotto'), f = F(R.x, R.z);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(5, 40), new THREE.MeshStandardMaterial({ color: 0x103848, roughness: 0.05, metalness: 0.6, emissive: 0x0a3050, emissiveIntensity: 0.8 })); pool.rotation.x = -Math.PI / 2; pool.position.set(R.x, f + 0.12, R.z); g.add(pool);
+    const pp = []; for (let k = 0; k < 900; k++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * (R.r + 1), x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d; if (caveRoom(x, z) < 1) continue; const c = C(x, z); pp.push(x, c - 0.05 - rnd() * 0.2, z); const L2 = rr(0.3, 1.4); pp.push(x, c - L2, z); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); g.add(new THREE.Points(gg, new THREE.PointsMaterial({ color: 0x60e0ff, size: 0.11, transparent: true, opacity: 0.9, depthWrite: false })));
+    const lt = PLt(0x60c0ff, 1.4, 20, 1.5); lt.position.set(R.x, f + 3, R.z); g.add(lt);
+    roomLabel(g, R.x, f + 5, R.z, 'Glowworm Grotto', '#90e8ff'); }
+  // --- the Mushroom Garden: giant glowing mushrooms the worms grow for snacks ---
+  { const R = room('garden'), stemM = new THREE.MeshStandardMaterial({ color: 0xe8e0d0, roughness: 0.8 });
+    const caps = [0xff7050, 0xf0c040, 0x70e0a0, 0xc080ff].map(c2 => new THREE.MeshStandardMaterial({ color: c2, emissive: c2, emissiveIntensity: 0.45, roughness: 0.5 })), dotM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.3 });
+    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + rr(-0.2, 0.2), d = k < 3 ? rr(0, 2.5) : rr(3.5, 7), x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d, ff = F(x, z), h = Math.min(rr(1.2, 3.2), C(x, z) - ff - 1.2), cr = h * rr(0.45, 0.65); if (h < 0.8) continue;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(cr * 0.2, cr * 0.28, h, 8), stemM); st.position.set(x, ff + h / 2, z); g.add(st); OB.push({ x, z, r: cr * 0.28 + 0.1, top: ff + h + 3 });
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(cr, 14, 8, 0, TAU, 0, Math.PI / 2), caps[k % 4]); cap.scale.y = 0.6; cap.position.set(x, ff + h - 0.05, z); g.add(cap);
+      for (let j = 0; j < 5; j++) { const b = rnd() * TAU, e = rr(0.3, 0.8), dt = new THREE.Mesh(G.sphM, dotM); dt.scale.setScalar(cr * 0.09); dt.position.set(x + Math.cos(b) * cr * e * 0.9, ff + h - 0.05 + Math.sqrt(1 - e * e) * cr * 0.6, z + Math.sin(b) * cr * e * 0.9); g.add(dt); } }
+    const lt = PLt(0xffd0a0, 1.2, 18, 1.5); lt.position.set(R.x, F(R.x, R.z) + 4, R.z); g.add(lt);
+    roomLabel(g, R.x, F(R.x, R.z) + 5.5, R.z, 'Mushroom Garden', '#ffd090'); }
+  // --- the Feasting Hall: a long table set with bowls of the finest dirt ---
+  { const R = room('feast'), f = F(R.x, R.z), wood = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 0.9, map: TEX.bark }), dirt = new THREE.MeshStandardMaterial({ color: 0x3a2614, roughness: 1 }), bowlM = new THREE.MeshStandardMaterial({ color: 0xa87850, roughness: 0.7 });
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.15, 7), wood); tb.position.set(R.x, f + 0.8, R.z); g.add(tb); OB.push({ x: R.x, z: R.z, rx: 0.95, rz: 3.7, top: f + 0.86 });
+    for (const [dx, dz] of [[-0.7, -3.2], [0.7, -3.2], [-0.7, 3.2], [0.7, 3.2]]) { const lg = new THREE.Mesh(G.cyl, wood); lg.scale.set(0.08, 0.8, 0.08); lg.position.set(R.x + dx, f + 0.4, R.z + dz); g.add(lg); }
+    for (let k = 0; k < 6; k++) { const z = R.z - 2.8 + k * 1.1; for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.18, 0.18, 10), bowlM); b.position.set(R.x + s * 0.45, f + 0.96, z); g.add(b); const d = new THREE.Mesh(G.sphM, dirt); d.scale.set(0.24, 0.1, 0.24); d.position.set(R.x + s * 0.45, f + 1.05, z); g.add(d); } }
+    lamp(R.x, f + 3, R.z - 2, 1.2); lamp(R.x, f + 3, R.z + 2, 1.2);
+    roomLabel(g, R.x, f + 5, R.z, 'Feasting Hall'); }
+}
+
+function wormoryTick(dt) {
+  loreMigrate();
+  if (WORMORY.flames) for (const fl of WORMORY.flames) { const k = 1 + Math.sin(GAME.t * 9 + fl.ph) * 0.12 + Math.sin(GAME.t * 23 + fl.ph * 2) * 0.06; fl.sp.scale.set(fl.s * k, fl.s * 1.3 * k, 1); }
+  if (WORMORY.babies && !((SAVE.stats.chores || {}).lullaby >= 2)) for (const b of WORMORY.babies) { b.a += b.sp * dt * 0.3; b.segs.forEach((sg, k) => { const a = b.a - k * 0.025 * Math.sign(b.sp), wob = Math.sin(GAME.t * 7 + b.ph - k) * 0.06, x = b.R.x + Math.cos(a) * (b.r + wob), z = b.R.z + Math.sin(a) * (b.r + wob); sg.position.set(x, caveFloorH(x, z) + 0.06, z); }); }
+  const L = WORMORY, P = PL.pos, t = GAME.t;
+  for (const w of L.worms) if (Math.abs(w.segs[0].parent.position.x - P.x) < 30) w.segs.forEach((s, k) => s.position.set(Math.sin(t * 3 + w.ph + k) * 0.04 * k, Math.cos(t * 2 + w.ph + k) * 0.03 * k, (0.15 + Math.max(0, Math.sin(t * 0.7 + w.ph)) * 0.5) * (k / 6)));
+  for (const a of L.archivists) { a.a += a.sp * dt; const x = Math.cos(a.a) * a.r, z = Math.sin(a.a) * a.r; a.segs.forEach((s, k) => { const b = a.a - k * 0.02 * Math.sign(a.sp) / Math.max(a.r, 1) * 8, wob = Math.sin(t * 6 + a.ph - k * 0.8) * 0.12; const sx = Math.cos(b) * (a.r + wob), sz = Math.sin(b) * (a.r + wob); s.position.set(sx, caveFloorH(sx, sz) + 0.12, sz); }); }
+  const got = SAVE.stats.lore || [], placed = SAVE.stats.lorePlaced || [];
+  for (const tb of L.tablets) { const have = got.includes(tb.lo.title), off = tb.lo.frog && !speciesOn(tb.lo.frog); if (tb.parts) { for (const o of tb.parts) o.visible = !off; if (!off) tb.parts[2].visible = SAVE.unlocks.species.includes(tb.lo.frog); } tb.t.visible = tb.glow.visible = !have && !off; tb.lt.intensity = have ? 0 : 0.9; if (!have) { tb.glow.material.opacity = 0.55 + Math.sin(t * 2 + tb.x) * 0.2; tb.t.position.y = caveFloorH(tb.x, tb.z) + (tb.y0 || 1.1) + Math.sin(t * 1.5 + tb.x) * 0.08; } }
+  for (const s of L.slots) { const on = placed.includes(s.lo.title); if (!(LOREUI.forming > 0)) s.sl.visible = on && !SAVE.stats.loreBook; s.ghost.visible = !on; }
+  L.book.visible = !!SAVE.stats.loreBook || LOREUI.forming > 0; if (L.book.visible) { L.book.rotation.y += dt * 0.5; L.book.position.y = 2.35 + Math.sin(t * 1.4) * 0.08; }
+  // the tablets fly in and fuse into the book
+  if (LOREUI.forming > 0) { LOREUI.forming -= dt; const k = 1 - LOREUI.forming / 2.5; for (const s of L.slots) { s.sl.visible = true; s.sl.position.multiplyScalar(1 - dt * 1.4); s.sl.position.y = 0.9 + k * 1.4; s.sl.rotation.y += dt * 6; } L.book.scale.setScalar(Math.max(0.01, k)); if (Math.random() < dt * 20) sparkle(L.stand.position.clone().add(new V3(mr(-1, 1), 2.4, mr(-1, 1))), 4, 0xffd070);
+    if (LOREUI.forming <= 0) { SAVE.stats.loreBook = 1; persist(); L.book.scale.setScalar(1); L.slots.forEach((s, i) => { const a = i / L.slots.length * TAU; s.sl.position.set(Math.cos(a) * 2.7, 0.9, Math.sin(a) * 2.7); s.sl.rotation.set(0, -a + Math.PI / 2, 0); }); if (bookPlaced() >= BOOK_LORE.length) unlockAch('lorekeeper'); SFX.chime(); banner('The Lore Book!', 'Your tablets came together into one book, in order. Press L any time to read it. Bring more tablets to the stand to add pages.'); } }
+  // put the tablets you are carrying into the stand
+  if (!(LOREUI.forming > 0) && Math.hypot(P.x - L.stand.position.x, P.z - L.stand.position.z) < 4.2) {
+    const add = got.filter(k => !placed.includes(k) && isBookTitle(k));
+    if (add.length && SAVE.stats.loreBook) { SAVE.stats.lorePlaced = placed.concat(add); persist(); sparkle(L.stand.position.clone().add(new V3(0, 2.4, 0)), 20, 0xffd070); SFX.chime(); toast('The Lore Book grows ' + add.length + ' new page' + (add.length > 1 ? 's' : '') + '! ' + bookPlaced() + ' of ' + BOOK_LORE.length + ' numbered tablets. Press L to read it.'); if (bookPlaced() >= BOOK_LORE.length) unlockAch('lorekeeper'); }
+    else if (add.length) { SAVE.stats.lorePlaced = placed.concat(add); persist(); tone('sine', 220, 220, 0.4, 0.2); noiseHit(300, 0.8, 0.3, 0.3); toast('You set ' + add.length + ' tablet' + (add.length > 1 ? 's' : '') + ' into the stand. ' + bookPlaced() + ' of ' + BOOK_LORE.length + ' in place.' + (bookPlaced() < 9 ? ' Bring 9 to make the Lore Book.' : '')); }
+    if (!SAVE.stats.loreBook && bookPlaced() >= 9) { LOREUI.forming = 2.5; CAM.shake = 0.8; tone('sine', 262, 523, 2.5, 0.3); tone('sine', 330, 659, 2.5, 0.25, null, 0.3); tone('sine', 392, 784, 2.5, 0.2, null, 0.6); }
+  }
+  if (SAVE.stats.loreBook && Math.hypot(P.x - L.stand.position.x, P.z - L.stand.position.z) < 2.6 && !LOREUI.open && !LOREUI.nearBook) { LOREUI.nearBook = true; openLoreBook(0); }
+  if (Math.hypot(P.x - L.stand.position.x, P.z - L.stand.position.z) > 4) LOREUI.nearBook = false;
+  // pick up a tablet by touching it
+  if (!LOREUI.open && !(LOREUI.forming > 0)) for (const tb of L.tablets) { if (got.includes(tb.lo.title) || (tb.lo.frog && !speciesOn(tb.lo.frog))) continue; const d = Math.hypot(P.x - tb.x, P.z - tb.z); if (d < 2.4) { if (LOREUI.last !== tb) { LOREUI.last = tb; showLore(tb.lo); } } else if (LOREUI.last === tb && d > 4) LOREUI.last = null; }
+}
+
+function layerObs(obs, nx, nz, y, r) {
+  for (const o of obs) {
+    if (o.off || (o.ref && !o.ref.visible) || y > o.top) continue;
+    const dx = nx - o.x, dz = nz - o.z;
+    if (o.rx) { const d = Math.hypot(dx / (o.rx + r), dz / (o.rz + r)); if (d < 1 && d > 1e-4) { nx = o.x + dx / d; nz = o.z + dz / d; } }
+    else { const d = Math.hypot(dx, dz), m = o.r + r; if (d < m && d > 1e-4) { nx = o.x + dx / d * m; nz = o.z + dz / d * m; } }
+  }
+  return [nx, nz];
+}
+// the steps of the Wormory temple and the base of the reading stand can be stood on
+WORMORY.extraH = function (x, z) {
+  let h = -1e9; const T = WORMORY.templeR;
+  if (T) { const d = Math.hypot(x - T.x, z - T.z); if (d < 6.1) h = WORMORY.templeF + (d < 3.3 ? 2.1 : d < 4.7 ? 1.4 : 0.7); }
+  const S = WORMORY.standP; if (S && Math.hypot(x - S.x, z - S.z) < 3.3) h = Math.max(h, S.f + 0.5);
+  return h;
+};
+
+
+const PLASMA_MATS = [];
+function plasmaMat(side, rep, opacity) {
+  if (rgpu()) { const m = rgpuPlasmaMat({ side: side || THREE.FrontSide, transparent: (opacity || 1) < 1, depthWrite: (opacity || 1) >= 1 }, { t: { value: 0 }, rep: { value: new THREE.Vector2(rep ? rep[0] : 8, rep ? rep[1] : 4) }, op: { value: opacity || 1 } }); PLASMA_MATS.push(m); return m; }
+  const m = new THREE.ShaderMaterial({
+    uniforms: { t: { value: 0 }, rep: { value: new THREE.Vector2(rep ? rep[0] : 8, rep ? rep[1] : 4) }, op: { value: opacity || 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec2 vUv; uniform float t; uniform vec2 rep; uniform float op;\n' +
+      'void main(){ vec2 p = vUv * rep;\n' +
+      ' float a = sin(p.x * 0.9 + t * 3.0 + sin(p.y * 2.1 + t * 1.7) * 2.0);\n' +
+      ' float b = sin(p.y * 3.0 - t * 2.3 + sin(p.x * 0.7 - t) * 1.5);\n' +
+      ' float c = sin((p.x + p.y) * 0.5 + t * 4.0);\n' +
+      ' float v = (a + b + c) / 3.0 * 0.5 + 0.5;\n' +
+      ' vec3 col = mix(vec3(0.45, 0.04, 0.7), vec3(1.0, 0.3, 0.85), v);\n' +
+      ' col = mix(col, vec3(0.7, 0.98, 1.0), pow(v, 5.0));\n' +
+      ' gl_FragColor = vec4(col, op); }',
+    side: side || THREE.FrontSide, transparent: (opacity || 1) < 1, depthWrite: (opacity || 1) >= 1
+  });
+  PLASMA_MATS.push(m); return m;
+}
+function swirlMat() {
+  if (rgpu()) { const m = rgpuSwirlMat({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }, { t: { value: 0 }, op: { value: 0 } }); PLASMA_MATS.push(m); return m; }
+  const m = new THREE.ShaderMaterial({
+    uniforms: { t: { value: 0 }, op: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec2 vUv; uniform float t; uniform float op;\n' +
+      'void main(){ vec2 c = vUv - 0.5; float r = length(c) * 2.0; float a = atan(c.y, c.x);\n' +
+      ' float s = sin(a * 5.0 + r * 12.0 - t * 6.0) * 0.5 + 0.5;\n' +
+      ' vec3 col = mix(vec3(0.1, 0.85, 0.75), vec3(0.85, 1.0, 1.0), s);\n' +
+      ' float al = (1.0 - smoothstep(0.86, 1.0, r)) * (0.5 + 0.5 * s) * op;\n' +
+      ' gl_FragColor = vec4(col, al); }',
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+  });
+  PLASMA_MATS.push(m); return m;
+}
+function glowSprite(g, x, y, z, col, s, op) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: col, transparent: true, opacity: op || 0.7, blending: THREE.AdditiveBlending, depthWrite: false })); sp.position.set(x, y, z); sp.scale.setScalar(s); g.add(sp); return sp; }
+function textTex(lines, w, h, opts) {
+  const c = mkCanvas(w, h), x = c.getContext('2d'); opts = opts || {};
+  x.fillStyle = opts.bg || '#0a120c'; x.fillRect(0, 0, w, h);
+  if (opts.border) { x.strokeStyle = opts.border; x.lineWidth = 8; x.strokeRect(8, 8, w - 16, h - 16); }
+  x.fillStyle = opts.col || '#60ff90'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = opts.col || '#60ff90'; x.shadowBlur = 14;
+  lines.forEach((L, i) => { x.font = L[1]; x.fillText(L[0], w / 2, L[2]); });
+  return canvasTex(c);
+}
+
+/* ---------- the strange creatures in the specimen tanks ---------- */
+function labCreature(k) {
+  const g = new THREE.Group(), S = (c, e) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, emissive: e || 0x000000, emissiveIntensity: 0.6 });
+  const eye = (parent, x, y, z, s) => { const w = new THREE.Mesh(G.sphM, S(0xffffff)); w.scale.setScalar(s); w.position.set(x, y, z); parent.add(w); const p = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0x101010 })); p.scale.setScalar(s * 0.5); p.position.set(x, y, z + s * 0.6); parent.add(p); return w; };
+  if (k === 0) { // a tadpole with three eyes and a frilly tail
+    const b = new THREE.Mesh(G.sph, S(0x6a8a4a, 0x102008)); b.scale.set(0.55, 0.45, 0.6); g.add(b); for (const x of [-0.25, 0, 0.25]) eye(g, x, 0.25, 0.42, 0.13);
+    for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(G.sph, S(0x8aa860)); t.scale.set(0.05, 0.3 - i * 0.035, 0.25); t.position.set(0, 0, -0.55 - i * 0.22); g.add(t); } }
+  if (k === 1) { // a floating brain with tentacles and a glowing middle
+    const b = new THREE.Mesh(lumpyGeo(2, 0.25, 3), S(0xe0a0c0, 0x401020)); b.scale.set(0.6, 0.45, 0.55); g.add(b); const core = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0x80ffe0 })); core.scale.setScalar(0.18); core.position.y = -0.2; g.add(core);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, t = new THREE.Mesh(G.cyl, S(0xd090b0)); t.scale.set(0.04, 1.1, 0.04); t.position.set(Math.cos(a) * 0.35, -0.75, Math.sin(a) * 0.35); t.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); g.add(t); } }
+  if (k === 2) { // one giant eyeball with little fins and tiny legs
+    const e = eye(g, 0, 0, 0, 0.55); e.material.emissive.setHex(0x302020); const ir = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0xff6020 })); ir.scale.setScalar(0.3); ir.position.set(0, 0, 0.36); g.add(ir); const pu = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0x050505 })); pu.scale.setScalar(0.16); pu.position.set(0, 0, 0.5); g.add(pu);
+    for (const s of [-1, 1]) { const fn = new THREE.Mesh(G.sph, S(0xc04050)); fn.scale.set(0.35, 0.05, 0.2); fn.position.set(s * 0.6, 0, -0.1); g.add(fn); const lg = new THREE.Mesh(G.cyl, S(0xc04050)); lg.scale.set(0.04, 0.5, 0.04); lg.position.set(s * 0.2, -0.65, 0); g.add(lg); } }
+  if (k === 3) { // a spiky puffer-frog
+    const b = new THREE.Mesh(G.sph, S(0x9a7ad0, 0x200830)); b.scale.setScalar(0.6); g.add(b); const sp = S(0xf0e0ff);
+    for (let i = 0; i < 26; i++) { const u = rnd() * TAU, v = Math.acos(rr(-1, 1)), d = new V3(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)), c = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.3, 5), sp); c.position.copy(d).multiplyScalar(0.65); c.quaternion.setFromUnitVectors(new V3(0, 1, 0), d); g.add(c); }
+    eye(g, -0.25, 0.3, 0.45, 0.16); eye(g, 0.25, 0.3, 0.45, 0.16); const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.04, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x200020 })); m.position.set(0, 0, 0.58); m.rotation.z = Math.PI; g.add(m); }
+  return g;
+}
+
+function buildLab() {
+  const L = WORMORY, g = L.group, F = caveFloorH, C = caveCeilH, OB = L.obs || (L.obs = []);
+  L.templeR = L.rooms.find(r => r.name === 'temple');
+  // the reading stand in the great hall
+  L.standP = { x: 0, z: 6, f: F(0, 6) }; OB.push({ x: 0, z: 6, r: 0.85, top: L.standP.f + 2.2 });
+  // the Hall of Frogs and the lore tablets are solid too
+  const FH = L.frogHall; OB.push({ x: FH.x, z: FH.z, r: 1.9, top: F(FH.x, FH.z) + 5 });
+  for (const tb of L.tablets) {
+    if (tb.lo.frog) { const k = 1 + 2.6 / Math.hypot(tb.x - FH.x, tb.z - FH.z); OB.push({ x: FH.x + (tb.x - FH.x) * k, z: FH.z + (tb.z - FH.z) * k, r: 0.95, top: F(tb.x, tb.z) + 4 }); OB.push({ x: tb.x, z: tb.z, r: 0.5, top: F(tb.x, tb.z) + 2.3 }); }
+    else OB.push({ x: tb.x, z: tb.z, r: 0.8, top: F(tb.x, tb.z) + 2.4, ref: tb.t });
+  }
+  const R = L.rooms.find(r => r.name === 'lab'), f0 = F(R.x, R.z);
+  const LAB = L.lab = { R, gens: [], bolts: [], worms: [], ringLights: [] };
+  const metal = new THREE.MeshStandardMaterial({ color: 0x8a9298, roughness: 0.35, metalness: 0.8, envMap: W.skyCube, envMapIntensity: 0.6 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a3e44, roughness: 0.5, metalness: 0.6 });
+  const copper = new THREE.MeshStandardMaterial({ color: 0xc87840, roughness: 0.35, metalness: 0.8 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xd0f0ff, roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false });
+  // --- the portal: a huge metal ring standing on its edge, facing the west wall ---
+  const PX = R.x - 8, PZ = R.z, pf = F(PX, PZ), PY = pf + 4.9; LAB.portal = { x: PX, z: PZ, y: PY, f: pf };
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.5, 14, 56), metal); ring.position.set(PX, PY, PZ); ring.rotation.y = Math.PI / 2; g.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.14, 8, 56), copper); ring2.position.copy(ring.position); ring2.rotation.y = Math.PI / 2; g.add(ring2);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, c = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.2, 1.4), dark); c.position.set(PX, PY + Math.sin(a) * 4.2, PZ + Math.cos(a) * 4.2); c.rotation.x = -a; g.add(c); }
+  for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, l = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0x203028 })); l.scale.setScalar(0.17); l.position.set(PX + 0.55, PY + Math.sin(a) * 4.2, PZ + Math.cos(a) * 4.2); g.add(l); LAB.ringLights.push(l); }
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 7), dark); base.position.set(PX, pf + 0.45, PZ); g.add(base);
+  for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.4, 0.5), metal); leg.position.set(PX, pf + 2, PZ + s * 3.3); leg.rotation.x = s * 0.35; g.add(leg); }
+  OB.push({ x: PX, z: PZ, rx: 1.3, rz: 3.9, top: pf + 20 });
+  LAB.disc = new THREE.Mesh(new THREE.CircleGeometry(3.7, 48), swirlMat()); LAB.disc.position.set(PX, PY, PZ); LAB.disc.rotation.y = Math.PI / 2; g.add(LAB.disc);
+  LAB.discGlow = glowSprite(g, PX - 0.5, PY, PZ, 0x60ffe0, 12, 0);
+  // --- the laser (hidden until it fires) ---
+  LAB.beam = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xc8fff8, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  LAB.beam.rotation.z = Math.PI / 2; LAB.beam.position.set(PX - 7, PY, PZ); LAB.beam.visible = false; g.add(LAB.beam);
+  LAB.beam2 = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x40ffd0, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  LAB.beam2.rotation.z = Math.PI / 2; LAB.beam2.position.copy(LAB.beam.position); LAB.beam2.visible = false; g.add(LAB.beam2);
+  // --- the rock in the way, and the plasma tunnel the laser will burn ---
+  const MX = -142.2, MZ = PZ, mf = F(MX + 2, MZ); LAB.mouth = { x: MX, z: MZ, f: mf };
+  LAB.rock = new THREE.Mesh(lumpyGeo(2, 0.25, 7.7), new THREE.MeshStandardMaterial({ color: 0x5a3e28, roughness: 1, map: TEX.detail })); LAB.rock.scale.set(2.2, 5.5, 6.5); LAB.rock.position.set(MX - 1.5, mf + 3, MZ); g.add(LAB.rock);
+  LAB.rockObs = { x: MX + 0.3, z: MZ, rx: 1.2, rz: 7, top: mf + 30 }; OB.push(LAB.rockObs);
+  LAB.mouthG = new THREE.Group(); LAB.mouthG.visible = false; g.add(LAB.mouthG);
+  { const tube = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 9, 32, 1, true), plasmaMat(THREE.BackSide, [6, 3])); tube.rotation.z = Math.PI / 2; tube.position.set(MX - 4.5, mf + 3.5, MZ); LAB.mouthG.add(tube);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.35, 10, 40), plasmaMat(THREE.FrontSide, [12, 2])); lip.rotation.y = Math.PI / 2; lip.position.set(MX, mf + 3.5, MZ); LAB.mouthG.add(lip);
+    const end = new THREE.Mesh(new THREE.CircleGeometry(3.5, 32), new THREE.MeshBasicMaterial({ color: 0xffd0ff, fog: false })); end.rotation.y = Math.PI / 2; end.position.set(MX - 9, mf + 3.5, MZ); LAB.mouthG.add(end);
+    glowSprite(LAB.mouthG, MX - 1, mf + 3.5, MZ, 0xff60e0, 11, 0.6);
+    const lt = PLt(0xff50e0, 1.6, 24, 1.4); lt.position.set(MX + 1.5, mf + 3.5, MZ); LAB.mouthG.add(lt); }
+  // --- three generators, each with a switch pad and a cable to the portal ---
+  const at = (deg, r) => [R.x + Math.cos(deg * Math.PI / 180) * r, R.z + Math.sin(deg * Math.PI / 180) * r];
+  for (const [gx, gz] of [at(15, 12), at(70, 12), at(-100, 12)]) {
+    const gf = F(gx, gz), G2 = new THREE.Group(); G2.position.set(gx, gf, gz); G2.rotation.y = Math.atan2(R.x - gx, R.z - gz); g.add(G2);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 1.3), dark); body.position.y = 1.1; G2.add(body);
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshBasicMaterial({ map: textTex([['OFF', 'bold 90px monospace', 64]], 256, 128, { col: '#ff5040', border: '#603020' }) })); panel.position.set(0, 1.4, 0.66); G2.add(panel);
+    const coil = new THREE.Mesh(G.cyl, copper); coil.scale.set(0.3, 1.2, 0.3); coil.position.y = 2.8; G2.add(coil);
+    for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.42 - k * 0.04, 0.07, 6, 16), metal); t.rotation.x = Math.PI / 2; t.position.y = 2.3 + k * 0.25; G2.add(t); }
+    const lamp = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0xff3020 })); lamp.scale.setScalar(0.3); lamp.position.y = 3.6; G2.add(lamp);
+    const dir = new V3(R.x - gx, 0, R.z - gz).normalize(), px = gx + dir.x * 2.4, pz = gz + dir.z * 2.4;
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.12, 24), new THREE.MeshStandardMaterial({ color: 0x802010, emissive: 0xff3020, emissiveIntensity: 0.7 })); pad.position.set(px, F(px, pz) + 0.06, pz); g.add(pad);
+    const pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8, x = lerp(gx, PX + 1, t) + Math.sin(t * Math.PI) * (gz - PZ) * 0.15, z = lerp(gz, PZ, t) - Math.sin(t * Math.PI) * (gx - PX) * 0.15; pts.push(new V3(x, F(x, z) + 0.1, z)); }
+    const cableM = new THREE.MeshStandardMaterial({ color: 0x202428, roughness: 0.6, emissive: 0x30ffd0, emissiveIntensity: 0 });
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.1, 6), cableM));
+    OB.push({ x: gx, z: gz, r: 1.2, top: gf + 4 });
+    LAB.gens.push({ x: gx, z: gz, px, pz, pad, lamp, panel, cableM, top: new V3(gx, gf + 3.4, gz) });
+  }
+  // --- the control desk and the big red button ---
+  { const dx = at(-25, 8)[0], dz = at(-25, 8)[1], df = F(dx, dz), D = new THREE.Group(); D.position.set(dx, df, dz); D.rotation.y = Math.atan2(PX - dx, PZ - dz) + Math.PI; g.add(D);
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.1, 1.3), dark); desk.position.y = 0.55; D.add(desk);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.2), new THREE.MeshBasicMaterial({ map: textTex([['PORTAL', 'bold 70px monospace', 60], ['POWER: 3 / 3', 'bold 60px monospace', 160]], 512, 220, { col: '#60ffb0', border: '#205030' }) })); scr.position.set(0, 1.85, -0.3); scr.rotation.x = -0.15; D.add(scr); LAB.screen = scr;
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1, 0.15), metal); stand.position.set(0, 1.3, -0.4); D.add(stand);
+    OB.push({ x: dx, z: dz, r: 1.8, top: df + 1.15 });
+    const bx = dx + (R.x - dx) * 0.0 + 1.6 * Math.sign(R.x - dx || 1), bz = dz + 2.6, bf = F(bx, bz);
+    const btnBase = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.1, 0.2, 24), dark); btnBase.position.set(bx, bf + 0.1, bz); g.add(btnBase);
+    LAB.button = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.3, 24), new THREE.MeshStandardMaterial({ color: 0xc01010, emissive: 0xff1010, emissiveIntensity: 0.2, roughness: 0.3 })); LAB.button.position.set(bx, bf + 0.35, bz); g.add(LAB.button);
+    LAB.btn = { x: bx, z: bz }; }
+  const pipeM0 = new THREE.MeshStandardMaterial({ color: 0x7a8288, roughness: 0.4, metalness: 0.8 });
+  // --- specimen tanks: big glass tubes full of water, each with a strange creature floating inside ---
+  LAB.bubbles = []; LAB.tanks = [];
+  const tankGlass = new THREE.MeshStandardMaterial({ color: 0xd8fff8, roughness: 0.02, metalness: 0.1, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+  const waterM = new THREE.MeshStandardMaterial({ color: 0x30d0b0, emissive: 0x108070, emissiveIntensity: 0.9, roughness: 0.1, transparent: true, opacity: 0.38, depthWrite: false });
+  const wireM = new THREE.MeshStandardMaterial({ color: 0x202428, roughness: 0.6, emissive: 0xc060ff, emissiveIntensity: 0.5 });
+  [40, 95, 145, -145, -15].forEach((deg, ti) => {
+    const [tx, tz] = at(deg, 12), tf = F(tx, tz), T = new THREE.Group(); T.position.set(tx, tf, tz); g.add(T);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.8, 0.6, 20), dark); base.position.y = 0.3; T.add(base);
+    const glassT = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 3.4, 28, 1, true), tankGlass); glassT.position.y = 2.3; T.add(glassT);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(1.24, 1.24, 3.1, 24), waterM); water.position.y = 2.17; T.add(water);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.5, 0.5, 20), metal); cap.position.y = 4.25; T.add(cap);
+    for (const y of [0.62, 3.98]) { const rg = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.08, 6, 28), copper); rg.rotation.x = Math.PI / 2; rg.position.y = y; T.add(rg); }
+    for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.4, bar = new THREE.Mesh(G.cyl, metal); bar.scale.set(0.07, 3.4, 0.07); bar.position.set(Math.cos(a) * 1.38, 2.3, Math.sin(a) * 1.38); T.add(bar); }
+    const lamp = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: ti === 4 ? 0xffa020 : 0x40ff80 })); lamp.scale.setScalar(0.14); lamp.position.set(0, 4.6, 0); T.add(lamp);
+    glowSprite(T, 0, 2.2, 0, 0x40e0c0, 5, 0.35);
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.45), new THREE.MeshBasicMaterial({ map: textTex([[ti === 4 ? 'SPECIMEN 5: ???' : 'SPECIMEN ' + (ti + 1), 'bold 40px monospace', 40]], 320, 80, { col: ti === 4 ? '#ffb040' : '#60ffb0', border: '#204030' }) }));
+    const toC = Math.atan2(R.x - tx, R.z - tz); plate.position.set(Math.sin(toC) * 1.82, 0.32, Math.cos(toC) * 1.82); plate.rotation.y = toC; T.add(plate);
+    // the creature inside
+    const C3 = ti < 4 ? labCreature(ti) : null; if (C3) { C3.position.y = 2.2; T.add(C3); }
+    // a pipe from the wall into the top, and a glowing wire across the floor to the portal
+    const [wx, wz] = at(deg, 15.2), wy = Math.min(f0 + 7, C(wx, wz) - 0.3), pp = [new V3(wx, wy, wz), new V3(lerp(wx, tx, 0.5), wy + 0.3, lerp(wz, tz, 0.5)), new V3(tx, tf + 5.6, tz), new V3(tx, tf + 4.4, tz)];
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pp), 24, 0.24, 8), pipeM0));
+    const wp = []; for (let k = 0; k <= 8; k++) { const t2 = k / 8, x = lerp(tx, PX + 1.2, t2) + Math.sin(t2 * Math.PI) * 2, z = lerp(tz, PZ, t2) + Math.cos(t2 * Math.PI * 2) * 0.8; wp.push(new V3(x, F(x, z) + 0.12, z)); }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wp), 40, 0.09, 6), wireM));
+    for (let k = 0; k < 6; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xc0fff0, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(0.18); T.add(s); LAB.bubbles.push({ s, x: rr(-0.9, 0.9), z: rr(-0.9, 0.9), ph: rnd(), sp: rr(0.25, 0.5) }); }
+    OB.push({ x: tx, z: tz, r: 1.7, top: tf + 4.6 });
+    LAB.tanks.push({ T, x: tx, z: tz, f: tf, C: C3, glass: glassT, water, ph: rnd() * 6 });
+  });
+  LAB.wireM = wireM; if (SAVE.unlocks.species.includes('gnorw')) { LAB.tanks[4].glass.position.y = -2; LAB.tanks[4].water.visible = false; }
+  // --- make it look like a real laboratory: a metal floor, hazard stripes, screens, ceiling lights, steam ---
+  { const fc = mkCanvas(256, 256), x = fc.getContext('2d'); x.fillStyle = '#3a4248'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#22282c'; x.lineWidth = 6; for (let i = 0; i <= 256; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); } x.fillStyle = '#5a646a'; for (let i = 16; i < 256; i += 32) for (let j = 16; j < 256; j += 32) { x.beginPath(); x.arc(i, j, 3, 0, TAU); x.fill(); }
+    const ft = canvasTex(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(7, 7);
+    const geo = new THREE.RingGeometry(0.001, 14.4, 64, 12); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, F(R.x + p.getX(k), R.z + p.getZ(k)) + 0.05); geo.computeVertexNormals();
+    const fl = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.4, metalness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 })); fl.position.set(R.x, 0, R.z); g.add(fl);
+    const hz = mkCanvas(256, 32), hx = hz.getContext('2d'); hx.fillStyle = '#ffc020'; hx.fillRect(0, 0, 256, 32); hx.fillStyle = '#181818'; for (let i = -32; i < 256; i += 32) { hx.beginPath(); hx.moveTo(i, 32); hx.lineTo(i + 16, 0); hx.lineTo(i + 32, 0); hx.lineTo(i + 16, 32); hx.fill(); }
+    const ht = canvasTex(hz); ht.wrapS = THREE.RepeatWrapping; ht.repeat.set(12, 1);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.9, 48), new THREE.MeshBasicMaterial({ map: ht, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 })); ring.rotation.x = -Math.PI / 2; ring.position.set(PX, pf + 0.09, PZ); g.add(ring);
+    // big screens on the walls with wiggly readouts
+    LAB.screens = [];
+    for (const deg of [-55, 80, 120, -120]) { const [sx, sz] = at(deg, 14.2), sf = F(sx, sz), c = mkCanvas(256, 128), cx = c.getContext('2d'), tx2 = canvasTex(c); const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: tx2 })); scr.position.set(sx, sf + 3.6, sz); scr.rotation.y = Math.atan2(R.x - sx, R.z - sz); g.add(scr); const fr = new THREE.Mesh(new THREE.BoxGeometry(3.7, 2, 0.2), dark); fr.position.copy(scr.position).add(new V3(-Math.sin(scr.rotation.y) * 0.12, 0, -Math.cos(scr.rotation.y) * 0.12)); fr.rotation.y = scr.rotation.y; g.add(fr); LAB.screens.push({ c, cx, tx: tx2, k: LAB.screens.length }); }
+    // rings of light hanging from the ceiling
+    for (const [r2, h] of [[6, 9.5], [10.5, 8]]) { const lr2 = new THREE.Mesh(new THREE.TorusGeometry(r2, 0.12, 6, 64), new THREE.MeshBasicMaterial({ color: 0x9ffff0 })); lr2.rotation.x = Math.PI / 2; lr2.position.set(R.x, f0 + h, R.z); g.add(lr2); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.3, ch = new THREE.Mesh(G.cyl, dark); const top = C(R.x + Math.cos(a) * r2, R.z + Math.sin(a) * r2), len = Math.max(0.2, top - f0 - h); ch.scale.set(0.03, len, 0.03); ch.position.set(R.x + Math.cos(a) * r2, f0 + h + len / 2, R.z + Math.sin(a) * r2); g.add(ch); } }
+    // cables drooping from the ceiling
+    const cabM = new THREE.MeshStandardMaterial({ color: 0x181a1c, roughness: 0.7 });
+    for (let k = 0; k < 7; k++) { const a1 = rnd() * TAU, a2 = a1 + rr(0.6, 1.4), r1 = rr(4, 12), r3 = rr(4, 12), A = new V3(R.x + Math.cos(a1) * r1, 0, R.z + Math.sin(a1) * r1), B = new V3(R.x + Math.cos(a2) * r3, 0, R.z + Math.sin(a2) * r3); A.y = C(A.x, A.z) - 0.2; B.y = C(B.x, B.z) - 0.2; const M2 = A.clone().lerp(B, 0.5); M2.y = Math.min(A.y, B.y) - rr(1.5, 3); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([A, M2, B]), 16, 0.06, 5), cabM)); }
+    // a spinning warning light on top of the portal
+    LAB.beacon = new THREE.Group(); LAB.beacon.position.set(PX, PY + 5.1, PZ); g.add(LAB.beacon); const bm = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0xff8020 })); bm.scale.set(0.35, 0.3, 0.35); LAB.beacon.add(bm); LAB.beaconBeam = glowSprite(LAB.beacon, 0.8, 0, 0, 0xff9030, 3, 0.7);
+    // steam puffing from vents in the floor
+    LAB.steam = []; for (const [deg, vr] of [[0, 7.5], [160, 9.5], [-80, 9.5]]) { const [vx, vz] = at(deg, vr), vf = F(vx, vz); const grate = new THREE.Mesh(new THREE.CircleGeometry(0.6, 16), new THREE.MeshBasicMaterial({ color: 0x101214 })); grate.rotation.x = -Math.PI / 2; grate.position.set(vx, vf + 0.1, vz); g.add(grate); for (let k = 0; k < 5; k++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.cloud, color: 0xe8f4f4, transparent: true, opacity: 0, depthWrite: false })); g.add(s); LAB.steam.push({ s, x: vx, z: vz, f: vf, ph: k / 5 }); } } }
+  // --- pipes up the walls and around the ceiling ---
+  const pipeM = new THREE.MeshStandardMaterial({ color: 0x7a8288, roughness: 0.4, metalness: 0.8 });
+  const arc = []; for (let k = 0; k <= 40; k++) { const a = 0.35 + k / 40 * (TAU - 0.7), x = R.x + Math.cos(a + Math.PI) * 13.3, z = R.z + Math.sin(a + Math.PI) * 13.3; arc.push(new V3(x, Math.min(f0 + 6, C(x, z) - 0.6), z)); }
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arc), 120, 0.22, 8), pipeM));
+  for (const deg of []) { const [px2, pz2] = at(deg, 13.3), p = new V3(px2, Math.min(f0 + 6, C(px2, pz2) - 0.6), pz2), k = deg, h = p.y - F(p.x, p.z); const v = new THREE.Mesh(G.cyl, pipeM); v.scale.set(0.2, h, 0.2); v.position.set(p.x, F(p.x, p.z) + h / 2, p.z); g.add(v); const wh = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.06, 6, 14), new THREE.MeshStandardMaterial({ color: 0xc03020, roughness: 0.5 })); wh.position.set(p.x, F(p.x, p.z) + 1.4, p.z); wh.rotation.y = k; g.add(wh); OB.push({ x: p.x, z: p.z, r: 0.35, top: p.y + 3 }); }
+  // --- two Tesla coils that crackle with electricity ---
+  LAB.coils = [];
+  for (const [cx, cz] of [[PX + 3, PZ - 8], [PX + 3, PZ + 8]]) { const cf = F(cx, cz);
+    const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 0.8, 14), dark); b2.position.set(cx, cf + 0.4, cz); g.add(b2);
+    const col = new THREE.Mesh(G.cyl, copper); col.scale.set(0.28, 3.2, 0.28); col.position.set(cx, cf + 2.4, cz); g.add(col);
+    for (let k = 0; k < 7; k++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 16), copper); t.rotation.x = Math.PI / 2; t.position.set(cx, cf + 1.2 + k * 0.38, cz); g.add(t); }
+    const ball = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.32, 10, 24), metal); ball.rotation.x = Math.PI / 2; ball.position.set(cx, cf + 4.3, cz); g.add(ball);
+    LAB.coils.push(new V3(cx, cf + 4.5, cz)); OB.push({ x: cx, z: cz, r: 0.9, top: cf + 5 }); }
+  for (let k = 0; k < 4; k++) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(14 * 3), 3)); const ln = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: k % 2 ? 0xa0f0ff : 0xe0c0ff, transparent: true, opacity: 0.95, fog: false })); ln.frustumCulled = false; ln.visible = false; g.add(ln); LAB.bolts.push({ ln, t: 0 }); }
+  LAB.sparkLight = PLt(0xa0e0ff, 0, 18, 1.5); g.add(LAB.sparkLight);
+  // --- little worm scientists in goggles ---
+  const wormM = new THREE.MeshStandardMaterial({ color: 0xe08a90, roughness: 0.4 }), gogM = new THREE.MeshStandardMaterial({ color: 0x202020, roughness: 0.2, metalness: 0.5 }), lensM = new THREE.MeshBasicMaterial({ color: 0x80ffe0 });
+  for (let i = 0; i < 0; i++) { const w = new THREE.Group(); g.add(w); const segs = []; for (let k = 0; k < 8; k++) { const s = new THREE.Mesh(G.sphM, wormM); s.scale.setScalar(0.17 - k * 0.012); w.add(s); segs.push(s); }
+    for (const sx of [-1, 1]) { const gl = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.02, 6, 12), gogM); gl.position.set(sx * 0.07, 0.08, 0.14); segs[0].add(gl); const le = new THREE.Mesh(new THREE.CircleGeometry(0.05, 12), lensM); le.position.set(sx * 0.07, 0.08, 0.145); segs[0].add(le); }
+    LAB.worms.push({ segs, a: rnd() * TAU, r: rr(4, 9), sp: rr(0.15, 0.35) * (rnd() < 0.5 ? 1 : -1), ph: rnd() * 6 }); }
+  roomLabel(g, R.x, f0 + 9, R.z, 'Secret Laboratory', '#80ffd0');
+  const lt = PLt(0x80ffe0, 1.4, 36, 1.4); lt.position.set(R.x, f0 + 8, R.z); g.add(lt);
+  // --- the dirt plug blocking the new tunnel from the Feasting Hall ---
+  { const x = -104.6, z = 1.2, pf2 = F(x, z); LAB.plug = new THREE.Mesh(lumpyGeo(2, 0.3, 4.4), new THREE.MeshStandardMaterial({ color: 0x5a3c22, roughness: 1, map: TEX.detail })); LAB.plug.scale.set(3.6, 4, 3.6); LAB.plug.position.set(x, pf2 + 1.5, z); g.add(LAB.plug); LAB.plugObs = { x, z, r: 3.4, top: pf2 + 30 }; OB.push(LAB.plugObs); }
+  // --- the worm who shows you the way ---
+  { const G3 = new THREE.Group(); G3.visible = false; g.add(G3); const m = new THREE.MeshStandardMaterial({ color: 0xe08a90, roughness: 0.4 }), band = new THREE.MeshStandardMaterial({ color: 0xc06070, roughness: 0.4 }), segs = [];
+    for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(G.sph, i === 3 ? band : m); const r = (i === 0 ? 0.42 : 0.38) * (1 - i * 0.04); s.scale.set(r, r, r * 1.2); G3.add(s); segs.push(s); }
+    const eyeW = new THREE.MeshStandardMaterial({ color: 0xffffff }), eyeB = new THREE.MeshBasicMaterial({ color: 0x101010 });
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(G.sphM, eyeW); e.scale.setScalar(0.35); e.position.set(sx * 0.3, 0.35, 0.55); segs[0].add(e); const p = new THREE.Mesh(G.sphM, eyeB); p.scale.setScalar(0.17); p.position.set(sx * 0.3, 0.37, 0.82); segs[0].add(p); const gl = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.07, 6, 14), gogM); gl.position.set(sx * 0.3, 0.35, 0.7); segs[0].add(gl); }
+    const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTex([['!', 'bold 110px sans-serif', 64]], 128, 128, { bg: 'rgba(0,0,0,0)', col: '#ffd040' }), transparent: true, depthWrite: false })); mark.scale.setScalar(1.3); G3.add(mark);
+    LAB.guide = { g: G3, segs, mark, trail: [], pos: new V3(), route: [], i: 0, mode: 'off' }; }
+}
+
+/* ---------- life in the lab: the guide worm, the generators, the portal and the laser ---------- */
+function guideTick(dt) {
+  const Gd = WORMORY.lab.guide, LAB = WORMORY.lab, P = PL.pos; if (Gd.mode === 'off') { Gd.g.visible = false; return; }
+  Gd.g.visible = true; const t = GAME.t;
+  let speed = 0;
+  if (Gd.mode === 'come') speed = 11;
+  else if (Gd.mode === 'lead') { const dP = Math.hypot(P.x - Gd.pos.x, P.z - Gd.pos.z); speed = dP > 11 ? 0 : dP > 7 ? 2.5 : 5; if (dP > 11 && GAME.t - (Gd.waitToast || -99) > 8) { Gd.waitToast = GAME.t; toast('The Worm is waiting for you. Follow the worm with the "!"', 'quiet'); } }
+  else if (Gd.mode === 'dig') { Gd.digT -= dt; const k = clamp(Gd.digT / 2.5, 0, 1); LAB.plug.scale.set(3.6 * k, 4 * k, 3.6 * k); if (Math.random() < dt * 20) dirtPuff(LAB.plug.position.x + mr(-2, 2), LAB.plug.position.y + mr(-1, 1), LAB.plug.position.z + mr(-2, 2), 0x6a4a2a); if (Math.random() < dt * 6) noiseHit(300, 1, 0.15, 0.15, LAB.plug.position.clone()); CAM.shake = Math.max(CAM.shake, 0.2);
+    if (Gd.digT <= 0) { LAB.plug.visible = false; LAB.plugObs.off = true; SAVE.stats.plugDug = 1; persist(); Gd.mode = 'lead'; toast('The worms dug a brand new tunnel!', 'guide'); } }
+  else if (Gd.mode === 'wait') { if (Math.hypot(P.x - Gd.pos.x, P.z - Gd.pos.z) < 9 && !WDLG.open) { Gd.mode = 'idle'; labWelcome(); } }
+  if (speed > 0 && Gd.i < Gd.route.length) {
+    const w = Gd.route[Gd.i], dx = w.x - Gd.pos.x, dz = w.z - Gd.pos.z, d = Math.hypot(dx, dz);
+    if (d < 0.6) { Gd.i++;
+      if (Gd.mode === 'lead' && !SAVE.stats.plugDug && Math.hypot(w.x + 98, w.z + 8) < 2) { Gd.mode = 'dig'; Gd.digT = 2.5; toast('The worms are digging!', 'quiet'); }
+      if (Gd.i >= Gd.route.length) { if (Gd.mode === 'come') { Gd.mode = 'lead'; const R = LAB.R; Gd.route = wormoryRoute(Gd.pos.x, Gd.pos.z, R.x, R.z).concat([{ x: R.x + 3, z: R.z - 3 }]); Gd.i = 0; wormSay('There you are! Follow me. Stay close, the tunnels are twisty.'); } else if (Gd.mode === 'lead') Gd.mode = 'wait'; } }
+    else { const st = Math.min(d, speed * dt); Gd.pos.x += dx / d * st; Gd.pos.z += dz / d * st; Gd.heading = Math.atan2(dx, dz); }
+  }
+  // the body follows the head along its trail
+  const hy = caveFloorH(Gd.pos.x, Gd.pos.z);
+  Gd.trail.unshift({ x: Gd.pos.x, z: Gd.pos.z }); if (Gd.trail.length > 200) Gd.trail.length = 200;
+  let acc = 0, ti = 0;
+  Gd.segs.forEach((s, i) => { const want = i * 0.55; while (ti < Gd.trail.length - 1 && acc < want) { acc += Math.hypot(Gd.trail[ti].x - Gd.trail[ti + 1].x, Gd.trail[ti].z - Gd.trail[ti + 1].z); ti++; } const p = Gd.trail[Math.min(ti, Gd.trail.length - 1)]; s.position.set(p.x, caveFloorH(p.x, p.z) + 0.4 + Math.sin(t * 6 - i * 0.7) * 0.05, p.z); });
+  Gd.segs[0].rotation.y = Gd.heading || 0; Gd.mark.position.set(Gd.pos.x, hy + 2 + Math.sin(t * 3) * 0.15, Gd.pos.z);
+}
+function labWelcome() {
+  sayChain([
+    'This is our secret laboratory! Watch your step, some of these test tubes are very bubbly.',
+    'And that is our portal. We built it to open a way through the edge of the world. It is finished... except it has no power.',
+    'There are three generators. Step on the red pad in front of each one to switch it on. Then we stomp on the big red button and see what happens!'
+  ], () => { SAVE.stats.portal = 2; persist(); toast('Switch on the 3 generators: step on the red pads.', 'guide'); });
+}
+function labTick(dt) {
+  const L = WORMORY, LAB = L.lab; if (!LAB) return; const P = PL.pos, t = GAME.t, st = SAVE.stats.portal || 0, gens = SAVE.stats.gens || (SAVE.stats.gens = []);
+  // world state from the save
+  LAB.plug.visible = !SAVE.stats.plugDug || (LAB.guide.mode === 'dig'); LAB.plugObs.off = !!SAVE.stats.plugDug;
+  if (SAVE.stats.plugDug && LAB.guide.mode !== 'dig') LAB.plug.visible = false;
+  const open = st >= 3; LAB.rock.visible = !open || (LAB.fireT > 0 && LAB.fireT < 6.5); LAB.rockObs.off = open; LAB.mouthG.visible = open && !(LAB.fireT > 0 && LAB.fireT < 6.5);
+  LAB.gens.forEach((G5, i) => { const on = gens.includes(i) || st >= 3; G5.lamp.material.color.setHex(on ? 0x40ff80 : 0xff3020); G5.pad.material.emissive.setHex(on ? 0x40ff80 : 0xff3020); G5.pad.material.color.setHex(on ? 0x105020 : 0x802010); G5.cableM.emissiveIntensity = on ? 0.6 + Math.sin(t * 8 - i) * 0.3 : 0;
+    if (!G5.panelOn && on) { G5.panelOn = true; G5.panel.material.map = textTex([['ON', 'bold 90px monospace', 64]], 256, 128, { col: '#40ff80', border: '#205030' }); G5.panel.material.needsUpdate = true; } });
+  // stepping on the generator pads
+  if (st === 1 && LAB.guide.mode === 'off' && !WDLG.open) { const Gd = LAB.guide, E = WORMORY.entry; Gd.mode = 'come'; Gd.pos.set(E.x, 0, E.z + 4); Gd.trail = []; Gd.route = wormoryRoute(E.x, E.z + 4, P.x, P.z).concat([{ x: P.x, z: P.z }]); Gd.i = 0; }
+  if (st === 2) for (let i = 0; i < 3; i++) { const G5 = LAB.gens[i]; if (!gens.includes(i) && Math.hypot(P.x - G5.px, P.z - G5.pz) < 1.1) { gens.push(i); persist(); SFX.chime(); tone('sawtooth', 60, 120, 1.2, 0.12); sparkle(G5.top.clone(), 20, 0x80ffe0); CAM.shake = 0.3;
+    LAB.screen.material.map = textTex([['PORTAL', 'bold 70px monospace', 60], ['POWER: ' + gens.length + ' / 3', 'bold 60px monospace', 160]], 512, 220, { col: '#60ffb0', border: '#205030' }); LAB.screen.material.needsUpdate = true;
+    if (gens.length < 3) toast('Generator ' + gens.length + ' of 3 is humming!', 'guide'); else wormSay('All three generators are running! Now stomp on the big red button! Everybody stand back from the portal...'); } }
+  LAB.button.material.emissiveIntensity = st === 2 && gens.length >= 3 ? 0.6 + Math.sin(t * 6) * 0.4 : 0.15;
+  if (st === 2 && gens.length >= 3 && !(LAB.fireT > 0) && Math.hypot(P.x - LAB.btn.x, P.z - LAB.btn.z) < 1.2) { LAB.fireT = 0.001; LAB.button.position.y -= 0.15; tone('square', 200, 100, 0.2, 0.1); }
+  // the portal powering up, and the laser
+  const pw = st >= 3 ? 1 : LAB.fireT > 0 ? clamp(LAB.fireT / 2.5, 0, 1) : gens.length / 3 * 0.35;
+  LAB.ringLights.forEach((l, i) => l.material.color.setHex(i / LAB.ringLights.length < pw ? 0x60ffd0 : 0x203028));
+  LAB.disc.material.uniforms.op.value = st >= 3 ? 0.85 : LAB.fireT > 0 ? clamp(LAB.fireT / 2.5, 0, 1) * 0.9 : 0; LAB.discGlow.material.opacity = LAB.disc.material.uniforms.op.value * 0.5;
+  if (LAB.fireT > 0) {
+    const T = LAB.fireT += dt;
+    if (T < 2.5) { CAM.shake = Math.max(CAM.shake, T * 0.12); if (Math.random() < dt * 8) tone('sine', 100 + T * 200, 200 + T * 300, 0.3, 0.05); }
+    const firing = T > 2.5 && T < 6.5; LAB.beam.visible = LAB.beam2.visible = firing;
+    if (firing) { LAB.beam.material.opacity = 0.7 + Math.random() * 0.3; LAB.beam2.material.opacity = 0.25 + Math.random() * 0.2; CAM.shake = 0.9; const k = clamp((T - 3) / 3, 0, 1); LAB.rock.scale.set(2.2 * (1 - k), 5.5 * (1 - k * 0.5), 6.5 * (1 - k * 0.5)); if (Math.random() < dt * 25) sparkle(new V3(LAB.mouth.x + mr(-1, 1), LAB.mouth.f + 3.5 + mr(-3, 3), LAB.mouth.z + mr(-3, 3)), 6, Math.random() < 0.5 ? 0xff60e0 : 0xc0fff8); if (Math.random() < dt * 10) noiseHit(200 + Math.random() * 400, 0.7, 0.3, 0.25); if (!LAB.zapped) { LAB.zapped = true; tone('sawtooth', 900, 120, 4, 0.18); tone('square', 60, 40, 4, 0.12); } if (Math.hypot(P.x - LAB.beam.position.x, P.z - LAB.beam.position.z) < 6 && P.x < LAB.portal.x - 0.5) { PL.pos.x = LAB.portal.x + 2.5; toast('Whoa! Not in front of the laser!', 'quiet'); } }
+    if (T >= 6.5 && st < 3) { SAVE.stats.portal = 3; persist(); unlockAch('portal'); SFX.chime(); LAB.rock.scale.set(2.2, 5.5, 6.5); banner('The Portal Works!', 'The laser burned a tunnel straight through the edge of the world!'); }
+    if (T >= 8.5) { LAB.fireT = 0; LAB.button.position.y += 0.15;
+      sayChain(['WE DID IT! The laser dug a tunnel right through the edge of the world! Hooray! Hooray for frogs! Hooray for worms!',
+        'Hmm. Oh no. Look at the walls of the tunnel. The laser turned them into plasma. Worms cannot touch plasma, and frogs cannot either. It burns!',
+        'We need something that can touch plasma without getting hurt... Wait. The oldest worms tell a story about a thing that fell out of the sky a long, long time ago and crashed in the Underground. It was made of metal, with strange green lights.',
+        'Maybe whatever is inside it can help us. We put a green "!" on your Underground map where it crashed. Good luck, frog!'], () => toast('Find the crashed UFO in the Underground. Look for the green "!" on your map (Tab).', 'guide')); }
+  }
+  // the plasma tunnel: only something that can touch plasma may go in
+  if (open && !(LAB.fireT > 0) && P.x < LAB.mouth.x + 1.2 && Math.abs(P.z - LAB.mouth.z) < 3.6) {
+    if (curSp().plasmaproof) { Place.enter('rift', 'the portal in the lab'); return; }
+    PL.pos.x = LAB.mouth.x + 3; hurt(12, 'The plasma', new V3(6, 3, 0)); if (GAME.t - (LAB.ouchT || -99) > 3) { LAB.ouchT = GAME.t; toast(SAVE.unlocks.species.includes('robo') ? 'Ouch! The plasma burns! Become Ro-Bo Frog (Tab, Frog & pond) to go through.' : 'Ouch! The plasma burns! Frogs cannot touch plasma. Something in the crashed UFO might help.', 'guide'); }
+  }
+  // lab life: bubbles, sparks, little scientists
+  for (const b of LAB.bubbles) { b.ph = (b.ph + dt * b.sp) % 1; b.s.position.set(b.x * (1 - b.ph * 0.3), 0.8 + b.ph * 2.8, b.z * (1 - b.ph * 0.3)); b.s.material.opacity = 0.9 * (1 - b.ph); }
+  for (const tk of LAB.tanks) if (tk.C) { tk.C.position.y = 2.2 + Math.sin(t * 0.9 + tk.ph) * 0.25; tk.C.rotation.y += dt * 0.3; tk.C.rotation.z = Math.sin(t * 0.7 + tk.ph) * 0.15; }
+  LAB.wireM.emissiveIntensity = 0.35 + Math.sin(t * 3) * 0.25 + (st >= 3 ? 0.4 : 0);
+  if (LAB.beacon) { LAB.beacon.rotation.y += dt * (st >= 2 ? 5 : 1.2); LAB.beaconBeam.material.opacity = st >= 2 ? 0.8 : 0.3; }
+  for (const sm of LAB.steam) { sm.ph = (sm.ph + dt * 0.35) % 1; const on = Math.sin(t * 0.5 + sm.x) > -0.2; sm.s.position.set(sm.x + sm.ph * 0.6, sm.f + 0.3 + sm.ph * 4, sm.z); sm.s.scale.setScalar(0.6 + sm.ph * 2.2); sm.s.material.opacity = on ? 0.4 * (1 - sm.ph) : 0; }
+  LAB.scrT = (LAB.scrT || 0) - dt; if (LAB.scrT <= 0) { LAB.scrT = 0.15; for (const S2 of LAB.screens) { const x = S2.cx; x.fillStyle = '#04140e'; x.fillRect(0, 0, 256, 128); x.strokeStyle = '#1a4030'; x.lineWidth = 1; for (let i = 0; i < 256; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 128); x.stroke(); } x.strokeStyle = ['#40ffb0', '#ff60e0', '#60c0ff', '#ffd040'][S2.k]; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 256; i += 4) { const v = 64 + Math.sin(i * 0.05 + t * (2 + S2.k)) * 30 * Math.sin(t * 0.7 + S2.k) + Math.sin(i * 0.21 + t * 5) * 8; i ? x.lineTo(i, v) : x.moveTo(i, v); } x.stroke(); x.fillStyle = x.strokeStyle; x.font = 'bold 18px monospace'; x.fillText(['PORTAL', 'SPECIMENS', 'PLASMA', 'WORM POWER'][S2.k] + ' ' + Math.floor(50 + Math.sin(t + S2.k) * 49) + '%', 10, 22); S2.tx.needsUpdate = true; } }
+  const charge = st >= 3 ? 1 : gens.length / 3, rate = 1.5 + charge * 6 + (LAB.fireT > 0 ? 12 : 0); let lit = 0;
+  for (const B of LAB.bolts) { B.t -= dt; if (B.t <= 0) { B.t = 0.06 + Math.random() * 0.08; B.ln.visible = Math.random() < rate * 0.06; if (B.ln.visible) { const a = LAB.coils[Math.random() < 0.5 ? 0 : 1], bp = Math.random() < 0.5 ? LAB.coils[a === LAB.coils[0] ? 1 : 0] : Math.random() < 0.5 ? new V3(LAB.portal.x, LAB.portal.y + mr(-3, 3), LAB.portal.z + mr(-3, 3)) : a.clone().add(new V3(mr(-3, 3), mr(1, 3), mr(-3, 3))); const arr = B.ln.geometry.attributes.position.array; for (let k = 0; k < 14; k++) { const s = k / 13, j = Math.sin(s * Math.PI) * 0.7; arr[k * 3] = lerp(a.x, bp.x, s) + mr(-j, j); arr[k * 3 + 1] = lerp(a.y, bp.y, s) + mr(-j, j); arr[k * 3 + 2] = lerp(a.z, bp.z, s) + mr(-j, j); } B.ln.geometry.attributes.position.needsUpdate = true; if (AU.ok && Math.hypot(P.x - a.x, P.z - a.z) < 20 && Math.random() < 0.4) noiseHit(2500 + Math.random() * 2000, 2, 0.06, 0.04, a); } } if (B.ln.visible) lit++; }
+  LAB.sparkLight.position.copy(LAB.coils[0]).lerp(LAB.coils[1], 0.5); LAB.sparkLight.intensity = lit ? 1.2 + Math.random() : 0;
+  for (const w of LAB.worms) { w.a += w.sp * dt; w.segs.forEach((s, k) => { const b = w.a - k * 0.03 * Math.sign(w.sp), wob = Math.sin(t * 6 + w.ph - k * 0.8) * 0.1, x = LAB.R.x + 2 + Math.cos(b) * (w.r + wob), z = LAB.R.z + Math.sin(b) * (w.r + wob); s.position.set(x, caveFloorH(x, z) + 0.15, z); }); w.segs[0].rotation.y = w.a + (w.sp > 0 ? 0 : Math.PI); }
+  guideTick(dt);
+}
+
+
+function rbqHole(A, M) { const lump = (W.lump = W.lump || new THREE.MeshStandardMaterial({ color: 0x5a3e28, roughness: 1, map: TEX.detail })), hole = new THREE.Mesh(new THREE.CircleGeometry(1.75, 32), new THREE.MeshBasicMaterial({ color: 0x0c0804 })); hole.position.set(0, 1.55, 0.1); A.add(hole); for (let i = 0; i < 17; i++) { const q = -0.35 + i / 16 * (Math.PI + 0.7), m = new THREE.Mesh(G.sphM, lump), s = 0.36 + (i * 7 % 5) * 0.05; m.scale.set(s, s * 0.9, s); m.position.set(Math.cos(q) * 1.85, 1.55 + Math.sin(q) * 1.85, 0.15); A.add(m); } const wd = M ? M.wood : new THREE.MeshStandardMaterial({ color: 0x8a6438, roughness: 0.9, map: TEX.bark }); for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.3, 0.3), wd); p.position.set(s * 1.5, 1.65, 0.45); p.rotation.z = s * 0.05; p.castShadow = true; A.add(p); } const b = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.32, 0.34), wd); b.position.set(0, 3.3, 0.45); b.rotation.z = 0.02; b.castShadow = true; A.add(b); const lamp = new THREE.Mesh(G.sphM, new THREE.MeshBasicMaterial({ color: 0xffe0a0 })); lamp.scale.setScalar(0.13); lamp.position.set(0, 2.9, 0.5); A.add(lamp); glowSprite(A, 0, 2.7, 0.5, 0xffc070, 2.6, 0.55); }
+
+  function build() { V3 = THREE.Vector3; _e = new THREE.Euler(); _q = new THREE.Quaternion(); _v = new THREE.Vector3(); _s = new THREE.Vector3(); _m4 = new THREE.Matrix4(); G.sph = new THREE.SphereGeometry(1, 18, 12); G.sphM = new THREE.SphereGeometry(1, 12, 9); G.cyl = new THREE.CylinderGeometry(1, 1, 1, 14);
+    { const c = mkCanvas(64, 64), x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.35, 'rgba(255,255,255,.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); TEX.glow = canvasTex(c); TEX.cloud = TEX.glow; }
+    { const F = PondFrog.make({ color: 0x7a7a70, belly: 0x7a7a70, spot: 0x7a7a70, eye: 0x7a7a70, throat: 0x7a7a70, mid: 0x7a7a70, web: 0x7a7a70, tym: 0x7a7a70 }); PondFrog.pose(F, { fold: 0, crouch: .3 }); F.root.updateMatrixWorld(true); const ps = [], ns = []; F.root.traverse(o => { if (!o.isMesh || o.visible === false) return; const q = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(o.matrixWorld); for (const v of q.attributes.position.array) ps.push(v); for (const v of q.attributes.normal.array) ns.push(v); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(ns, 3)); FROG = { g, m: new THREE.MeshStandardMaterial({ color: 0x8a8678, roughness: .8 }) }; }
+    grid(); CL = WORMORY; buildWormoryLayer(); const g = WORMORY.group; g.visible = true; buildLab(); { const a = -37 * Math.PI / 180, R = WORMORY.lab.R, A = new THREE.Group(), x = R.x + Math.cos(a) * 14.1, z = R.z + Math.sin(a) * 14.1; A.position.set(x, caveFloorH(x - Math.cos(a) * 2, z - Math.sin(a) * 2), z); A.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); g.add(A); rbqHole(A); const p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .7), new THREE.MeshBasicMaterial({ map: LabArt.plate('LAB OF BOB (SECRET)', 512, 138, 58) })); p.position.set(0, 3.75, .7); A.add(p); WORMORY.hole = { x: x - Math.cos(a) * 1.4, z: z - Math.sin(a) * 1.4, a }; }
+    return { g, L: WORMORY, LITES, floor: caveFloorH, room: caveRoom, ceil: caveCeilH, extra: WORMORY.extraH, tick(t, dt) { GAME.t = t; for (const m of PLASMA_MATS) m.uniforms.t.value = t; wormoryTick(dt); labTick(dt); } }; }
+  return { build };
+})();
+
+/* ======================= 🪱 DOWN THE HOLE IN BOB'S LAB: THE WORMORY =======================
+   The muddy hole in Bob's own lab goes to the Secret Laboratory, and from there you can walk through the whole Wormory from Pondlife.
+   You can't climb out to the pond world, and the plasma hole melts you. The worms always hide: the army dude never sees them.
+   ========================================================================== */
+const Wormory = {
+  X: 20500, A: null, inn: false, inside(x, z) { return x > 20340 && x < 20660 && z > -160 && z < 160; },
+  build() { if (this.A) return; const A = this.A = WormArt.build(), g = this.g = A.g; g.position.x = this.X; g.traverse(o => { const c = o.geometry && o.geometry.attributes && o.geometry.attributes.color; if (c && !c.done) { c.done = 1; const q = new THREE.Color(); for (let i = 0; i < c.count; i++) { q.setRGB(c.getX(i), c.getY(i), c.getZ(i)); q.convertSRGBToLinear(); c.setXYZ(i, q.r, q.g, q.b); } } }); LabShop.paint(g); R.scene.add(g); this.lts = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffffff, 0, 30, 1.3); g.add(l); return l; }); g.updateMatrixWorld(true); const own = new Set(), LB = A.L.lab; for (const q of A.L.tablets) for (const o of [q.t, q.glow, ...(q.parts || [])]) own.add(o); for (const o of [LB.rock, LB.mouthG, LB.plug, LB.beam, LB.beam2, LB.guide.g, A.L.originStone, ...LB.bolts.map(b => b.ln)]) own.add(o); /* (those turn themselves on and off) */ this.near = g.children.filter(o => !own.has(o) && !o.isInstancedMesh && !o.isLight && !(o.geometry && o.geometry.attributes.position.count > 20000) && !o.isPoints).map(o => ({ o, x: o.position.x, z: o.position.z })).filter(q => q.x || q.z); const v = new THREE.Vector3(); this.marks = A.LITES.map(l => { l.getWorldPosition(v); return { l, x: v.x - this.X, y: v.y, z: v.z }; }); this.pud = []; },
+  /* ---------- the caves are solid ---------- */
+  gy(x, z) { return Math.max(this.A.floor(x, z), this.A.extra(x, z)); },
+  keep(e) { const A = this.A, need = Math.max(1.5, (e.h || 1) + .45), r = (e.r || .3) + .15; let x = e.x - this.X, z = e.z, hit = null; for (const o of A.L.obs) { if (o.off || (o.ref && !o.ref.visible) || e.y > o.top - .1) continue; const dx = x - o.x, dz = z - o.z; if (o.rx) { const a = o.rx + r, b = o.rz + r; if (Math.abs(dx) < a && Math.abs(dz) < b) { if (a - Math.abs(dx) < b - Math.abs(dz)) { const s = Math.sign(dx) || 1; x = o.x + s * a; hit = [s, 0]; } else { const s = Math.sign(dz) || 1; z = o.z + s * b; hit = [0, s]; } } } else { const d = Math.hypot(dx, dz) || .01, m = o.r + r; if (d < m) { x = o.x + dx / d * m; z = o.z + dz / d * m; hit = [dx / d, dz / d]; } } }
+    for (let i = 0; i < 14 && A.room(x, z) < need; i++) { const q = .7, gx = A.room(x + q, z) - A.room(x - q, z), gz = A.room(x, z + q) - A.room(x, z - q), l = Math.hypot(gx, gz); if (l < 1e-4) { const s = e.wmS; if (s) { x = s[0]; z = s[1]; } break; } x += gx / l * .12; z += gz / l * .12; hit = [gx / l, gz / l]; } if (A.room(x, z) >= need - .05) e.wmS = [x, z]; else if (e.wmS) { x = e.wmS[0]; z = e.wmS[1]; } e.x = this.X + x; e.z = z; const c = A.ceil(x, z) - (e.h || 1) - .1; if (e.y > c && c > this.gy(x, z)) { e.y = c; if (e.vy > 0) e.vy = 0; } return hit; },
+  ray(ox, oy, oz, dx, dy, dz, mx) { const A = this.A, x0 = ox - this.X; for (let t = 0; t < mx; t += .3) { const x = x0 + dx * t, y = oy + dy * t, z = oz + dz * t; if (A.room(x, z) < .8 || y < this.gy(x, z) || y > A.ceil(x, z) - .15) return { t: Math.max(0, t - .3), kind: 'box' }; } return { t: mx, kind: 'none' }; },
+  /* ---------- going in and out ---------- */
+  enter(p) { this.build(); const H = this.A.L.hole, R = this.A.L.lab.R; this.put(p, H.x - Math.cos(H.a) * 1.2, H.z - Math.sin(H.a) * 1.2, Math.atan2(-(R.x - 6 - H.x), -(R.z - H.z))); Audio_.noise(.7, 300, .8, .4, 'lowpass', p); Audio_.tone(500, 120, .7, .16, 'sine', p); const c = p.char; if (!c.wormory) { c.wormory = 1; save(); banner('🕳️ THE WORMORY', 4); toastFor(p, '🗣 "Whoa! Bob has a HUGE basement!"', 4); } else toastFor(p, '🗣 "Hello? Bob? Are you down here?"', 3); },
+  put(p, x, z, yaw) { p.x = this.X + x; p.z = z; p.y = this.gy(x, z) + .05; p.vx = p.vy = p.vz = 0; p.wmS = [x, z]; if (yaw != null) p.yaw = yaw; p.pitch = 0; },
+  leave(p) { p.x = LabShop.X; p.z = 19.4; p.y = .05; p.vx = p.vy = p.vz = 0; p.yaw = 0; Audio_.noise(.6, 300, .8, .35, 'lowpass', p); },
+  giggle(x, z) { const at = { x: this.X + x, y: 2, z }; for (let i = 0; i < 5; i++) setTimeout(() => Audio_.tone(1500 + i % 2 * 350, 1900, .06, .06, 'sine', at), i * 75); },
+  /* ---------- the plasma ---------- */
+  melt(p) { p.meltT = 2.8; p.vx = p.vz = 0; Audio_.noise(2.2, 1800, .7, .35, 'highpass', p); Audio_.tone(700, 60, 2.2, .22, 'sawtooth', p); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 10), new THREE.MeshStandardMaterial({ color: 0x1c4a0c, roughness: .12, metalness: .1, transparent: true })); m.position.set(p.x - this.X, this.gy(p.x - this.X, p.z) + .04, p.z); this.g.add(m); this.pud.push({ m, t: 0 }); toastFor(p, '🫠 TSSSSSSSS! YOU\'RE MELTING!', 2.6); },
+  melted(p) { const n = p.char.melts = (p.char.melts || 0) + 1; save(); const H = this.A.L.hole; this.put(p, H.x - Math.cos(H.a) * 1.2, H.z - Math.sin(H.a) * 1.2); p.invuln = 3; p.hp = p.maxHp; toastFor(p, n === 1 ? '🫠 You melted. Plastic and plasma don\'t mix!' : ['🫠 You melted AGAIN.', '🫠 You are a puddle for the ' + n + 'th time.', '🫠 Still plastic. Still melts.'][n % 3], 4); },
+  update(dt) { const p = Players.list.find(q => q.char && !q.ai && this.inside(q.x, q.z)), t = World.t; this.inn = !!p; if (!p) { if (this.g) this.g.visible = false; return; } this.build(); this.g.visible = true; const A = this.A, x = p.x - this.X, z = p.z; p.awayHint = true; A.tick(t, dt); A.L.lab.disc.material.uniforms.op.value = .42; A.L.lab.discGlow.material.opacity = .12;
+    if ((this.vT = (this.vT || 0) - dt) <= 0) { this.vT = .35; for (const q of this.near) q.o.visible = Math.hypot(q.x - x, q.z - z) < 64; this.pick = this.marks.map(m => ({ m, d: Math.hypot(m.x - x, m.z - z) - (m.l.intensity > 0 ? 0 : 999) * -1 })).sort((a, b) => a.d - b.d).slice(0, 4).map(q => q.m); }
+    this.lts.forEach((l, i) => { const m = this.pick[i]; if (!m || m.l.intensity <= 0) { l.intensity = 0; return; } l.position.set(m.x, m.y, m.z); l.color.copy(m.l.color); l.distance = m.l.dist * 1.5; l.intensity += (Math.min(1.5, m.l.intensity) - l.intensity) * Math.min(1, dt * 5); });
+    /* somebody is always just around the corner */ if ((this.dT = (this.dT == null ? 5 : this.dT) - dt) <= 0) { this.dT = rand(6, 13); for (let i = 0; i < 12; i++) { const a = rand(0, 6.28), r = rand(9, 15), a2 = x + Math.cos(a) * r, b2 = z + Math.sin(a) * r; if (A.room(a2, b2) < 2) continue; FX.puff({ x: this.X + a2, y: A.floor(a2, b2) + .15, z: b2 }, 7, FX.mats.dust, 1.8, .16, .7, 1.2); this.giggle(a2, b2); break; } }
+    for (const q of Players.list) { if (!q.char) continue; if (q.meltT > 0) { q.meltT -= dt; q.vx = q.vz = q.vy = 0; q.invuln = Math.max(q.invuln || 0, 1); const k = clamp(1 - (q.meltT - .5) / 2.2, 0, 1); q.meltK = k; if (Math.random() < dt * 14) FX.puff({ x: q.x + rand(-.4, .4), y: q.y + rand(0, 1), z: q.z + rand(-.4, .4) }, 1, FX.mats.smoke || FX.mats.dust, .7, .2, 1, 1.6); if (q.meltT <= 0) { q.meltT = 0; q.meltK = null; this.melted(q); } } else if (this.inside(q.x, q.z)) { const M = A.L.lab.mouth; if (q.x - this.X < M.x + 1.4 && Math.abs(q.z - M.z) < 4.2) this.melt(q); } }
+    this.pud = this.pud.filter(u => { u.t += dt; { const k = .1 + 1.15 * Math.min(1, u.t / 2.4); u.m.scale.set(k, .09, k * .85); } u.m.material.opacity = clamp((14 - u.t) / 4, 0, 1) * .95; if (u.t < 14) return true; this.g.remove(u.m); return false; });
+    if (this.climb > 0) { this.climb -= dt; } },
+  /* the dude himself gets shorter and wider while he melts */
+  squash() { for (const p of Players.list) { if (!p.rig) continue; const g = p.rig.group; if (p.meltK != null) { g.scale.set(1 + p.meltK * .9, Math.max(.04, 1 - p.meltK), 1 + p.meltK * .9); p.meltS = 1; } else if (p.meltS) { g.scale.set(1, 1, 1); p.meltS = 0; } } },
+  sky() { if (!this.inn) return; const p = Players.list[0], R0 = this.A.L.lab.R, k = clamp(1 - (Math.hypot(p.x - this.X - R0.x, p.z - R0.z) - 13) / 6, 0, 1), f = R.scene.fog, a = this._a || (this._a = new THREE.Color(0x1c120a)), b = this._b || (this._b = new THREE.Color(0x14201e)); f.near = 18; f.far = 66; f.color.copy(a).lerp(b, k); R.scene.background.copy(f.color); R.hemi.intensity = lerp(.85, .7, k); R.hemi.color.setHex(k > .5 ? 0xc8f0e8 : 0xf6dcb8); R.sun.intensity = .16; R.sun.color.setHex(0xffe0b8); if (R.fill) R.fill.intensity = .08; },
+  interact(p, add) { if (!p.char || !this.inn || !this.inside(p.x, p.z) || p.meltT > 0) return; const A = this.A, x = p.x - this.X, D = (a, b) => Math.hypot(x - a, p.z - b), H = A.L.hole, E = A.L.entry; if (D(H.x, H.z) < 2.6) add('wormory', .1, '🕳️ climb back up to Bob\'s lab', { go: 'out' }); if (D(E.x, E.z) < 4) add('wormory', .15, '☀️ climb up into the light', { go: 'up' }); for (const t of A.L.tablets) if (t.t.visible && D(t.x, t.z) < 2.6) { add('wormory', .3, '📜 read the stone', { go: 'read', frog: !!t.lo.frog, n: t.x }); break; } const F = A.L.rooms.find(r => r.name === 'feast'); if (D(F.x, F.z) < 5.4) add('wormory', .3, '🥣 taste the soup', { go: 'soup' }); const N = A.L.rooms.find(r => r.name === 'nursery'); if (D(N.x, N.z) < 7) add('wormory', .5, '🥚 look at the little pearls', { go: 'egg' }); },
+  use(p, d) { const g = d.go, say = (s, n) => toastFor(p, s, n || 4); if (g === 'out') this.leave(p); else if (g === 'up') { p.vy = 9; p.onGround = false; Audio_.noise(.5, 500, .8, .3, 'bandpass', p); FX.puff({ x: p.x, y: p.y + 2.4, z: p.z }, 14, FX.mats.dust, 3, .2, .9, .5); say(['🪨 The dirt is way too slippery. You slide right back down!', '☀️ You can see trees up there... and they are GIGANTIC. You slide back down.', '🪨 Nope. You can\'t climb out this way.'][(this.un = (this.un || 0) + 1) % 3]); } else if (g === 'read') say(d.frog ? ['🐸 It\'s a picture of a frog. Bob really likes frogs.', '🐸 Another frog! How many frogs does Bob KNOW?', '🐸 There\'s squiggly writing under the frog. You can\'t read it.'][Math.abs(d.n | 0) % 3] : ['📜 It\'s all squiggles. Bob has TERRIBLE handwriting.', '📜 Squiggle, squiggle, squiggle, dot. You can\'t read it.', '📜 The letters glow, but they\'re only wiggly lines.'][Math.abs(d.n | 0) % 3]); else if (g === 'soup') { Audio_.play('splash', p); say('🥣 BLEH! It\'s DIRT! Bob eats DIRT?!'); } else if (g === 'egg') say('🥚 Hundreds of soft shiny pearls. Bob must be RICH.'); }
+};
+{ const I = (x, z) => x > 20000 && Wormory.A && Wormory.inside(x, z);
+  { const o = World.ground; World.ground = function (x, z, y, n) { return I(x, z) ? { h: Wormory.gy(x - Wormory.X, z), slip: 0, plat: null } : o.call(this, x, z, y, n); }; }
+  { const o = World.baseFloor; World.baseFloor = function (x, z) { return I(x, z) ? Wormory.gy(x - Wormory.X, z) : o.call(this, x, z); }; }
+  { const o = World.water; World.water = function (x, z, y) { return I(x, z) ? -Infinity : o.call(this, x, z, y); }; }
+  { const o = World.keepInTub; World.keepInTub = function (e) { if (I(e.x, e.z)) { Wormory.keep(e); return; } return o.call(this, e); }; }
+  { const o = World.pushOut; World.pushOut = function (e, s) { if (!I(e.x, e.z)) return o.call(this, e, s); const r = { hit: false, climb: false, nx: 0, nz: 0, top: 0 }, h = Wormory.keep(e); if (h) { r.hit = true; r.nx = h[0]; r.nz = h[1]; } return r; }; }
+  { const o = World.ray; World.ray = function (ox, oy, oz, dx, dy, dz, mx, w) { return I(ox, oz) ? Wormory.ray(ox, oy, oz, dx, dy, dz, mx) : o.call(this, ox, oy, oz, dx, dy, dz, mx, w); }; } }
+{ const u0 = Tech.update.bind(Tech); Tech.update = function (dt) { u0(dt); Wormory.update(dt); }; }
+{ const i0 = Bob3.interact.bind(Bob3); Bob3.interact = function (p, add) { i0(p, add); Wormory.interact(p, add); }; }
+{ const u0 = Bob3.use.bind(Bob3); Bob3.use = function (p, t) { if (t.kind === 'wormory') { Wormory.use(p, t.data); return; } return u0(p, t); }; }
+{ const b0 = BobDoor.use; BobDoor.use = function (p, d) { if (d.go === 'hole') { Wormory.enter(p); return; } return b0.call(this, p, d); }; }
 
 /* ======================= 🫧🫧🫧 MORE THAN ONE GOLEM =======================
    You can have up to 19 Soap Golems at once. Press V (with the Golem trap picked) to build another one; once you have 19,
@@ -21886,7 +22619,7 @@ const Game = {
     if (night) { R.scene.fog.near = 25; R.scene.fog.far = 150; R.scene.fog.color.setHex(0x060a16); R.scene.background.setHex(0x060a16); R.hemi.intensity = .12; R.hemi.color.setHex(0x8fa6ff); R.sun.intensity = .28; R.sun.color.setHex(0x9fb4ff); if (R.fill) R.fill.intensity = .03; }
     else { R.scene.fog.near = tunnel ? 10 : 160; R.scene.fog.far = tunnel ? 70 : 520; R.scene.fog.color.setHex(tunnel ? 0x10140c : 0xb9c4c9); R.scene.background.setHex(tunnel ? 0x10140c : 0xb9c4c9); R.hemi.intensity = tunnel ? .25 : .75; R.hemi.color.setHex(0xf2f6ff); R.sun.intensity = tunnel ? 0 : 1.55; R.sun.color.setHex(0xfff4e0); if (R.fill) R.fill.intensity = .45; }
     if (Arena.cur && !night) { R.scene.fog.color.setHex(0x2e3a40); R.scene.background.setHex(0x2e3a40); R.hemi.intensity = .45; R.sun.intensity = 1.25; if (R.fill) R.fill.intensity = .15; if (!Nuke.cloud) R.renderer.toneMappingExposure = .9; }
-    PooDim.sky(); PooKing.sky(); Castle.sky(); LabShop.sky(); MiceWorld.sky();
+    PooDim.sky(); PooKing.sky(); Castle.sky(); LabShop.sky(); MiceWorld.sky(); Wormory.sky(); Wormory.squash();
     if (!this.playing) {
       const t = performance.now() / 1000 * .06, cam = R.menuCam; cam.aspect = W / H; cam.updateProjectionMatrix();
       cam.position.set(Math.sin(t) * 75 + 10, 48 + Math.sin(t * 1.7) * 8, -94 + Math.cos(t) * 55 + 40); cam.lookAt(5, 6, -94);
