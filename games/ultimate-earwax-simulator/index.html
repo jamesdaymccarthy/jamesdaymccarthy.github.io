@@ -185,7 +185,7 @@ input[type=range]{width:100%;accent-color:var(--wax)}
   </div>
 </div>
 
-<div id="winCard" class="panel" hidden><h2>You win!</h2><p>You absorbed the Clockwork Elf and became a new universe.</p><div class="title-actions" style="justify-content:center"><button class="btn primary" type="button" id="winTitle">Back to the title</button></div></div>
+<div id="winCard" class="panel" hidden><h2>You win!</h2><p>You absorbed the Clockwork Elf and became a new universe.</p><div class="title-actions" style="justify-content:center"><button class="btn primary" type="button" id="winKeep" hidden>Keep rolling together</button><button class="btn" type="button" id="winTitle">Back to the title</button></div></div>
 
 <div id="title" class="overlay" hidden>
   <div class="title-wrap">
@@ -1258,9 +1258,9 @@ class EarStage extends Stage{
   }
   startPos(R){const C=this.canal;return C.wallPoint(this.spawnS,C.floorTheta(this.spawnS),R*1.02,new V3());}
   startYaw(){const f=this.canal.frameAt(this.spawnS,newFrame());return Math.atan2(f.T.x,f.T.z);}
-  setupView(){FRAME.fixed=true;FRAME.scale=1;FRAME.origin.set(0,0,0);renderer.setClearColor(0x000000,1);scene.background=new THREE.Color(0x0b0403);scene.fog=new THREE.FogExp2(0x1d0907,.03);camera.near=.015;camera.far=400;camera.updateProjectionMatrix();audio.setBed('ear');renderer.toneMappingExposure=1.15;}
+  setupView(){FRAME.fixed=true;FRAME.scale=1;FRAME.origin.set(0,0,0);renderer.setClearColor(0x000000,1);scene.background=new THREE.Color(0x0b0403);scene.fog=new THREE.FogExp2(0x1d0907,.03);camera.near=.015;camera.far=400;camera.updateProjectionMatrix();audio.setBed('ear');renderer.toneMappingExposure=.82;}
   buildLights(){
-    const hemi=new THREE.HemisphereLight(0xffcdb8,0x2a0a07,.42);this.lights.add(hemi);this.hemi=hemi;
+    const hemi=new THREE.HemisphereLight(0xffb8a0,0x2a0805,.3);this.lights.add(hemi);this.hemi=hemi;
     this.lamp=new THREE.PointLight(0xffc49a,1.1,26,1.6);this.lights.add(this.lamp);
     const ks=this.keySpot=new THREE.SpotLight(0xfff1e3,2.4,36,.85,.65,1.2);ks.castShadow=true;ks.shadow.bias=-.0004;ks.shadow.normalBias=.02;ks.shadow.camera.near=.1;ks.shadow.camera.far=36;ks.shadow.mapSize.set(Q().shadowSize,Q().shadowSize);this.lights.add(ks);this.lights.add(ks.target);
     const dl=this.daylight=new THREE.SpotLight(0xdfe8ff,3.2,80,.9,.7,1.1);this.lights.add(dl);this.lights.add(dl.target);
@@ -1277,7 +1277,7 @@ class EarStage extends Stage{
         const ex=f.N.x*c+f.B.x*sn,ey=f.N.y*c+f.B.y*sn,ez=f.N.z*c+f.B.z*sn;
         pos[k*3]=f.P.x+ex*R;pos[k*3+1]=f.P.y+ey*R;pos[k*3+2]=f.P.z+ez*R;
         const sp=C.surface(s,th),o=sp.outer;
-        let cr=lerp(.86,.84,o),cg=lerp(.46,.58,o),cb=lerp(.45,.50,o);
+        let cr=lerp(.80,.82,o),cg=lerp(.36,.48,o),cb=lerp(.36,.40,o);
         const fold=R/base-1,shade=1-clamp(fold*2.4,-.16,.55);
         const st=clamp((n(s*.3+7,c*2,sn*2)-.22)*3,0,1)*o*.55;cr=lerp(cr,.80,st);cg=lerp(cg,.56,st);cb=lerp(cb,.22,st);
         const ves=(1-smooth(0,.04,Math.abs(n(s*.25+3,c*2.5,sn*2.5))))*(1-o)*.45;cr=lerp(cr,.72,ves);cg=lerp(cg,.22,ves);cb=lerp(cb,.24,ves);
@@ -1293,7 +1293,7 @@ class EarStage extends Stage{
     geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setAttribute('aWet',new THREE.BufferAttribute(wet,1));geo.setAttribute('aS',new THREE.BufferAttribute(aS,1));
     geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
     const nr=geo.attributes.normal.array;for(let i=0;i<=S;i++){const a=i*(A+1),b=a+A;for(let t=0;t<3;t++){const v=(nr[a*3+t]+nr[b*3+t])/2;nr[a*3+t]=nr[b*3+t]=v;}}
-    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0,normalMap:SKIN_TEX,normalScale:new THREE.Vector2(.85,.85)});
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0,normalMap:SKIN_TEX,normalScale:new THREE.Vector2(.38,.38)});
     mat.onBeforeCompile=sh=>{
       Object.assign(sh.uniforms,{uTime:CU.uTime,uVib:CU.uVib,uVibK:CU.uVibK,uVibW:CU.uVibW,uViz:CU.uViz,uFlex:CU.uFlex,uFlexS:CU.uFlexS});
       sh.vertexShader='attribute float aWet;\nattribute float aS;\nvarying float vWet;\nvarying float vS;\nuniform float uTime;\nuniform float uVib;\nuniform float uVibK;\nuniform float uVibW;\nuniform float uFlex;\nuniform float uFlexS;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -1771,7 +1771,7 @@ class RoomStage extends Stage{
     const ceil=new THREE.PointLight(0xffe3bd,o.ceil??.5,0);ceil.position.set(0,this.H-20,0);this.root.add(ceil);
     this.envTex=envFromPainter((g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fbf6ee');gr.addColorStop(.5,o.envWall||'#d9c8b4');gr.addColorStop(1,o.envFloor||'#6a4a34');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.fillRect(w*.42,h*.2,w*.16,h*.25);g.fillStyle='#bfe0ff';g.fillRect(w*.43,h*.21,w*.14,h*.23);});
   }
-  setupView(){FRAME.fixed=false;scene.background=null;renderer.setClearColor(0x000000,1);scene.fog=null;scene.environment=this.envTex;camera.near=.03;camera.far=8e4;camera.updateProjectionMatrix();audio.setBed('room');renderer.toneMappingExposure=1.05;}
+  setupView(){FRAME.fixed=false;scene.background=null;renderer.setClearColor(0x000000,1);scene.fog=null;scene.environment=this.envTex;camera.near=.03;camera.far=8e4;camera.updateProjectionMatrix();audio.setBed('room');renderer.toneMappingExposure=.84;}
   outsideView(){
     const sky=skyDome({top:0x4f86d1,horizon:0xcfe2f2,bottom:0x8aa070,sun:new V3(.3,.7,.6).normalize(),haze:.5});this.bg.add(sky);
   }
@@ -1790,7 +1790,7 @@ class BedroomStage extends RoomStage{
   constructor(ctx){
     super('bedroom',ctx);this.hx=200;this.hz=225;this.H=260;this.start=new V3(62,0,-38);this.spread=26;this.nearD=1.5;this.bossName='the boy';this.exitLabel='The door is open. Roll out of the bedroom';
     this.feet=[];this.gainBoost=2.2;const r=this.rng,E=(...a)=>this.put(...a);
-    this.roomShell({floor:SURF.carpet,floorCol:0x8a8f9c,wall:SURF.paint,wallCol:0xd9e4ea,holes:[{side:'S',a:-70,b:70,y0:90,y1:210},{side:'W',a:110,b:200,y0:0,y1:205}]});
+    this.roomShell({floor:SURF.carpet,floorCol:0x5f6a86,wall:SURF.paint,wallCol:0xd9e4ea,holes:[{side:'S',a:-70,b:70,y0:90,y1:210},{side:'W',a:110,b:200,y0:0,y1:205}]});
     this.windowFrame('S',-70,70,90,210);
     // rug
     const rug=new Kit();rug.add(primCyl(95,95,1,48),0xb5523a,SURF.carpet,[0,.5,-40]);rug.add(primTorus(88,1.4,64,6),0xe8c37a,SURF.fabricM,[0,1,-40],[0,0,0],[1,.6,1]);this.root.add(this.mesh(rug.geometry()));
@@ -1851,7 +1851,7 @@ class BedroomStage extends RoomStage{
     this.swarm('crumb',null,Math.round(1100*sq),{rmin:.03,rmax:.13,name:'crumb',where:W,weight:10});const Wn=(sz,r)=>{const d=.05+Math.pow(r(),.9)*(sz*260+1.5),a=r()*TAU;return new V3(this.start.x+Math.cos(a)*d,0,this.start.z+Math.sin(a)*d);};this.swarm('crumb',null,Math.round(900*sq),{rmin:.004,rmax:.026,name:'tiny crumb',where:Wn,weight:6});this.swarm('crystal',null,Math.round(300*sq),{rmin:.004,rmax:.02,name:'sugar grain',where:Wn,weight:3});
     this.swarm('glitter',null,Math.round(110*sq),{rmin:.035,rmax:.08,name:'glitter',where:W,flat:true,lift:.1,weight:4});
     this.swarm('sand',null,Math.round(140*sq),{rmin:.02,rmax:.06,name:'sand grain',where:W,weight:4});
-    this.roomLights({sunDir:new V3(.25,.75,.75).normalize(),hemi:.55,sun:1.15,ceil:.42});
+    this.roomLights({sunDir:new V3(.25,.75,.75).normalize(),hemi:.5,sun:1.05,ceil:.38});
     this.tvLight=new THREE.PointLight(0x9fb8ff,.35,0);this.tvLight.position.set(0,90,-170);this.root.add(this.tvLight);
     this.outsideView();this.outsideScenery();
     this.threshold=ctx.threshold;
@@ -2090,7 +2090,7 @@ class OutdoorStage extends Stage{
     this.bg.add(skyDome(Object.assign({sun:this.sunDir,haze:.45},this.sky)));
     this.envTex=envFromPainter((g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5a8fd6');gr.addColorStop(.48,'#dbe8f2');gr.addColorStop(.52,'#8a9a7a');gr.addColorStop(1,'#4a5a3a');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#fffbe8';g.beginPath();g.arc(w*.3,h*.2,10,0,TAU);g.fill();});
   }
-  setupView(){FRAME.fixed=false;scene.background=null;renderer.setClearColor(0x000000,1);scene.environment=this.envTex;scene.fog=this.fogDen?new THREE.FogExp2(this.fogCol,this.fogDen):null;camera.near=.03;camera.far=8e4;camera.updateProjectionMatrix();audio.setBed(this.bed||'outdoor');renderer.toneMappingExposure=1.05;}
+  setupView(){FRAME.fixed=false;scene.background=null;renderer.setClearColor(0x000000,1);scene.environment=this.envTex;scene.fog=this.fogDen?new THREE.FogExp2(this.fogCol,this.fogDen):null;camera.near=.03;camera.far=8e4;camera.updateProjectionMatrix();audio.setBed(this.bed||'outdoor');renderer.toneMappingExposure=.9;}
   frameFog(){if(scene.fog)scene.fog.density=this.fogDen/FRAME.scale;}
   boundsCollide(p,R,out){const b=this.bounds;if(!b)return;if(p.x<b[0]+R)out.push({kind:'wall',n:new V3(1,0,0),pen:b[0]+R-p.x,point:new V3(b[0],p.y,p.z)});if(p.x>b[1]-R)out.push({kind:'wall',n:new V3(-1,0,0),pen:p.x-(b[1]-R),point:new V3(b[1],p.y,p.z)});if(p.z<b[2]+R)out.push({kind:'wall',n:new V3(0,0,1),pen:b[2]+R-p.z,point:new V3(p.x,p.y,b[2])});if(p.z>b[3]-R)out.push({kind:'wall',n:new V3(0,0,-1),pen:p.z-(b[3]-R),point:new V3(p.x,p.y,b[3])});}
   collide(p,R,out){super.collide(p,R,out);this.boundsCollide(p,R,out);}
@@ -2315,7 +2315,13 @@ class PlanetStage extends CosmicStage{
     // surface features, smaller ones near where you land
     const surf=(r_,sz,o={})=>{const d=(o.near??.3)+Math.pow(r_(),o.pw||.75)*(sz*(o.spread||15)+(o.add||2.5));const th=Math.min(d/Rp,Math.PI*.98);const t=randUnit(new V3(),r_);t.addScaledVector(this.dir0,-t.dot(this.dir0)).normalize();return this.dir0.clone().multiplyScalar(Math.cos(th)).addScaledVector(t,Math.sin(th)).normalize();};
     const onSurf=(key,build,dir,s,name,o={})=>{const g=this.G(key,build);const m=this.mesh(g);m.castShadow=true;m.receiveShadow=true;m.position.copy(dir).multiplyScalar(Rp+(o.lift||0));m.quaternion.setFromUnitVectors(UP,dir);_q.setFromAxisAngle(UP,r()*TAU);m.quaternion.multiply(_q);m.scale.setScalar(s);this.root.add(m);return this.eats.add(m,Object.assign({name,fill:.4},o));};
-    const town=(k,n,h,spread,colr)=>{for(let i=0;i<n;i++){const a=r()*TAU,d=Math.pow(r(),.6)*spread,w=.02+r()*.04,hh=h*(.3+r());k.add(primBox(w,hh,w,.002),pick(colr,r),SURF.windows,[Math.cos(a)*d,hh/2,Math.sin(a)*d]);}k.add(primCyl(spread*1.1,spread*1.1,.004,24),0x6a6a62,SURF.speck,[0,.002,0]);return k;};
+    const town=(k,n,h,spread,colr)=>{const roofs=[0x9a3a2a,0x6a3a2a,0x4a4a52,0x7a5a3a];const tall=h>.05;
+      for(let i=0;i<n;i++){const a=r()*TAU,d=Math.pow(r(),.6)*spread,w=.02+r()*.04,hh=h*(.3+r()),x=Math.cos(a)*d,z=Math.sin(a)*d,ry=r()*Math.PI;
+        k.add(primBox(w,hh,w*(.7+r()*.5),.002),pick(colr,r),tall&&hh>h*.6?SURF.windows:SURF.paint,[x,hh/2,z],[0,ry,0]);
+        if(!tall||hh<h*.6)k.add(primCyl(0,w*.78,w*.45,4),pick(roofs,r),SURF.shingle,[x,hh+w*.22,z],[0,ry+Math.PI/4,0]);
+        if(r()<.35)k.add(primSphere(w*.5,8,6),pick([0x3f7a35,0x4c8a3c,0x2f6a2f],r),SURF.leaf,[x+w,w*.4,z+w*.6]);}
+      for(let i=0;i<3;i++){const a=r()*Math.PI;k.add(primBox(spread*2,.0015,.008),0x4a4a4e,SURF.asphalt,[0,.001,0],[0,a,0]);}
+      return k;};
     const forest=(k,n,spread)=>{for(let i=0;i<n;i++){const a=r()*TAU,d=Math.pow(r(),.5)*spread,h=.012+r()*.02;k.add(primCyl(0,h*.4,h,6),pick([0x2f5a34,0x3a6a30,0x2a4a2a],r),SURF.leaf,[Math.cos(a)*d,h/2,Math.sin(a)*d]);}return k;};
     const mountain=(k,h,snow=true)=>{k.add(primRock(1,2,Math.floor(r()*999),.35),0x7a6e62,SURF.speck,[0,0,0],[0,0,0],[h*1.8,h,h*1.8]);if(snow)k.add(primRock(1,1,Math.floor(r()*999),.25),0xf2f4f8,SURF.speck,[0,h*.72,0],[0,0,0],[h*.7,h*.3,h*.7]);return k;};
     const VAR=6;
@@ -2752,6 +2758,8 @@ const ELF={
     5:['Please. I am just a little elf made of clocks and colours. I would not even be filling.','Every time you come back, I hear you ticking louder than me.'],
     6:['Mercy! Mercy, please! I will give you anything! Infinite snacks! A nicer ear! Two ears!','...You are going to eat me, aren\'t you.']},
   mercyAgain:['You came back. I thought... I thought you had decided to spare me.','Please. I am begging you.'],
+  mercyTwice:['Again you came. And again you rolled right past me.','Why? You could swallow me in a single gulp.','...Are you being kind to me? Nobody is ever kind to the Clockwork Elf.'],
+  friend:['Three times. Three times you could have eaten me, and three times you let me keep ticking.','I have watched a trillion trillion universes, and not one of them was ever kind to me. Until a little ball of earwax.','I do not want to be eaten. But I would like, very much, to come with you.','May I? I can be very small when I want to be. I will not be any trouble. Mostly.','...Tick, tock, friend.'],
 };
 
 /* ============================== game state ============================== */
@@ -2854,7 +2862,8 @@ function toWhite(){
   if(s.won)evt=null;
   else if(s.justTrans){s.justTrans=false;if(s.tier>=4){s.endStep=1;evt={kind:'end',step:1};}else{s.arr=1;evt={kind:'promise',tier:s.tier};}}
   else if(s.tier<4){s.arr++;const need=s.tier===0?2:1;if(s.arr===need)evt={kind:'promise',tier:s.tier};else if(s.arr>need)evt={kind:'transcend',tier:s.tier};}
-  else{s.endStep=Math.min(3,s.endStep+1);evt={kind:s.endStep>=3?'mercy':'end',step:s.endStep};}
+  else if(s.peace)evt=null;
+  else{s.endStep=Math.min(3,s.endStep+1);evt={kind:s.endStep>=3?((s.spares||0)>=3?'friend':'mercy'):'end',step:s.endStep};}
   G.whiteEvt=evt;persist();
   if(evt&&evt.kind==='flash'){(async()=>{G.transitioning=true;await fade(true,false,600);disposeStage();bannerShow('The White Space','',true);await new Promise(r=>setTimeout(r,1600));G.transitioning=false;beginCycle();})();return;}
   goToStage('white',{R:1,force:true});
@@ -2877,9 +2886,30 @@ function runElf(evt){
   if(evt.kind==='promise'){st.elfMood='calm';say(ELF.promise[Math.min(evt.tier,3)],'calm',()=>{st.hideElf();st.holdEar=false;audio.setBed('white');});}
   else if(evt.kind==='transcend'){st.elfMood='calm';say(ELF.transcend[0],'calm',()=>transcend());}
   else if(evt.kind==='end'){const step=evt.step;st.elfMood=step<=1?'calm':'angry';say(step<=1?ELF.end[1]:[...ELF.end[2],...ELF.end[3]],st.elfMood,()=>{st.hideElf();st.holdEar=false;audio.setBed('white');});}
-  else if(evt.kind==='mercy'){st.elfMood='mercy';st.elfScale=1.8;const lines=G.slot.spared?ELF.mercyAgain:[...ELF.end[4],...ELF.end[5],...ELF.end[6]];
+  else if(evt.kind==='mercy'){st.elfMood='mercy';st.elfScale=1.8;const sp=G.slot.spares||0,lines=sp>=2?ELF.mercyTwice:sp>=1?ELF.mercyAgain:[...ELF.end[4],...ELF.end[5],...ELF.end[6]];
     say(lines,'scared',()=>{st.mercy=true;st.holdEar=false;st.label='Roll into the Clockwork Elf to absorb it, or roll past toward the ear to spare it';toast('Roll into the Clockwork Elf to absorb it, or roll past it to spare it.','big',7000);});}
+  else if(evt.kind==='friend'){st.elfMood='calm';st.elfScale=2.4;say(ELF.friend,'calm',()=>friendEnding());}
 }
+// the kinder ending: the Elf shrinks down and rolls with you from now on
+function friendEnding(){
+  const s=G.slot,st=G.stage;s.peace=true;s.endStep=3;persist();
+  st.elfState='leave';audio.whoosh(1.6);
+  setTimeout(()=>{ensureBuddy();audio.fanfare();setTimeout(()=>audio.fanfare(),600);confettiStart();showWinCard('peace');},1500);
+}
+function showWinCard(kind){const c=$('#winCard');
+  if(kind==='peace'){c.querySelector('h2').textContent='Friends!';c.querySelector('p').textContent='You spared the Clockwork Elf, and it chose to roll beside you. From now on, every lap is a lap together.';$('#winKeep').hidden=false;}
+  else{c.querySelector('h2').textContent='You win!';c.querySelector('p').textContent='You absorbed the Clockwork Elf and became a new universe.';$('#winKeep').hidden=true;}
+  c.hidden=false;if(document.pointerLockElement)document.exitPointerLock();}
+// the little Elf companion that follows you through every area after the kinder ending
+function ensureBuddy(){const st=G.stage;if(!st||!G.slot||!G.slot.peace||st.buddy)return;const b=buildElf();b.userData.ph=0;st.buddy=b;st.root.add(b);}
+function updateBuddy(dt){const st=G.stage,p=G.player;if(!st||!p)return;if(G.slot&&G.slot.peace&&!st.buddy&&G.state==='playing')ensureBuddy();const b=st.buddy;if(!b)return;
+  const u=b.userData,R=p.R,up=st.upAt?st.upAt(p.pos).clone():UP.clone();u.ph+=dt;
+  const side=_v.crossVectors(CAMF,up).normalize();if(side.lengthSq()<.5)side.set(1,0,0);
+  const want=_v2.copy(p.pos).addScaledVector(side,R*1.55).addScaledVector(up,R*(.9+.15*Math.sin(u.ph*2))).addScaledVector(CAMF,R*.3*Math.sin(u.ph*.7));
+  if(!u.placed||b.position.distanceTo(want)>R*30){b.position.copy(want);u.placed=true;}else b.position.lerp(want,1-Math.exp(-dt*4));
+  b.scale.setScalar(R*.32);_q.setFromUnitVectors(UP,up);b.quaternion.copy(_q);
+  u.body.rotation.y+=dt*1.3;u.crown.rotation.y+=dt*.8;u.gears.forEach((g,i)=>g.rotation.z+=dt*(i%2?2:-2.6));u.halo.rotation.z+=dt*.5;u.shards.forEach((m,i)=>{m.rotation.x+=dt*(1+i%3);});u.arms.forEach((a,i)=>a.rotation.z=Math.sin(u.ph*2+i*3)*.5);
+  u.mats.forEach(m=>m.uniforms.uHue.value=(m.uniforms.uHue.value+dt*.05)%1);}
 async function transcend(){
   const s=G.slot,st=G.stage;s.tier=Math.min(4,s.tier+1);s.arr=0;s.justTrans=true;G.whiteEvt=null;persist();
   st.elfState='leave';audio.whoosh(2.5);audio.rumble(3,1.4);
@@ -2896,7 +2926,7 @@ async function absorbElf(){
 function winTick(dt){
   const w=G.win;if(!w)return;const p=G.player;w.t+=dt;
   if(w.phase==='glow'){p.glow=Math.min(2.5,p.glow+dt*.9);p.excite=Math.max(p.excite,1);if(w.t>3.2){w.phase='orb';w.t=0;p.orbMat=shaderMat('orb',{uTime:CU.uTime,uMix:{value:0},uWax:{value:new THREE.Color(1,.72,.25)}});p.mesh.material=p.orbMat;p.core.visible=false;audio.fanfare();}}
-  else if(w.phase==='orb'){p.orbMat.uniforms.uMix.value=Math.min(1,w.t/2.5);p.glow=0;if(w.t>2.6){w.phase='done';hideDialog();confettiStart();$('#winCard').hidden=false;audio.fanfare();setTimeout(()=>audio.fanfare(),600);}}
+  else if(w.phase==='orb'){p.orbMat.uniforms.uMix.value=Math.min(1,w.t/2.5);p.glow=0;if(w.t>2.6){w.phase='done';hideDialog();confettiStart();showWinCard('win');audio.fanfare();setTimeout(()=>audio.fanfare(),600);}}
 }
 
 /* ---------- universe breaking ---------- */
@@ -3025,14 +3055,14 @@ function simulate(dt){
   else if(st.mode==='ear'&&p.Rt>(G._lastR||0)*1.0005){G._lastR=p.Rt;G.lastEat=G.runT;}
   const ctx={player:p,viz:G.viz,jumpPressed:pressed.has(SAVE.binds.jump)||touchHit.has('jump'),feed:STAGE_HOOKS.feed,notify:STAGE_HOOKS.notify,exitOpened:STAGE_HOOKS.exitOpened,markBoss:STAGE_HOOKS.markBoss};
   const res=st.update(dt,ctx);
-  if(st.key==='white'){whiteTick(dt);if(st.spared&&!G.slot.spared){G.slot.spared=true;persist();}}
+  if(st.key==='white'){whiteTick(dt);if(st.spared&&!st.spareCounted){st.spareCounted=true;G.slot.spared=true;G.slot.spares=(G.slot.spares||0)+1;persist();toast('You spared the Clockwork Elf. It watches you go.','',4000);}}
   if(res==='exit'&&!G.transitioning)nextStage();
   else if(res==='absorb')absorbElf();
   G.saveT+=dt;if(G.saveT>10){G.saveT=0;saveRun();}
 }
 function visuals(dt){
   const st=G.stage,p=G.player;CU.uTime.value+=dt;
-  if(p){p.deform(Math.min(dt,.05),CU.uTime.value);}
+  if(p){p.deform(Math.min(dt,.05),CU.uTime.value);updateBuddy(dt);}
   if(st&&st.mode!=='ear'&&st.key!=='white'&&p){const R=p.R;for(const e of st.eats.list){if(e.eaten)continue;e.obj.visible=e.r>R*.0035||e.pull>0;}}
 }
 
@@ -3138,7 +3168,7 @@ function renderSlots(){
   const box=$('#slotList');
   box.innerHTML=SAVE.slots.map((s,i)=>{const m=slotSummary(s);
     if(!m)return`<div class="slot" data-i="${i}"><div class="nm">Slot ${i+1}</div><span class="k">Empty</span><div class="meta">A new speck of wax, waiting in an ear.</div><div class="acts"><button class="btn primary small" type="button" data-play="${i}">New game</button></div></div>`;
-    return`<div class="slot ${titleSel===i?'sel':''}" data-i="${i}"><div class="nm">Slot ${i+1}</div>${m.won?'<span class="star">Won</span>':'<span></span>'}<div class="meta"><span>Cycles <b>${m.cycles}</b></span><span>Highest <b>${esc(m.highest.replace(/^The /,''))}</b></span><span>Played <b>${m.played}</b></span></div>
+    return`<div class="slot ${titleSel===i?'sel':''}" data-i="${i}"><div class="nm">Slot ${i+1}</div>${m.won?'<span class="star">Won</span>':s.peace?'<span class="star">Friends</span>':'<span></span>'}<div class="meta"><span>Cycles <b>${m.cycles}</b></span><span>Highest <b>${esc(m.highest.replace(/^The /,''))}</b></span><span>Played <b>${m.played}</b></span></div>
       <div class="acts"><button class="btn primary small" type="button" data-play="${i}">${m.won&&!s.run?'Begin again':'Continue'}${s.run&&!m.won?' · '+esc(m.where.replace(/^The /,'')):''}</button><button class="btn small" type="button" data-view="${i}">Show areas</button><span data-delwrap="${i}"><button class="btn danger small" type="button" data-del="${i}">Delete</button></span></div></div>`;}).join('');
   box.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();startSlot(+b.dataset.play);}));
   box.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();titleSel=+b.dataset.view;renderSlots();fillViewSel();}));
@@ -3179,7 +3209,7 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',(
 async function startSlot(i){
   audio.init();
   if(!SAVE.slots[i])SAVE.slots[i]=newSlot();
-  SAVE.lastSlot=i;G.slotI=i;G.slot=SAVE.slots[i];if(!G.slot.v2){G.slot.v2=1;if(G.slot.endStep>3)G.slot.endStep=2;if(G.slot.tier<4&&G.slot.tier>0&&G.slot.arr>1)G.slot.arr=1;}persist();titleSel=i;
+  SAVE.lastSlot=i;G.slotI=i;G.slot=SAVE.slots[i];if(G.slot.spared&&!G.slot.spares)G.slot.spares=1;if(!G.slot.v2){G.slot.v2=1;if(G.slot.endStep>3)G.slot.endStep=2;if(G.slot.tier<4&&G.slot.tier>0&&G.slot.arr>1)G.slot.arr=1;}persist();titleSel=i;
   $('#title').hidden=true;G.win=null;hideDialog();$('#winCard').hidden=true;
   if(G.player&&G.player.orbMat){G.player.mesh.material=G.player.mat;G.player.core.visible=true;G.player.glow=0;}
   G.runT=0;G.lastEat=0;G.tutMove=G.slot.cycles>0||!!G.slot.run;G.flightHintT=0;
@@ -3201,6 +3231,7 @@ async function startSlot(i){
 async function restartArea(){const e=G.entry&&G.stage&&G.entry.key===G.stage.key?G.entry:{key:G.stage.key,R:STAGE_DEFS[G.stage.key].start};$('#menu').hidden=true;G.menu=null;G.menuParent=null;if(G.player)G.player.clearAttached();G.slot.run=null;await goToStage(e.key,{R:e.R,force:true,ctx:e.ctx});toast('Area restarted.');resume();}
 function quitToTitle(){saveRun();$('#menu').hidden=true;G.menu=null;G.menuParent=null;hideDialog();G.win=null;showTitle();}
 $('#winTitle').addEventListener('click',()=>{$('#winCard').hidden=true;G.win=null;titleSel=G.slotI;showTitle();});
+$('#winKeep').addEventListener('click',()=>{$('#winCard').hidden=true;if(G.stage&&G.stage.key==='white'){G.stage.holdEar=false;audio.setBed('white');}resume();});
 
 /* ============================== main loop ============================== */
 let lastT=performance.now();
