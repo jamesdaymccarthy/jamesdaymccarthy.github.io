@@ -126,3 +126,29 @@ h1 {
 .card .blurb { margin: 8px 14px 16px; line-height: 1.4; }
 
 .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); }
+
+/* QR code box. On small screens it sits under the header; on wide screens it floats on the right side. */
+.qr {
+  width: 200px;
+  margin: 0 auto 32px;
+  text-align: center;
+  font-weight: 700;
+}
+.qr p { margin: 0 0 6px; }
+.qr-arrow { display: block; width: 28px; height: 42px; margin: 0 auto 8px; }
+.qr img { display: block; width: 160px; height: 160px; margin: 0 auto 10px; border-radius: 8px; }
+.qr button {
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 14px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.qr button:hover { background: var(--accent); color: var(--bg); }
+
+@media (min-width: 1500px) {
+  .qr { position: fixed; right: 32px; top: 50%; transform: translateY(-50%); margin: 0; }
+}

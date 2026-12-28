@@ -159,3 +159,26 @@ fetch("games.json")
     document.getElementById("cards").innerHTML =
       `<p class="empty">Oops, couldn't load games.json: ${error}</p>`;
   });
+
+// Copy QR code button: draw qr.svg onto a canvas, turn it into a PNG picture, and put it on the clipboard.
+const copyBtn = document.getElementById("copy-qr");
+copyBtn.addEventListener("click", async () => {
+  const makePng = new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 600;
+      canvas.getContext("2d").drawImage(img, 0, 0, 600, 600);
+      canvas.toBlob(resolve, "image/png");
+    };
+    img.onerror = reject;
+    img.src = "qr.svg";
+  });
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": makePng })]);
+    copyBtn.textContent = "✅ Copied!";
+  } catch (e) {
+    copyBtn.textContent = "Right-click the picture → Copy image";
+  }
+  setTimeout(() => (copyBtn.textContent = "📋 Copy QR code"), 3000);
+});
