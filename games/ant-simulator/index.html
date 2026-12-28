@@ -1073,6 +1073,22 @@ function buildItem(kind, sp) {
 }
 
 // ---------- plants & props (geometry in world units) ----------
+// Flippo (from Pondlife): green stem, pink petals, yellow center, one big eye with a blue iris
+function buildFlippo() {
+  const g = new Geo(); const H = 9;
+  g.cyl([0, 0, 0], [0, H, 0], 0.5, 0.42, [0.3, 0.62, 0.22], 8);
+  for (const s of [-1, 1]) { const lg = new Geo(); const L = 5; for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4, w0 = Math.sin(t0 * Math.PI) * 1.6 + 0.1, w1 = Math.sin(t1 * Math.PI) * 1.6 + 0.1; lg.quad([-w0, t0 * 1.5, t0 * L], [w0, t0 * 1.5, t0 * L], [w1, t1 * 1.5, t1 * L], [-w1, t1 * 1.5, t1 * L], [0.35, 0.7, 0.25]); } g.add(lg, 0, H * (s > 0 ? 0.3 : 0.45), 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 1); }
+  const fy = H + 0.5;
+  g.ell(0, fy, -0.4, 1.4, 1.4, 0.6, [0.3, 0.6, 0.22], 10); // green calyx behind the head
+  const pink = (x, y, z) => { const d = Math.min(1, Math.hypot(x, y - fy) / 4.6); return [0.95, 0.36 + 0.16 * d, 0.62 + 0.12 * d]; };
+  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; g.ell(Math.cos(a) * 3, fy + Math.sin(a) * 3, 0, 1.7, 1.7, 0.32, [0.98, 0.58, 0.78], 10, null, 0, pink); }
+  g.ell(0, fy, 0.3, 2.2, 2.2, 0.7, [0.98, 0.82, 0.2], 14); // yellow center
+  g.ell(0, fy, 0.75, 1.45, 1.45, 0.75, [1, 1, 1], 14);      // eyeball
+  g.ell(0, fy, 1.32, 0.82, 0.82, 0.25, [0.22, 0.52, 0.95], 12); // blue iris
+  g.ell(0, fy, 1.5, 0.4, 0.4, 0.14, [0.03, 0.04, 0.08], 10);    // pupil
+  g.ell(-0.3, fy + 0.32, 1.62, 0.16, 0.16, 0.06, [1, 1, 1], 6);  // sparkle
+  return g;
+}
 function grassBladeGeo() {
   const g = new Geo(), segs = 4;
   for (let s = 0; s <= segs; s++) { const t = s / segs, w = 0.03 * (1 - t * 0.85), y = t, z = t * t * 0.25; const c = [0.55 + t * 0.45, 0.55 + t * 0.45, 0.55 + t * 0.45]; g.v(-w, y, z, 0, 0.3, -1, c, [0, t, 0]); g.v(w, y, z, 0, 0.3, -1, c, [0, t, 0]); }
@@ -1979,8 +1995,14 @@ function pickWeather() {
   W.target = { rain: k === 'heavy' ? 1 : k === 'rain' ? 0.5 : 0, wind: k === 'wind' ? 1 : k === 'heavy' ? 0.6 : k === 'rain' ? 0.25 : 0.12, fog: k === 'fog' ? 1 : k === 'heavy' ? 0.3 : 0, cloud: ['rain', 'heavy', 'cloudy', 'fog'].includes(k) ? 1 : 0 };
   if (G.started && k !== 'clear' && k !== 'cloudy') toast({ heavy: 'Heavy rain is falling outside! Leaving the nest is dangerous.', rain: 'It has started to rain outside.', wind: 'A strong wind is blowing.', fog: 'Fog rolls in.', heat: 'A heatwave — the ground is scorching.', cold: 'A cold snap slows every ant down.' }[k]);
 }
+function spawnFlippo(force) {
+  const W = G.world; if (W.indoor && !force) return; const H = W.half - 25;
+  for (let t = 0; t < 40; t++) { const x = (Math.random() * 2 - 1) * H, z = (Math.random() * 2 - 1) * H; if (Math.hypot(x - W.nestC[0], z - W.nestC[1]) < 40) continue; if (W.near(x, z).some(c => (c.t === 's' && Math.hypot(c.c[0] - x, c.c[2] - z) < c.r + 6) || (c.t === 'c' && c.r > 3))) continue; G.flippo = { pos: [x, W.h(x, z), z], until: G.time + DAY_LEN * (0.8 + Math.random() * 0.6), flip: 0, nextFlip: 2, cd: 0 }; return; }
+}
 function onNewDay() {
   if (!G.started) return;
+  if (G.flippo && G.time > G.flippo.until) { G.flippo = null; }
+  if (!G.flippo && Math.random() < 0.15) { spawnFlippo(); if (G.flippo && G.zone === 'out') toast('Somewhere out there, something smells… flippy.'); }
   const c = G.colony;
   if (G.day % SEASON_DAYS === 0) colonyLog(SEASONS[G.season] + ' has arrived.');
   // army ant emigration every 3 nights
@@ -2444,6 +2466,7 @@ function computeFocus() {
   if (G.zone === 'out') {
     bd = 1e9; for (const so of G.world.sources) { const d = V.dist(P.pos, so.pos); if (d < so.r + 0.5 * s && d < bd) { bd = d; F.source = so; } }
     for (const e of G.world.entrances) if (V.dist(P.pos, e.pos) < e.r + 0.8 * s + 0.5) F.entrance = { kind: 'home', e };
+    if (G.flippo && V.dist(P.pos, [G.flippo.pos[0], G.flippo.pos[1] + 3, G.flippo.pos[2]]) < 7 + s) F.flippo = G.flippo;
     for (const rv of G.world.rivals) if (V.dist(P.pos, rv.pos) < 3.5 + SPECIES[rv.sp].size) F.entrance = { kind: 'rival', rv };
     for (const sat of (G.world.satellites || [])) if (V.dist(P.pos, sat.pos) < 3.5) F.entrance = { kind: 'rival', rv: sat.rv };
   } else {
@@ -2463,6 +2486,7 @@ function promptText(F) {
     else if (F.item && !(curStep() && curStep().do === 'take' && curStep().at && F.stations.some(x => x.type === curStep().at) && !matchList(curStep().item, F.item.kind))) L('LMB', (ITEMS[F.item.kind].big ? 'Grab & drag ' : 'Pick up ') + ITEMS[F.item.kind].name);
     else { const st = F.stations.find(s => STATIONS[s.type] && STATIONS[s.type].take); if (st) L('LMB', 'Take ' + ITEMS[takeKind(st)].name + ' from ' + st.name); else if (F.source && F.source.item) L('LMB', 'Bite off ' + ITEMS[F.source.item].name); else if (F.source && F.source.kind === 'cutleaf') L('LMB hold', 'Saw a leaf fragment'); }
   }
+  if (F.flippo) L('E', 'Boop Flippo');
   if (F.ant) L('T', 'Touch antennae' + (F.ant.tired ? ' (tired ant)' : ''));
   const hs = F.stations.find(s => STATIONS[s.type] && STATIONS[s.type].hold); if (hs && !(P.carry && stationAccepts(hs, P.carry.kind))) L('E hold', holdLabel(hs));
   const fs = F.stations.find(s => STATIONS[s.type] && STATIONS[s.type].feed); if (fs && P.crop.amt > 4) L('E', 'Regurgitate food to ' + fs.name);
@@ -2525,6 +2549,7 @@ function alarmHelpers(target) { const P = G.player; if (G.zone !== 'out') return
 
 function onE(pressed, dt) {
   const P = G.player, F = G.focus; if (P.dead) return;
+  if (pressed && F.flippo) { touchFlippo(); return; }
   if (pressed) {
     if (P.carry && F.stations.some(s => stationAccepts(s, P.carry.kind))) { deliver(F.stations.find(s => stationAccepts(s, P.carry.kind))); return; }
     if (F.entrance) { useEntrance(F.entrance); return; }
@@ -2617,6 +2642,14 @@ function completeSite(site, silent) {
   const rv = { idx: 100 + site.idx, sp: G.spId, name: 'Leaf Nest ' + names[nests - 1], relation: 'ally', satellite: true, seed: site.seed * 31 + 7, pos: top, pop: 300, found: true };
   W.satellites = W.satellites || []; W.satellites.push({ pos: top, rv, site }); site.station.name = rv.name;
   if (!silent) { G.colony.cap *= 1.12; colonyLog('A new leaf nest is complete! Silk glistens across its seams. The colony now spans ' + nests + ' nests.'); discover('place:leafnest' + site.idx, rv.name, 'places', 'A leaf nest your colony built: living leaves pulled together by chains of workers and stitched with silk from larvae.'); sfx('job');  const js = curStep(); if (js && js.do === 'hold' && js.at === 'leafedge') advanceJob(); }
+}
+function touchFlippo() {
+  const P = G.player, Fl = G.flippo; if (!Fl || Fl.cd > 0) return; Fl.cd = 2.5; Fl.flip = 1;
+  P.needs.hunger = Math.min(100, P.needs.hunger + 40); P.needs.thirst = Math.min(100, P.needs.thirst + 40); P.needs.energy = 100; P.crop.amt = P.crop.max; P.crop.kind = 'nectar';
+  const s = P.s, v = P.vel; v[0] -= Math.sin(P.yaw) * 6; v[2] -= Math.cos(P.yaw) * 6; v[1] = 20 + 4 * s; P.jumping = 0.5; P.clingT = 0; P.contactT = 0; P.climbing = false; P.flipT = 1;
+  G.stats.flippos = (G.stats.flippos || 0) + 1; sfx('discover'); sfx('recruit');
+  toast(['WHEEE! Flippo flips you head over heels! (Crop filled with Flippo nectar.)', 'Flippo does a backflip — and so do you!', 'Boop! Flip! Flippo giggles in pollen.'][Math.min(2, G.stats.flippos - 1)]);
+  discover('secret:flippo', '★ Flippo', 'species', 'A very rare pink flower with one big blue eye in the middle (a visitor from Pondlife?). It does backflips for no reason at all. Touch it (E) and it will flip you too.');
 }
 function spawnCallow(st) { const n = mkNPC(G.sp, 'nest'); n.role = 'nurse'; n.tint = 1.5; n.pos = st.pos.slice(); n.chamber = st.chamber; n.callow = true; n.name = 'Callow ' + n.name; G.nestNPCs.push(n); }
 
@@ -2901,6 +2934,7 @@ function renderFrame(dt) {
   const P = G.player, s = P.s; R3.time = G.rt; R3.resize(QUALITY.scale);
   setEnv();
   const eye0 = playerEye(P); const B = playerCamBasis(P);
+  if (P.flipT > 0) { P.flipT = Math.max(0, P.flipT - dt / 1.1); const a = (1 - P.flipT) * TAU; B.u = rotAround(B.u, B.r, a); B.f = rotAround(B.f, B.r, a); }
   let eye = eye0, target;
   const bob = Math.sin(P.bob) * 0.012 * s; eye = [eye0[0] + B.u[0] * bob, eye0[1] + B.u[1] * bob, eye0[2] + B.u[2] * bob];
   if (P.third) {
@@ -2994,6 +3028,8 @@ function drawOutside(shadow) {
         R3.draw(MESH.ant, { anim: 1, a: [p[0], p[1], p[2], th + Math.PI / 2], b: [G.sp.size, i, active ? 7 : 0.6, -0.4], c: [1, 1, 1], spec: 0.5 }); }
     }
   }
+  if (G.flippo) { if (!MESH.flippo) MESH.flippo = geoMesh(buildFlippo()); const F = G.flippo, P = G.player; const face = Math.atan2(P.pos[0] - F.pos[0], P.pos[2] - F.pos[2]); const ph = F.flip > 0 ? (1 - F.flip) * TAU : 0; const hop = F.flip > 0 ? Math.sin((1 - F.flip) * Math.PI) * 6 : Math.abs(Math.sin(G.rt * 2.2)) * 0.4;
+    const m = M4.mul(M4.trs(F.pos[0], F.pos[1] + hop + 4.5, F.pos[2], face, 0, 0, 1), M4.trs(0, 0, 0, 0, -ph, Math.sin(G.rt * 1.7) * 0.08, 1)); const m2 = M4.mul(m, M4.trs(0, -4.5, 0, 0, 0, 0, 1)); R3.draw(MESH.flippo, { model: m2, spec: 0.5, emis: 0.15 }); }
   if (MESH.glowOut) R3.draw(MESH.glowOut, { emis: 1.2 });
   // water
   R3.draw(MESH.wdrops, { water: true, noShadow: true });
@@ -3143,6 +3179,7 @@ async function startGame(cfg, save) {
   if (save && save.player) { Object.assign(P, save.player, { vel: [0, 0, 0], carry: null, hold: null, dead: false }); if (P.zone === 'foreign') P.zone = 'out'; G.zone = P.zone; if (save.job) G.job = save.job; }
   else { const rc = G.nest.chambers.find(c => c.type === 'larvae') || G.nest.chambers[0]; P.pos = [rc.c[0], rc.floor + 0.7 * P.s, rc.c[2]]; G.zone = 'nest'; }
   P.lastStage = stageOf(P);
+  G.flippo = save && save.flippo ? save.flippo : null; if (!save && Math.random() < 0.08) spawnFlippo();
   G.slot = cfg.slot; G.started = true; G.autosave = 120;
   hideLoading(); showHUD(true);
   if (!save) { toast('You are a ' + STAGES[stageOf(P)].toLowerCase() + ' of a ' + G.sp.name.toLowerCase() + ' colony. Explore, help, survive.'); setTimeout(() => toast('Hold E to interact, left-click to use mandibles, T to touch antennae, J for colony tasks.'), 4500); }
@@ -3253,6 +3290,7 @@ function simStep(dt) {
     else if (slow) { updateOutsideNPCs(G.outNPCs, 0.5, G.world, [1e5, 0, 1e5]); updateCreatures(G.creatures, 0.5, G.world, [1e5, 0, 1e5]); }
     if (G.zone === 'nest') updateNestCreatures(dt);
     manage(dt); jobTick(dt); discoveries();
+    if (G.flippo) { const F = G.flippo; F.cd = Math.max(0, F.cd - dt); if (F.flip > 0) F.flip = Math.max(0, F.flip - dt / 0.9); else { F.nextFlip -= dt; if (F.nextFlip <= 0) { F.flip = 1; F.nextFlip = 3 + Math.random() * 5; } } if (G.zone === 'out' && V.distXZ(F.pos, P.pos) < 18) discover('secret:flippo', '★ Flippo', 'species', 'A very rare pink flower with one big blue eye in the middle (a visitor from Pondlife?). It does backflips for no reason at all. Touch it (E) and it will flip you too.'); if (G.time > F.until) G.flippo = null; }
     // scent
     SCENT_T -= dt; if (SCENT_T <= 0) { SCENT_T = 0.25; G.world.scent.decay(0.25, 1 + G.weather.rain * 4); if (G.scentView) R3.uploadScent(SCENT_RES, SCENT_RES, G.world.scent.build()); }
     // job suggestion
@@ -3268,7 +3306,7 @@ function updateNestCreatures(dt) { for (const c of G.nestCreatures) { if (c.dead
 function saveGame(slot, auto) {
   if (!G || !G.started || slot === undefined) return;
   const P = G.player, W = G.world;
-  const data = { v: 1, cfg: G.cfg, time: G.time, colony: G.colony, rivals: G.rivals.map(r => Object.assign({}, r, { pos: undefined, mill: undefined })), disc: G.disc, flags: G.flags, stats: G.stats, job: G.job, nestC: W.nestC,
+  const data = { v: 1, cfg: G.cfg, time: G.time, colony: G.colony, rivals: G.rivals.map(r => Object.assign({}, r, { pos: undefined, mill: undefined })), disc: G.disc, flags: G.flags, stats: G.stats, job: G.job, nestC: W.nestC, flippo: G.flippo,
     player: { pos: P.pos, yaw: P.yaw, pitch: P.pitch, zone: G.zone === 'foreign' ? 'out' : G.zone, needs: P.needs, ageDays: P.ageDays, name: P.name, crop: P.crop, callow: P.callow, lastStage: P.lastStage },
     world: { sites: (W.sites || []).map(x => [Math.round(x.pull), Math.round(x.silk), x.built ? 1 : 0]), items: W.items.filter(i => i.zone === 'out' && !i.carried).slice(0, 250).map(i => [i.kind, +i.pos[0].toFixed(1), +i.pos[1].toFixed(1), +i.pos[2].toFixed(1)]), src: W.sources.map(s => +s.amt.toFixed(1)) },
     meta: { species: G.sp.name, day: G.day, season: SEASONS[G.season], pop: Math.round(G.colony.pop), ant: P.name, saved: Date.now(), lives: G.colony.lives.length } };
@@ -3408,6 +3446,7 @@ function updateLabels() {
     for (const st of zoneStations()) if (V.dist(st.pos, P.pos) < range) add([st.pos[0], st.pos[1] + 1.2 * s + (G.zone === 'out' ? 1.5 : 0), st.pos[2]], st.name, 'st');
     if (G.zone === 'out') { for (const so of G.world.sources) if (V.dist(so.pos, P.pos) < range * 0.8) add([so.pos[0], so.pos[1] + 1.2, so.pos[2]], so.name + (so.amt < 2 ? ' (empty)' : ''), 'src'); for (const e of G.world.entrances) if (V.dist(e.pos, P.pos) < 40 && (!e.secret || G.disc['secret:entrance'])) add([e.pos[0], e.pos[1] + 2, e.pos[2]], e.secret ? 'Secret entrance' : 'Nest entrance', 'ent'); for (const rv of G.world.rivals) if (rv.found && V.dist(rv.pos, P.pos) < 60) add([rv.pos[0], rv.pos[1] + 3, rv.pos[2]], rv.name, rv.relation === 'ally' ? 'ally' : 'foe'); }
     else { const N = curNest(); for (const e of N.entrances) if (V.dist(e.pos, P.pos) < 14 * s) add(e.pos, 'Exit', 'ent'); }
+    if (G.zone === 'out' && G.flippo && V.dist(G.flippo.pos, P.pos) < 45) add([G.flippo.pos[0], G.flippo.pos[1] + 15, G.flippo.pos[2]], G.disc['secret:flippo'] ? '★ Flippo' : '???', 'src');
     if (G.focus && G.focus.ant && G.scentView) add([G.focus.ant.pos[0], G.focus.ant.pos[1] + 0.6 * s, G.focus.ant.pos[2]], G.focus.ant.name, 'ant');
   }
   for (; k < LABELS.length; k++) LABELS[k].style.display = 'none';
@@ -3444,7 +3483,7 @@ function jobsHTML() {
   return `<h2>Colony Tasks</h2><p>The colony's needs pull workers toward certain tasks — but you decide. Current: <b>${G.job ? JOBS[G.job.id].name : 'none'}</b>.</p><div class="jobs">` + list.map(id => { const J = JOBS[id]; const uniq = G.sp.jobs.includes(id); const ageOk = stg >= J.age[0] && stg <= J.age[1]; return `<div class="jobc ${uniq ? 'uniq' : ''}"><small>${J.cat}${uniq ? ' · ' + G.sp.name + ' only' : ''}${!ageOk ? ' · usually ' + (J.age[0] > stg ? 'older' : 'younger') + ' workers' : ''}${id === sug ? ' · <b>colony needs this</b>' : ''}</small><b>${J.name}</b><p>${J.desc}</p><button class="btn" data-job="${id}">${G.job && G.job.id === id ? 'Restart' : 'Take task'}</button></div>`; }).join('') + `<div class="jobc"><b>Free will</b><p>No task. Wander, explore, follow your antennae.</p><button class="btn ghost" data-job="">Drop task</button></div></div>`;
 }
 function encyHTML() {
-  const cats = { species: 'Species & Creatures', places: 'Places', objects: 'Objects & Food' }; const D = G.disc; let h = `<h2>Ant Encyclopedia</h2><p>${Object.keys(D).length} entries · ★ marks secrets (${Object.keys(D).filter(k => k.startsWith('secret:')).length} of 11 found)</p><div class="cols3">`;
+  const cats = { species: 'Species & Creatures', places: 'Places', objects: 'Objects & Food' }; const D = G.disc; let h = `<h2>Ant Encyclopedia</h2><p>${Object.keys(D).length} entries · ★ marks secrets (${Object.keys(D).filter(k => k.startsWith('secret:')).length} of 12 found)</p><div class="cols3">`;
   for (const [k, n] of Object.entries(cats)) { const ents = Object.values(D).filter(e => e.cat === k); h += `<div><h3>${n} (${ents.length})</h3>${ents.map(e => `<div class="ent"><b>${e.name}</b><p>${e.desc}</p></div>`).join('') || '<p><i>Nothing yet. Right-click things to smell and inspect them.</i></p>'}</div>`; }
   return h + '</div>';
 }
@@ -3593,6 +3632,7 @@ function renderMap(ctx, w, h, cx, cy, sc, mini) {
     if (!mini) for (const l of W.landmarks) if (G.disc[(l.secret ? 'secret:' : 'land:') + l.name]) { const q = tp([l.pos[0], l.pos[2]]); ctx.fillStyle = l.secret ? '#b0f0ff' : '#f0e0c0'; ctx.beginPath(); ctx.arc(q[0], q[1], 3, 0, TAU); ctx.fill(); label(q[0], q[1] - 9, (l.secret ? '★ ' : '') + l.name, l.secret ? 3 : 1.5, l.secret ? '#b0f0ff' : '#f0e0c0'); items.push({ x: q[0], y: q[1], r: 10, name: l.name, desc: l.desc }); }
     for (const site of (W.sites || [])) { const q = tp([site.c[0], site.c[2]]); ctx.font = (mini ? 12 : 16) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(site.built ? '🍃' : '🔨', q[0], q[1] + 5); if (!mini) { const nm = site.built ? site.station.name : 'Construction site ' + Math.round((site.pull * 0.6 + site.silk * 0.4)) + '%'; label(q[0], q[1] - 14, nm, 3, '#d8f0b0'); items.push({ x: q[0], y: q[1], r: 12, name: nm, desc: site.built ? 'A leaf nest your colony built. Climb onto it and press E at the opening to go inside.' : 'Pull the leaves together (hold E), then stitch them with silk using a larva.' }); } }
     if (W.leafNest && G.spId === 'weaver') { const q = tp([W.leafNest.c[0], W.leafNest.c[2]]); if (!mini) label(q[0], q[1] + 16, 'Main leaf nest (up in the tree)', 3, '#d8f0b0'); }
+    if (G.flippo && G.disc['secret:flippo']) { const q = tp([G.flippo.pos[0], G.flippo.pos[2]]); ctx.font = (mini ? 12 : 16) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌸', q[0], q[1] + 5); if (!mini) label(q[0], q[1] - 14, 'Flippo', 4, '#ffb0e0'); }
     for (const st of W.stations) if (st.type === 'newsite') { const q = tp([st.pos[0], st.pos[2]]); ctx.fillStyle = '#ffd34d'; ctx.font = (mini ? 12 : 16) + 'px sans-serif'; ctx.fillText('⚑', q[0], q[1] + 5); if (!mini) label(q[0], q[1] - 12, 'NEW NEST SITE', 4, '#1b0f04', '#ffd34d'); }
     if (G.marker && G.marker.zone === 'out') { const q = tp([G.marker.pos[0], G.marker.pos[2]]); ctx.fillStyle = '#7fd0ff'; ctx.fillText('◆', q[0], q[1] + 5); if (!mini) label(q[0], q[1] - 12, G.marker.name, 3, '#7fd0ff'); }
     if (jt) routePts = [tp([P.pos[0], P.pos[2]]), tp([jt.pos[0], jt.pos[2]])];
