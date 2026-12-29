@@ -8580,6 +8580,68 @@ try {
   };
 } catch (e) { console.warn('one house', e); }
 
+/* ---------- Mr. Loam (from The Loam Works) sometimes rises out of the loam in Bob's shop ---------- */
+try {
+  Object.assign(ENC, { mrloam: ['secret', 'Mr. Loam', 'A tall man made of dirt who sometimes rises out of the loam in the garden soil bed, where the worms live. When you look at him, he freezes. When you look away, he comes closer. He says this is your home. The worms hide when he comes.', ['sphere', 0x4a3420]] });
+  Object.assign(ACH, { mrloam: ['Not Your Home', 'Watch Mr. Loam sink back into the loam.', G => G.flagged('loam_gone')] });
+  const LV = (x, y, z) => new THREE.Vector3(x, y, z);
+  function loamModel() {
+    const g = new THREE.Group(), dirt = SM(0x4a3420, { roughness: 1 }), dark = SM(0x2e2014, { roughness: 1 });
+    const lump = (r, x, y, z, m = dirt, sx = 1, sy = 1, sz = 1) => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), m); s.position.set(x, y, z); s.scale.set(sx, sy, sz); s.rotation.set(Math.random() * 3, Math.random() * 3, 0); g.add(s); return s; };
+    for (const sd of [-1, 1]) { for (let i = 0; i < 5; i++) lump(0.55 - i * 0.04, sd * 0.7, 0.5 + i * 0.9, 0, i % 2 ? dark : dirt); }
+    for (let i = 0; i < 5; i++) lump(1.1 - Math.abs(i - 2) * 0.12, 0, 5 + i * 0.8, 0, i % 2 ? dark : dirt, 1, 0.9, 0.7);
+    for (const sd of [-1, 1]) for (let i = 0; i < 6; i++) lump(0.32, sd * (1.4 + i * 0.12), 8.2 - i * 0.85, 0.1 + i * 0.05, i % 2 ? dark : dirt);
+    for (const sd of [-1, 1]) for (let f = 0; f < 3; f++) lump(0.12, sd * 2.1 + (f - 1) * 0.1, 3 - f * 0.15, 0.3, dark, 1, 3, 1);
+    lump(0.25, 0, 9.3, 0, dark);
+    const head = lump(0.95, 0, 10.4, 0, dirt, 0.85, 1.15, 0.85); lump(0.45, 0.4, 11.1, -0.2, dark); lump(0.4, -0.5, 10.8, 0.1, dark);
+    const hole = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), hole); e.position.set(sd * 0.3, 10.55, 0.72); g.add(e); }
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.05), hole); mouth.position.set(0, 10.05, 0.78); g.add(mouth);
+    g.userData.head = head; return g;
+  }
+  const LGID = BUILD.garden ? 'garden' : (Object.keys(BUILD).find(k => /garden|yard/.test(k)) || 'garden');
+  const _bobB = BUILD[LGID];
+  if (_bobB) BUILD[LGID] = (S) => {
+    _bobB(S);
+    try {
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), SM(0x4a3420, { roughness: 1 })); mound.scale.y = 0.01; S.add(mound);
+      const man = loamModel(); man.visible = false; S.add(man);
+      const crumbs = new Particles(160, 0.35, 0x4a3420); S.add(crumbs.points);
+      const SPOTS = [[-12, 78], [0, 96], [15, 106], [30, 80], [34, 100], [-15, 104], [18, 74]]; const gy = (x, z) => { try { const y = S.W.ground(x, z); return y > -100 ? y : 0; } catch (e) { return 0; } }; const BED = LV(10, 0, 90);
+      const L = { state: 'away', t: 25 + Math.random() * 30, k: 0, pos: LV(0, 0, 0), seen: 0, chase: 0 };
+      const say = (t, s) => toast(t, s, 'pink');
+      S.updaters.push((dt, t) => {
+        if (G.state !== 'play' || G.stage !== S || !G.player) return;
+        const P = G.player; if (L.state === 'away' && Math.hypot(P.pos.x - BED.x, P.pos.z - BED.z) > 55) return;
+        if (Math.random() < dt * 40 && (L.state === 'rising' || L.state === 'sinking' || (L.state === 'here' && Math.random() < 0.2))) crumbs.emit(L.pos.x + SBR(-1.2, 1.2), L.pos.y + SBR(0, L.state === 'here' ? 10 : 2), L.pos.z + SBR(-1.2, 1.2), SBR(-0.3, 0.3), SBR(-1, 0.5), SBR(-0.3, 0.3), 1.5, 0x4a3420);
+        crumbs.update(dt);
+        L.t -= dt;
+        if (L.state === 'away') { mound.scale.y = Math.max(0.01, mound.scale.y - dt); if (L.t <= 0) {
+            const opts = SPOTS.map(([x, z]) => LV(x, 0, z)).filter(v => v.distanceTo(P.pos) > 10); const p = opts[Math.floor(Math.random() * opts.length)] || LV(0, 0, 96); p.y = gy(p.x, p.z);
+            L.pos.copy(p); mound.position.copy(p); man.position.copy(p); man.scale.set(1, 0.01, 1); man.visible = true; L.state = 'rising'; L.k = 0; L.chase = 0;
+            AudioSys.tone(55, 2.5, 'sawtooth', 0.05); setTimeout(() => AudioSys.tone(41, 2, 'sine', 0.06), 400); } return; }
+        const toP = P.pos.clone().sub(man.position); toP.y = 0; const dist = toP.length();
+        man.rotation.y = Math.atan2(toP.x, toP.z);
+        if (L.state === 'rising') { L.k += dt / 3; mound.scale.y = Math.min(1, L.k * 2); man.scale.set(1, Math.min(1, Math.max(0.01, (L.k - 0.2) / 0.8)), 1);
+          if (L.k >= 1) { L.state = 'here'; L.t = 22; G.discover('mrloam'); if (!G.flagged('loam_met')) { G.flag('loam_met'); setTimeout(() => say('Mr. Loam', '"This is your home."'), 300); } else say('…', 'The loam is moving again.'); } return; }
+        if (L.state === 'here') {
+          // looked at? freeze. Looked away? creep closer.
+          const fwd = LV(-Math.sin(G.camYaw), 0, -Math.cos(G.camYaw)), dir = man.position.clone().sub(P.pos); dir.y = 0; dir.normalize();
+          const looking = fwd.dot(dir) > 0.55;
+          if (!looking && dist > 2.2) { man.position.addScaledVector(toP.normalize(), dt * 3.2); man.position.y = gy(man.position.x, man.position.z); L.pos.copy(man.position); if (Math.random() < dt * 2) AudioSys.tone(70 + Math.random() * 20, 0.12, 'triangle', 0.05); }
+          man.userData.head.rotation.z = looking ? 0 : Math.sin(t * 3) * 0.15;
+          if (dist < 2.6) { L.state = 'sinking'; L.k = 0; G.flashScreen('#1a0f08'); G.flash = 1;
+            setTimeout(() => { showInspect('Planted', 'Mr. Loam picks you up with his cold dirt hands and plants you deep in the soil bed, with the worms.\n\n"This is your home," he says. "Stay."\n\nYou wiggle. You wiggle a lot. Eventually you dig yourself out.', 'The Garden'); if (G.player) { G.player.pos.set(10, gy(10, 60) + 1.5, 60); G.player.vel.set(0, 0, 0); } }, 600); return; }
+          if (L.t <= 0) { L.state = 'sinking'; L.k = 0; G.flag('loam_gone'); say('…', 'Mr. Loam sinks back into the loam. For now.'); }
+          return; }
+        if (L.state === 'sinking') { L.k += dt / 2.5; man.scale.set(1, Math.max(0.01, 1 - L.k), 1); mound.scale.y = Math.max(0.01, 1 - L.k * 0.8); if (L.k >= 1) { man.visible = false; L.state = 'away'; L.t = 40 + Math.random() * 50; } }
+      });
+      // the worms hide while he is about
+      S.updaters.push(() => { try { const cs = (S.creatures || S.critters || []).filter(c => (c.kind || c.type || c.species) === 'worm'); for (const c of cs) { const m = c.mesh || c.group || c.root; if (m) m.visible = !man.visible; } } catch (e) { } });
+    } catch (e) { console.warn('mr loam', e); }
+  };
+} catch (e) { console.warn('mr loam', e); }
+
 
 boot();
 </script>
