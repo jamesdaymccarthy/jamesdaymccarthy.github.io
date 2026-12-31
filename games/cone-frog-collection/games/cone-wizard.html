@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cone Wizard</title>
+<meta name="claude:search" content="A short silly browser game about a frog who found a traffic cone and decided it is a wizard hat. Vehicles line up at the frog's barrier and you draw magic runes (lines, circles, Vs, zigzags, triangles, squares, arches and spirals) on the screen through a day-to-sunrise shift to bless each one through before the honking gets out of hand. Hand-inked watercolor look on paper, with sparkles. A gesture-drawing traffic game, like a spell-casting toll booth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sketchbook doodle come to life, deadpan and sparkly
+   IDEA: a marker-and-watercolor page from the artist's sketchbook
+   PICTURE: the cone frog at the roadside, vehicles queued at its barrier
+   COLOUR and TYPE: paper white, cone orange, frog lime, gold sparkles, black ink; Gaegu + Patrick Hand
+   LAYOUT: stage left, spellbook column right, stacks under 940px */
+:root{color-scheme:light dark;--bg:light-dark(#ece6d8,#1d1b18);--ink:light-dark(#1d1a17,#efe9dc);--card:light-dark(#fbf8f1,#2a2723);--line:light-dark(#1d1a17,#5a544b);--cone:#ee6a2c;--gold:#f5c518;--frog:#8dc63f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Patrick Hand",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gaegu,"Patrick Hand",cursive;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1260px;margin:0 auto;padding:clamp(10px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;width:100%;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#f4f1ea;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-140%);background:#fffdf6;color:#1d1a17;border:2.5px solid #1d1a17;border-radius:12px;padding:6px 14px;font-size:clamp(14px,1.8vw,19px);max-width:86%;text-align:center;transition:transform .25s;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#toast.on{transform:translate(-50%,0)}
+#endcard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(29,26,23,.45);padding:12px}
+#endcard[hidden]{display:none}
+.card{background:#fffdf6;color:#1d1a17;border:3px solid #1d1a17;border-radius:16px;padding:clamp(14px,3vw,26px);width:min(440px,100%);text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.card h2{font-size:clamp(28px,4.4vw,44px);color:#d4551d}
+.card .sub{margin:4px 0 12px;font-size:16px}
+.card dl{display:grid;grid-template-columns:1fr auto;gap:2px 14px;text-align:left;margin:0 auto 14px;max-width:300px}
+.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:6px 18px;border:2.5px solid #1d1a17;border-radius:12px;background:var(--gold);color:#1d1a17;cursor:pointer;box-shadow:0 3px 0 #1d1a17;font-size:18px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1a17}
+.btn:focus-visible,.rune:focus-visible,.mute:focus-visible{outline:3px solid var(--cone);outline-offset:2px}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" width="960" height="540" aria-label="Cone Wizard game"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="endcard" hidden>
+      <div class="card">
+        <div class="sub">Your official traffic wizard rank:</div>
+        <h2 id="rank">Archmage of Asphalt</h2>
+        <div class="sub" id="rankLine"></div>
+        <dl id="stats"></dl>
+        <button class="btn" id="again">Wear the cone again</button>
+      </div>
+    </div>
+  </div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.side h1{font-size:40px;color:var(--cone)}
+.side h1 span{color:var(--frog)}
+.tag{margin:2px 0 0;font-size:16px;opacity:.85}
+.lbl{font-size:14px;opacity:.8;margin:0 0 4px}
+.wave{font-family:Gaegu,cursive;font-size:24px;font-weight:700}
+.meter{height:20px;border:2.5px solid var(--line);border-radius:10px;overflow:hidden;background:light-dark(#fff,#1d1b18)}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5c518,#ee6a2c 70%,#d9342b);transition:width .15s}
+.prog{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.prog b{width:14px;height:14px;border:2px solid var(--line);border-radius:50%}
+.prog b.d{background:var(--frog)}.prog b.c{background:var(--gold)}
+#who{font-family:Gaegu,cursive;font-size:22px;font-weight:700}
+#quip{font-size:16px;opacity:.85;min-height:1.4em}
+#hint{font-size:17px;margin:0}
+.book{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rune{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px;border:2.5px solid var(--line);border-radius:12px;background:light-dark(#fff,#1d1b18);cursor:pointer;text-align:left;line-height:1.1}
+.rune svg{flex:none;width:30px;height:30px}
+.rune small{display:block;font-size:13px;opacity:.75}
+.rune.need{background:#fff4c2;color:#1d1a17;border-color:#d4551d;box-shadow:0 0 0 3px var(--gold)}
+.rune.lock{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mute{min-height:44px;padding:4px 12px;border:2.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
+.how{font-size:14px;opacity:.8;margin:0}
+@media(max-width:940px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side>.panel:first-child{grid-column:1/-1}}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr)}.side h1{font-size:34px}}
+</style>
+  <aside class="side">
+    <div class="panel">
+      <h1>Cone <span>Wizard</span></h1>
+      <p class="tag">A frog found a traffic cone. It is a wizard hat now. Nothing gets past without a spell.</p>
+    </div>
+    <div class="panel">
+      <p class="lbl">Shift</p>
+      <div class="wave" id="wave">Not clocked in</div>
+      <div class="prog" id="prog"></div>
+      <p class="lbl" style="margin-top:10px">Honk meter</p>
+      <div class="meter"><i id="honk"></i></div>
+    </div>
+    <div class="panel">
+      <p class="lbl">At the barrier</p>
+      <div id="who">Nobody yet</div>
+      <div id="quip"></div>
+      <p id="hint">Click the road or press Space to start.</p>
+    </div>
+    <div class="panel">
+      <p class="lbl">Spellbook (draw it, tap it, or press its number)</p>
+      <div class="book" id="book"></div>
+    </div>
+    <div class="panel row">
+      <p class="how">Draw anywhere on the road with mouse or finger.</p>
+      <button class="mute" id="mute" aria-pressed="false">Sound: on</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const W = 960, H = 540, GATE = 600, LANE = 412, INK = '#1d1a17';
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+function fit() {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * d; cv.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+fit();
+window.addEventListener('resize', fit);
+
+/* ---------- data ---------- */
+const RUNES = {
+  zip:  { name: 'Zip',  how: 'a straight line', key: '1' },
+  hoop: { name: 'Hoop', how: 'a circle',        key: '2' },
+  vee:  { name: 'Vee',  how: 'a V, one sharp corner', key: '3' },
+  zag:  { name: 'Zag',  how: 'a zigzag, like a Z', key: '4' },
+  tri:  { name: 'Tri',  how: 'a closed triangle', key: '5' },
+  box:  { name: 'Box',  how: 'a closed square', key: '6' },
+  arch: { name: 'Arch', how: 'a smooth curve, like a rainbow', key: '7' },
+  swirl:{ name: 'Swirl',how: 'a spiral, round and round', key: '8' }
+};
+const ORDER = ['zip', 'hoop', 'vee', 'zag', 'tri', 'box', 'arch', 'swirl'];
+
+const KINDS = {
+  car:      { name: 'A Car', w: 112, sp: 170, n: 1, quips: ['"beep?"', '"*polite honk*"', '"I am late for brunch."', '"Is the hat… official?"'] },
+  truck:    { name: 'Delivery Truck', w: 176, sp: 140, n: 2, quips: ['"Is this a toll?"', '"Package for… a frog?"', '"I have 40 boxes of more cones."'] },
+  ducks:    { name: 'A Duck Family', w: 165, sp: 90, n: 1, quips: ['"quack" (respectfully)', '"quack quack" (in a hurry)'] },
+  snail:    { name: 'The Snail Bus', w: 182, sp: 55, n: 2, quips: ['"Next stop: eventually."'] },
+  icecream: { name: 'Ice Cream Truck', w: 150, sp: 130, n: 1, quips: ['"Free sprinkles if you let us through!"'] },
+  house:    { name: 'A Walking House', w: 122, sp: 85, n: 3, quips: ['"I\'m late for my foundation."', '"Don\'t mind the chimney."'] },
+  fans:     { name: 'Cone Frog Fan Club', w: 182, sp: 110, n: 1, quips: ['"WE LOVE YOUR HAT"', '"can you sign my cone"'] },
+  cloud:    { name: 'A Cloud on Wheels', w: 150, sp: 100, n: 2, quips: ['*drizzles nervously*'] },
+  moon:     { name: 'The Moon', w: 230, sp: 40, n: 5, quips: ['"pardon me. I took a wrong turn at the sky."'] },
+  hotdog:   { name: 'The Hot Dog Car', w: 160, sp: 150, n: 1, quips: ['"Relish the moment."', '"I am legally a sandwich."'] },
+  bathtub:  { name: 'A Bathtub on Wheels', w: 150, sp: 95, n: 2, quips: ['A capybara in the tub: "…"', '"*rubber duck squeak*"'] },
+  piano:    { name: 'A Walking Grand Piano', w: 160, sp: 80, n: 2, quips: ['"♪ dum dum dummm ♪"', '"I only know one song."'] },
+  fishbowl: { name: 'Goldfish in a Fishbowl Car', w: 130, sp: 120, n: 2, quips: ['"blub." (they have a license)', '"I forgot where I was going."'] },
+  ufo:      { name: 'A Flying Saucer', w: 150, sp: 120, n: 2, quips: ['"TAKE US TO YOUR… cone?"', '"We come in peace. And in traffic."'] },
+  ghostbus: { name: 'The Ghost Bus', w: 185, sp: 100, n: 3, quips: ['"Boo-ss stop?"', '"We\'ve been circling since 1887."'] },
+  dragon:   { name: 'A Dragon in a Cardboard Car', w: 170, sp: 110, n: 3, quips: ['"I am a normal car. Vroom."', '"Please do not look at my tail."'] },
+  rival:    { name: 'Newt the Bucket Mage', w: 120, sp: 90, n: 6, quips: ['"This road is MINE now, toad."', '"Behold, my bucket of power!"'] },
+  whale:    { name: 'A Whale in a Truck', w: 230, sp: 70, n: 4, quips: ['"*long majestic whale noise*"', '"Is this the way to the sea?"'] },
+  sun:      { name: 'The Sun', w: 240, sp: 35, n: 6, quips: ['"Am I early? I feel early."'] }
+};
+
+const WAVES = [
+  { name: 'Morning Rush', unlock: ['zip', 'hoop'], gap: 3.0, list: ['car', 'car', 'car', 'car', 'car', 'car'],
+    intro: 'You found a traffic cone. It is clearly a wizard hat. From now on, nothing passes without a spell.' },
+  { name: 'Delivery Hour', unlock: ['vee'], gap: 3.4, list: ['car', 'truck', 'car', 'truck', 'car', 'truck'],
+    intro: 'Trucks need two spells. You have learned the Vee: one sharp corner.' },
+  { name: 'Lunch Break', unlock: ['tri'], gap: 3.4, list: ['hotdog', 'ducks', 'car', 'truck', 'hotdog', 'car', 'ducks'],
+    intro: 'You have learned the Tri: draw a closed triangle. Also, a hot dog is driving.' },
+  { name: "Odd O'Clock", unlock: [], gap: 3.6, list: ['snail', 'icecream', 'bathtub', 'truck', 'ducks', 'bathtub', 'car'],
+    intro: 'The traffic is getting… unusual. Bless it anyway.' },
+  { name: 'Getting Weird', unlock: ['zag'], gap: 3.8, list: ['house', 'fans', 'cloud', 'car', 'piano', 'house', 'cloud'],
+    intro: 'A house is walking toward you. You have learned the Zag. You will need it.' },
+  { name: 'Dusk', unlock: ['box'], gap: 3.8, list: ['piano', 'fishbowl', 'truck', 'house', 'fans', 'fishbowl', 'cloud'],
+    intro: 'The sun is setting. You have learned the Box: a closed square. Everyone needs more spells now.', extra: 1 },
+  { name: 'Midnight Shift', unlock: ['arch'], gap: 4.0, list: ['car', 'cloud', 'ufo', 'fans', 'moon'],
+    intro: 'You have learned the Arch: one smooth curve. Something enormous and round is rolling down the road.', extra: 1 },
+  { name: 'Witching Hour', unlock: ['swirl'], gap: 4.0, list: ['ufo', 'ghostbus', 'dragon', 'ufo', 'ghostbus', 'rival'],
+    intro: 'You have learned the Swirl: a spiral. Rumor says another wizard wants your road.', extra: 1 },
+  { name: 'Before Dawn', unlock: [], gap: 4.2, list: ['whale', 'dragon', 'piano', 'house', 'ghostbus', 'sun'],
+    intro: 'Last stretch. The sky is getting pink. Something bright is coming.', extra: 1 }
+];
+const SKIES = [['#bfe3ef', '#f4efe2'], ['#a9d8f2', '#eef4ea'], ['#9fd4f7', '#f2f4e4'], ['#f6cf9c', '#f7ead6'], ['#f3b97a', '#f8e0c0'],
+  ['#c99ac2', '#f3c9a7'], ['#20223f', '#3d3a63'], ['#1a1430', '#3a2550'], ['#2e3a6b', '#e7a3a6'], ['#ffd59a', '#fff1dc']];
+const DARK = [false, false, false, false, false, false, true, true, true, false];
+const TRUCK_LABELS = ['DEFINITELY BOXES', 'SOUP (WET)', 'MORE CONES', 'MYSTERY LOAF', 'ONE (1) PIANO'];
+const CAR_COLORS = ['#e8534a', '#4a90d9', '#f2b632', '#7bc47f', '#b77fd1', '#f08aa8'];
+
+const ENDING = [
+  ['mole', 'Morning. Excuse me. Little guy. Is that my cone?'],
+  ['mole', 'Have you been out here all night?'],
+  ['frog', '…'],
+  ['mole', 'Also, that "barrier" is a stick. This road has been open since Tuesday.'],
+  ['mole', 'Nobody was stopping for your spells. They stopped because you looked so official.'],
+  ['mole', 'Honestly? Traffic has never been this polite. Keep the cone. Here, have a vest.'],
+  ['frog', 'ribbit.']
+];
+
+/* ---------- state ---------- */
+let S;
+function fresh() {
+  return {
+    phase: 'title', wave: 0, t: 0, vehicles: [], honk: 0, spawnIdx: 0, spawnTimer: 1, bannerT: 0, napT: 0,
+    endStep: 0, moleX: 1040, unlocked: [], particles: [], stroke: null, oldStroke: null, strokeFade: 0,
+    gate: 0, frogCast: 0, combo: 0, vest: false, nextId: 1,
+    stats: { blessed: 0, runes: 0, fizzles: 0, naps: 0, best: 0, time: 0 }
+  };
+}
+S = fresh();
+
+/* ---------- audio ---------- */
+let AC = null, muted = false;
+function audio() {
+  if (AC || muted) return;
+  try { const A = window.AudioContext || window.webkitAudioContext; if (A) AC = new A(); } catch (e) { AC = null; }
+}
+function tone(f, d, type, vol, slide, delay) {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+  g.gain.setValueAtTime(vol || 0.15, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+}
+const SFX = {
+  rune: () => { tone(880, 0.12, 'triangle', 0.12); tone(1320, 0.18, 'triangle', 0.1, 0, 0.06); },
+  bless: () => [660, 880, 1100, 1320].forEach((f, i) => tone(f, 0.2, 'triangle', 0.11, 0, i * 0.06)),
+  fizzle: () => { tone(300, 0.35, 'sawtooth', 0.08, 80); },
+  honk: () => { tone(330, 0.12, 'square', 0.05); tone(330, 0.16, 'square', 0.05, 0, 0.16); },
+  snore: () => { tone(110, 0.8, 'sine', 0.12, 70); },
+  fanfare: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.25, 'square', 0.05, 0, i * 0.1)),
+  ribbit: () => { tone(220, 0.08, 'square', 0.08, 160); tone(240, 0.1, 'square', 0.08, 170, 0.12); }
+};
+function sfx(n) { if (SFX[n]) SFX[n](); }
+
+/* ---------- toast + panel ---------- */
+let toastT = 0;
+function toast(msg, secs) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('on'); toastT = secs || 2.6;
+}
+const cache = {};
+function setText(id, v) { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } }
+
+const ICON = {
+  zip: '<path d="M4 15 L26 15"/>',
+  hoop: '<circle cx="15" cy="15" r="10"/>',
+  vee: '<path d="M5 6 L15 24 L25 6"/>',
+  zag: '<path d="M5 6 L25 6 L5 24 L25 24"/>',
+  tri: '<path d="M15 4 L26 25 L4 25 Z"/>',
+  box: '<path d="M6 6 H24 V24 H6 Z"/>',
+  arch: '<path d="M4 24 Q15 -4 26 24"/>',
+  swirl: '<path d="M15 15 m0 0 a2 2 0 0 1 3 1 a5 5 0 0 1 -6 4 a8 8 0 0 1 -4 -9 a11 11 0 0 1 14 -7"/>'
+};
+function buildBook() {
+  $('book').innerHTML = ORDER.map(r =>
+    `<button class="rune" id="rb-${r}" data-r="${r}"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICON[r]}</svg><span><b>${RUNES[r].key}. ${RUNES[r].name}</b><small>${RUNES[r].how}</small></span></button>`).join('');
+  for (const b of document.querySelectorAll('.rune')) b.addEventListener('click', () => { audio(); if (S.phase === 'play') cast(b.dataset.r); else advance(); });
+}
+buildBook();
+
+function syncPanel() {
+  const wv = WAVES[S.wave];
+  setText('wave', S.phase === 'title' ? 'Not clocked in' : S.phase === 'ending' || S.phase === 'end' ? 'Shift over' : `Wave ${S.wave + 1}/${WAVES.length}: ${wv.name}`);
+  const pv = S.phase === 'title' ? '' : wv.list.map((_, i) => i < S.doneInWave ? 'd' : '').join(',') + '|' + S.wave;
+  if (cache.prog !== pv) {
+    cache.prog = pv;
+    $('prog').innerHTML = S.phase === 'title' ? '' : wv.list.map((_, i) => `<b class="${i < S.doneInWave ? 'd' : ''}"></b>`).join('');
+  }
+  const hp = Math.round(S.honk);
+  if (cache.honk !== hp) { cache.honk = hp; $('honk').style.width = hp + '%'; }
+  const v = waiting();
+  let who = 'Nobody yet', quip = '', hint = '';
+  if (S.phase === 'title') hint = 'Click the road or press Space to start.';
+  else if (S.phase === 'banner') hint = 'Get ready… (click to skip)';
+  else if (S.phase === 'nap') { who = 'The frog'; quip = 'is taking a stress nap.'; hint = 'Shh. Everyone is calming down.'; }
+  else if (S.phase === 'ending') hint = 'Click or press Space to continue.';
+  else if (S.phase === 'end') hint = 'Thanks for directing traffic.';
+  else if (v) {
+    who = KINDS[v.kind].name; quip = v.quip;
+    const need = v.runes[v.done];
+    hint = `Draw ${RUNES[need].how} on the road, or press ${RUNES[need].key}.` + (v.runes.length > 1 ? ` (spell ${v.done + 1} of ${v.runes.length})` : '');
+  } else hint = 'Wait for the next vehicle to pull up to your barrier.';
+  setText('who', who); setText('quip', quip); setText('hint', hint);
+  const need = v && S.phase === 'play' ? v.runes[v.done] : '';
+  const bk = need + '|' + S.unlocked.join();
+  if (cache.book !== bk) {
+    cache.book = bk;
+    for (const r of ORDER) {
+      const b = $('rb-' + r);
+      b.classList.toggle('need', r === need);
+      b.classList.toggle('lock', !S.unlocked.includes(r));
+    }
+  }
+}
+
+/* ---------- flow ---------- */
+function start() { audio(); S = fresh(); for (const k in cache) delete cache[k]; $('endcard').hidden = true; startWave(0); }
+function startWave(i) {
+  S.wave = i; S.spawnIdx = 0; S.spawnTimer = 0.8; S.doneInWave = 0;
+  S.phase = 'banner'; S.bannerT = 3.4;
+  const fresh = WAVES[i].unlock.filter(r => !S.unlocked.includes(r));
+  S.unlocked.push(...fresh);
+  if (i > 0 && fresh.length) toast(`New rune learned: ${fresh.map(r => RUNES[r].name).join(', ')}!`, 3);
+  sfx('fanfare');
+}
+function startEnding() { S.phase = 'ending'; S.endStep = 0; S.moleX = 1040; }
+function advance() {
+  audio();
+  if (S.phase === 'title') start();
+  else if (S.phase === 'banner') S.bannerT = 0;
+  else if (S.phase === 'ending') {
+    if (S.moleX > 732) return;
+    S.endStep++;
+    if (ENDING[S.endStep] && ENDING[S.endStep][1].includes('vest')) { S.vest = true; burst(690, 240, 18, '#f5c518'); }
+    if (ENDING[S.endStep] && ENDING[S.endStep][0] === 'frog') sfx('ribbit');
+    if (S.endStep >= ENDING.length) finish();
+  } else if (S.phase === 'end') start();
+}
+function rankFor() {
+  const sc = S.stats.fizzles + S.stats.naps * 3;
+  if (sc <= 4) return ['Archmage of Asphalt', 'Not one car dared to honk. Mostly.'];
+  if (sc <= 10) return ['Certified Cone Sorcerer', 'A few fizzles, but the Sun came up on time.'];
+  if (sc <= 20) return ['Apprentice Pylon', 'Lots of naps. Very relaxed traffic.'];
+  return ['A Frog Who Is Wearing a Cone', 'Which, to be fair, is all any of us are.'];
+}
+function finish() {
+  S.phase = 'end';
+  const [r, line] = rankFor();
+  const st = S.stats, m = Math.floor(st.time / 60), s = Math.floor(st.time % 60);
+  $('rank').textContent = r; $('rankLine').textContent = line;
+  $('stats').innerHTML = [
+    ['Vehicles blessed', st.blessed], ['Runes cast', st.runes], ['Fizzles', st.fizzles],
+    ['Stress naps', st.naps], ['Best combo', st.best], ['Shift length', `${m}:${String(s).padStart(2, '0')}`]
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('endcard').hidden = false;
+  sfx('fanfare');
+}
+$('again').addEventListener('click', start);
+$('mute').addEventListener('click', () => {
+  muted = !muted; $('mute').textContent = 'Sound: ' + (muted ? 'off' : 'on'); $('mute').setAttribute('aria-pressed', String(muted));
+  if (!muted) audio();
+});
+
+function pickRunes(n, kind) {
+  const pool = S.unlocked.slice();
+  if (kind === 'fans') return ['vee'];
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let r = pool[Math.floor(Math.random() * pool.length)];
+    if (out.length && r === out[out.length - 1]) r = pool[Math.floor(Math.random() * pool.length)];
+    out.push(r);
+  }
+  // the first two arrivals of a wave practice the rune you just learned
+  const fresh = WAVES[S.wave].unlock.filter(u => u !== 'zip' && u !== 'hoop');
+  if (fresh.length && S.spawnIdx < 2 && !out.includes(fresh[0])) out[out.length - 1] = fresh[0];
+  return out;
+}
+function spawn(kind) {
+  const k = KINDS[kind];
+  const big = ['moon', 'rival', 'sun', 'whale'].includes(kind);
+  const n = big || kind === 'fans' ? k.n : Math.min(3, k.n + (WAVES[S.wave].extra || 0));
+  S.vehicles.push({
+    id: S.nextId++, kind, x: -k.w - 10, w: k.w, sp: k.sp, go: false, goSp: 0, done: 0, runes: pickRunes(n, kind), counter: 0,
+    stopped: false, atGate: false, phase: Math.random() * 6, quip: k.quips[Math.floor(Math.random() * k.quips.length)],
+    color: CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)], label: TRUCK_LABELS[Math.floor(Math.random() * TRUCK_LABELS.length)], wob: 0
+  });
+}
+function waiting() { return S.vehicles.find(v => !v.go && v.atGate) || null; }
+
+function cast(r) {
+  if (S.phase !== 'play') return 'idle';
+  S.frogCast = 0.6;
+  const v = waiting();
+  if (!v) { toast('Nobody at the barrier yet. Save your magic.', 1.8); return 'none'; }
+  const need = v.runes[v.done], cx = v.x + v.w / 2, cy = LANE - vh(v) / 2;
+  if (r === need) {
+    v.done++; S.stats.runes++; S.combo++; S.stats.best = Math.max(S.stats.best, S.combo);
+    burst(cx, cy, 10, '#f5c518'); v.wob = 0.4;
+    if (v.done >= v.runes.length) {
+      v.go = true; S.stats.blessed++; S.doneInWave++;
+      burst(cx, cy, 22, '#f5c518'); sfx('bless');
+      if (v.kind === 'icecream') { S.honk = Math.max(0, S.honk - 25); toast('Free sprinkles! Everyone calms down. (Honk −25)'); burst(cx, cy - 40, 20, '#f08aa8'); }
+      else if (v.kind === 'fans') toast('Your fans scream with joy. One faints.');
+      else if (v.kind === 'moon') toast('The Moon rolls on, back toward the sky.', 3);
+      else if (v.kind === 'rival') toast('Newt drops his bucket and flees. Your road. Your cone.', 3);
+      else if (v.kind === 'sun') toast('The Sun rises right on schedule. Good morning!', 3);
+      else if (v.kind === 'whale') toast('The whale sings you a thank-you song. It takes a while.');
+      else if (S.combo > 0 && S.combo % 8 === 0) toast(`${S.combo} spells in a row! Sparkly.`);
+      return 'bless';
+    }
+    sfx('rune'); return 'ok';
+  }
+  S.stats.fizzles++; S.combo = 0; S.honk = Math.min(100, S.honk + 8);
+  for (let i = 0; i < 8; i++) S.particles.push({ x: cx, y: cy, vx: (Math.random() - 0.5) * 120, vy: -Math.random() * 80, life: 0.9, max: 0.9, col: '#9a948a', type: 'puff' });
+  S.particles.push({ x: cx, y: cy - 30, vx: 0, vy: -30, life: 1.2, max: 1.2, type: 'text', text: 'fizzle', col: '#6d675e' });
+  toast(`Fizzle! That was ${RUNES[r].name}. They need ${RUNES[need].name}: ${RUNES[need].how}.`);
+  sfx('fizzle');
+  return 'fizzle';
+}
+function burst(x, y, n, col) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 160;
+    S.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, life: 0.8 + Math.random() * 0.5, max: 1.3, col, type: 'spark', r: 4 + Math.random() * 6 });
+  }
+}
+
+/* ---------- gesture recognizer ---------- */
+function recognize(pts) {
+  if (!pts || pts.length < 4) return null;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, len = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+    if (i) len += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+  }
+  const diag = Math.hypot(x1 - x0, y1 - y0);
+  if (diag < 28 || len < 30) return null;
+  // resample to N evenly spaced points
+  const N = 40, step = len / (N - 1), rs = [{ x: pts[0].x, y: pts[0].y }];
+  let acc = 0, prev = pts[0];
+  for (let i = 1; i < pts.length; i++) {
+    let cur = pts[i], d = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+    while (acc + d >= step && rs.length < N) {
+      const t = (step - acc) / d, q = { x: prev.x + (cur.x - prev.x) * t, y: prev.y + (cur.y - prev.y) * t };
+      rs.push(q); prev = q; d = Math.hypot(cur.x - prev.x, cur.y - prev.y); acc = 0;
+    }
+    acc += d; prev = cur;
+  }
+  while (rs.length < N) rs.push({ x: pts[pts.length - 1].x, y: pts[pts.length - 1].y });
+  const ang = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+  const diff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+  let turn = 0;
+  for (let i = 1; i < N - 1; i++) turn += diff(ang(rs[i - 1], rs[i]), ang(rs[i], rs[i + 1]));
+  const at = Math.abs(turn);
+  const se = Math.hypot(rs[N - 1].x - rs[0].x, rs[N - 1].y - rs[0].y);
+  const straight = se / len;
+  if (at > 9) return 'swirl';
+  if (straight > 0.86) return 'zip';
+  // count sharp corners with a sliding window (wrapping around for closed shapes)
+  const K = 3, closed = se < 0.38 * diag && at > 3.4;
+  const M = closed ? N - 1 : N;
+  let corners = 0, inCorner = false, firstIn = false;
+  const from = closed ? 0 : K, to = closed ? M : N - K;
+  for (let i = from; i < to; i++) {
+    const a = rs[(i - K + M) % M], b = rs[i], c = rs[(i + K) % M];
+    const d = Math.abs(diff(ang(a, b), ang(b, c)));
+    if (d > 1.2) { if (!inCorner) { corners++; if (i === from) firstIn = true; } inCorner = true; } else inCorner = false;
+  }
+  if (closed && inCorner && firstIn && corners > 1) corners--; // same corner counted at both ends
+  if (closed) return corners <= 1 ? 'hoop' : corners <= 3 ? 'tri' : 'box';
+  if (corners === 0) {
+    if (at > 4.6) return 'hoop';
+    if (at > 1.5) return 'arch';
+    return straight > 0.7 ? 'zip' : null;
+  }
+  if (corners === 1) return 'vee';
+  return 'zag';
+}
+
+/* ---------- update ---------- */
+function vh(v) { return { car: 64, truck: 84, ducks: 40, snail: 84, icecream: 96, house: 134, fans: 52, cloud: 88, moon: 230, hotdog: 70, bathtub: 92, piano: 110, fishbowl: 100, ufo: 120, ghostbus: 96, dragon: 110, rival: 120, whale: 150, sun: 240 }[v.kind]; }
+function update(dt) {
+  dt = Math.min(dt, 0.05);
+  S.t += dt;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  if (S.frogCast > 0) S.frogCast -= dt;
+  if (S.strokeFade > 0) S.strokeFade -= dt;
+  for (const p of S.particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.type === 'spark') p.vy += 220 * dt; }
+  S.particles = S.particles.filter(p => p.life > 0);
+
+  if (S.phase === 'banner') { S.bannerT -= dt; if (S.bannerT <= 0) S.phase = 'play'; }
+  else if (S.phase === 'nap') {
+    S.napT -= dt; S.honk = Math.max(0, S.honk - 40 * dt);
+    if (Math.random() < dt * 1.5) S.particles.push({ x: 720, y: 150, vx: 20, vy: -30, life: 1.5, max: 1.5, type: 'text', text: 'z', col: INK });
+    if (S.napT <= 0) { S.honk = 0; S.phase = 'play'; toast('The frog wakes up refreshed. Back to wizarding.'); }
+  }
+  else if (S.phase === 'ending') { if (S.moleX > 730) S.moleX = Math.max(730, S.moleX - 120 * dt); }
+  if (S.phase === 'play' || S.phase === 'banner') S.stats.time += dt;
+  if (S.phase !== 'play') { gateAnim(dt); return; }
+
+  const wv = WAVES[S.wave];
+  S.spawnTimer -= dt;
+  if (S.spawnTimer <= 0 && S.spawnIdx < wv.list.length) {
+    const last = S.vehicles[S.vehicles.length - 1];
+    if (last && last.x < 30) S.spawnTimer = 0.3;
+    else { spawn(wv.list[S.spawnIdx++]); S.spawnTimer = wv.gap; }
+  }
+  let prevBack = null, stoppedN = 0;
+  for (const v of S.vehicles) {
+    v.phase += dt; if (v.wob > 0) v.wob -= dt;
+    if (v.go) { v.goSp = Math.min(320, v.goSp + 400 * dt); v.x += Math.max(v.goSp, v.sp) * dt; continue; }
+    const stopFront = prevBack === null ? GATE - 8 : prevBack - 16;
+    const front = v.x + v.w;
+    if (front < stopFront - 0.5) { v.x = Math.min(v.x + v.sp * dt, stopFront - v.w); v.stopped = false; }
+    else v.stopped = true;
+    v.atGate = prevBack === null && v.x + v.w >= GATE - 12;
+    if (v.stopped) { stoppedN++; S.honk += (['moon', 'sun', 'rival', 'whale'].includes(v.kind) ? 1.2 : 2.0) * dt; }
+    if (v.kind === 'rival' && v.atGate) {
+      v.counter += dt;
+      if (v.counter > 6) {
+        v.counter = 0;
+        if (v.done > 0) { v.done--; toast('Newt counter-spells with his bucket! You lost a rune. Hurry!'); sfx('fizzle'); burst(v.x + v.w / 2, LANE - 100, 8, '#6fb3d9'); }
+      }
+    }
+    prevBack = v.x;
+  }
+  S.vehicles = S.vehicles.filter(v => v.x < W + 40);
+  if (stoppedN >= 2 && Math.random() < dt * 0.35) {
+    const v = S.vehicles.filter(q => q.stopped && !q.go && q.kind !== 'moon')[0];
+    if (v) { sfx('honk'); S.particles.push({ x: v.x + 20, y: LANE - vh(v) - 14, vx: -10, vy: -25, life: 1, max: 1, type: 'text', text: 'HONK', col: '#d9342b' }); }
+  }
+  if (S.honk >= 100) {
+    S.honk = 100; S.phase = 'nap'; S.napT = 3.2; S.stats.naps++; S.combo = 0;
+    toast('Too much honking! The frog takes a stress nap.', 3); sfx('snore');
+  }
+  gateAnim(dt);
+  if (S.spawnIdx >= wv.list.length && S.vehicles.length === 0) {
+    if (S.wave < WAVES.length - 1) startWave(S.wave + 1); else startEnding();
+  }
+}
+function gateAnim(dt) {
+  const open = S.phase === 'ending' || S.vehicles.some(v => v.go && v.x < GATE + 12 && v.x + v.w > GATE - 80);
+  S.gate += ((open ? 1 : 0) - S.gate) * Math.min(1, dt * 10);
+}
+
+/* ---------- drawing helpers ---------- */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function inkFill(c) { ctx.fillStyle = c; ctx.fill(); ctx.stroke(); }
+function wheel(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); inkFill('#2b2724'); ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, 7); ctx.fillStyle = '#d9d2c4'; ctx.fill(); }
+function eye(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = INK; ctx.fill(); }
+function sparkle(x, y, r, col) {
+  ctx.beginPath(); ctx.moveTo(x, y - r);
+  ctx.quadraticCurveTo(x, y, x + r * 0.6, y); ctx.quadraticCurveTo(x, y, x, y + r);
+  ctx.quadraticCurveTo(x, y, x - r * 0.6, y); ctx.quadraticCurveTo(x, y, x, y - r);
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3;
+}
+function plus(x, y, r) { ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r * 1.4); ctx.lineTo(x, y + r * 1.4); ctx.lineWidth = 2.5; ctx.stroke(); ctx.lineWidth = 3; }
+function runeIcon(type, cx, cy, r) {
+  ctx.beginPath();
+  if (type === 'zip') { ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); }
+  else if (type === 'hoop') ctx.arc(cx, cy, r * 0.8, 0, 7);
+  else if (type === 'vee') { ctx.moveTo(cx - r * 0.8, cy - r * 0.7); ctx.lineTo(cx, cy + r * 0.7); ctx.lineTo(cx + r * 0.8, cy - r * 0.7); }
+  else if (type === 'tri') { ctx.moveTo(cx, cy - r * 0.85); ctx.lineTo(cx + r * 0.9, cy + r * 0.75); ctx.lineTo(cx - r * 0.9, cy + r * 0.75); ctx.closePath(); }
+  else if (type === 'box') { ctx.rect(cx - r * 0.75, cy - r * 0.75, r * 1.5, r * 1.5); }
+  else if (type === 'arch') { ctx.moveTo(cx - r * 0.9, cy + r * 0.7); ctx.quadraticCurveTo(cx, cy - r * 1.3, cx + r * 0.9, cy + r * 0.7); }
+  else if (type === 'swirl') { for (let a = 0; a < 12; a += 0.25) { const rad = r * 0.08 + a * r * 0.07; ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } }
+  else { ctx.moveTo(cx - r * 0.8, cy - r * 0.7); ctx.lineTo(cx + r * 0.8, cy - r * 0.7); ctx.lineTo(cx - r * 0.8, cy + r * 0.7); ctx.lineTo(cx + r * 0.8, cy + r * 0.7); }
+  ctx.stroke();
+}
+function wrap(text, maxW) {
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line); return lines;
+}
+function bubble(text, x, y, tx, ty, maxW) {
+  ctx.font = '21px "Patrick Hand", sans-serif';
+  const lines = wrap(text, maxW || 280), lh = 24;
+  const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 28, h = lines.length * lh + 18;
+  const bx = Math.max(8, Math.min(W - w - 8, x - w / 2)), by = y - h;
+  ctx.lineWidth = 3; ctx.strokeStyle = INK;
+  ctx.beginPath(); ctx.moveTo(Math.min(Math.max(tx, bx + 20), bx + w - 20) - 10, by + h - 2); ctx.lineTo(tx, ty); ctx.lineTo(Math.min(Math.max(tx, bx + 20), bx + w - 20) + 10, by + h - 2);
+  ctx.fillStyle = '#fffdf6'; ctx.fill(); ctx.stroke();
+  rr(bx, by, w, h, 14); inkFill('#fffdf6');
+  ctx.beginPath(); ctx.moveTo(Math.min(Math.max(tx, bx + 20), bx + w - 20) - 9, by + h - 1.5); ctx.lineTo(Math.min(Math.max(tx, bx + 20), bx + w - 20) + 9, by + h - 1.5); ctx.strokeStyle = '#fffdf6'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  lines.forEach((l, i) => ctx.fillText(l, bx + 14, by + 10 + i * lh));
+}
+
+/* paper grain, made once */
+const grain = document.createElement('canvas'); grain.width = W; grain.height = H;
+{
+  const g = grain.getContext('2d');
+  if (g) { for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(80,60,40,${Math.random() * 0.07})`; g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2); } }
+}
+
+/* ---------- the frog ---------- */
+function drawFrog(cx, by, s, o) {
+  ctx.save(); ctx.translate(cx, by); ctx.scale(s, s);
+  ctx.lineWidth = 3.2; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const bob = o.sleep ? Math.sin(S.t * 2) * 1.5 : Math.sin(S.t * 3) * 1;
+  ctx.translate(0, bob);
+  // body
+  ctx.beginPath(); ctx.moveTo(-32, -2);
+  ctx.bezierCurveTo(-38, -30, -32, -58, 0, -60); ctx.bezierCurveTo(32, -58, 38, -30, 32, -2);
+  ctx.quadraticCurveTo(26, 8, 18, 0); ctx.lineTo(-18, 0); ctx.quadraticCurveTo(-26, 8, -32, -2); ctx.closePath();
+  const gr = ctx.createRadialGradient(-4, -24, 4, 0, -24, 42); gr.addColorStop(0, '#ede53f'); gr.addColorStop(0.55, '#b5d63a'); gr.addColorStop(1, '#79b535');
+  inkFill(gr);
+  ctx.beginPath(); ctx.moveTo(-11, -12); ctx.lineTo(-11, 0); ctx.moveTo(11, -12); ctx.lineTo(11, 0); ctx.stroke();
+  if (o.vest) {
+    ctx.beginPath(); ctx.moveTo(-28, -30); ctx.lineTo(28, -30); ctx.lineTo(30, -4); ctx.lineTo(-30, -4); ctx.closePath(); inkFill('#f07a1a');
+    ctx.fillStyle = '#f7f06a'; ctx.fillRect(-29, -20, 58, 6);
+  }
+  // mouth
+  ctx.beginPath(); ctx.moveTo(-8, -29); ctx.lineTo(8, -29); ctx.stroke();
+  // cone
+  ctx.beginPath(); ctx.moveTo(-24, -62); ctx.lineTo(-5, -142); ctx.quadraticCurveTo(0, -149, 5, -142); ctx.lineTo(24, -62); ctx.closePath();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = '#ee6a2c'; ctx.fillRect(-30, -150, 60, 90);
+  ctx.fillStyle = '#f7f2ea'; ctx.fillRect(-30, -103, 60, 15); ctx.fillRect(-30, -130, 60, 11); ctx.fillRect(-30, -150, 60, 9);
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-12, -150, 7, 90);
+  ctx.restore(); ctx.stroke();
+  // brim
+  ctx.beginPath(); ctx.moveTo(-46, -34); ctx.lineTo(-34, -66); ctx.lineTo(34, -66); ctx.lineTo(46, -34); ctx.quadraticCurveTo(0, -44, -46, -34); ctx.closePath();
+  inkFill('#ef6127');
+  ctx.beginPath(); ctx.moveTo(-36, -50); ctx.lineTo(36, -50); ctx.strokeStyle = 'rgba(29,26,23,.25)'; ctx.stroke(); ctx.strokeStyle = INK;
+  // eyes
+  if (o.sleep) { ctx.beginPath(); ctx.arc(-25, -41, 7, 0.2, Math.PI - 0.2); ctx.moveTo(32, -41); ctx.arc(25, -41, 7, 0.2, Math.PI - 0.2); ctx.stroke(); }
+  else {
+    const blink = (S.t % 4) < 0.12;
+    if (blink) { ctx.beginPath(); ctx.moveTo(-32, -40); ctx.lineTo(-18, -40); ctx.moveTo(18, -40); ctx.lineTo(32, -40); ctx.stroke(); }
+    else { eye(-25, -41, 8.5); eye(25, -41, 8.5); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-22, -44, 2.2, 0, 7); ctx.arc(28, -44, 2.2, 0, 7); ctx.fill(); }
+  }
+  // tip glow when casting
+  if (o.cast > 0) { ctx.globalAlpha = Math.min(1, o.cast * 2); sparkle(0, -156, 16, '#fff6b0'); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+function drawMole(x, y) {
+  ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3; ctx.strokeStyle = INK;
+  const step = S.moleX > 730 ? Math.sin(S.t * 10) * 3 : 0;
+  ctx.beginPath(); ctx.ellipse(0, -40, 30, 40, 0, 0, 7); inkFill('#8a6a55');
+  ctx.beginPath(); ctx.moveTo(-26, -50); ctx.lineTo(26, -50); ctx.lineTo(28, -10); ctx.lineTo(-28, -10); ctx.closePath(); inkFill('#f07a1a');
+  ctx.fillStyle = '#f7f06a'; ctx.fillRect(-27, -34, 54, 6);
+  ctx.beginPath(); ctx.ellipse(-24, -60, 10, 6, 0, 0, 7); inkFill('#f2a7a7');
+  eye(-12, -66, 3); eye(4, -66, 3);
+  ctx.beginPath(); ctx.ellipse(-12 + step, 0, 9, 5, 0, 0, 7); ctx.ellipse(12 - step, 0, 9, 5, 0, 0, 7); inkFill('#6d5242');
+  rr(18, -46, 22, 28, 3); inkFill('#d8c9a8');
+  ctx.beginPath(); ctx.moveTo(22, -38); ctx.lineTo(36, -38); ctx.moveTo(22, -31); ctx.lineTo(34, -31); ctx.stroke();
+  // hard hat
+  ctx.beginPath(); ctx.arc(-4, -74, 22, Math.PI, 0); ctx.closePath(); inkFill('#f5c518');
+  ctx.restore();
+}
+
+/* ---------- vehicles ---------- */
+function drawVehicle(v) {
+  const x = v.x, y = LANE, w = v.w, t = v.phase;
+  ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (v.wob > 0) ctx.translate(Math.sin(v.wob * 60) * 2, 0);
+  const moving = !v.stopped || v.go;
+  const k = v.kind;
+  if (k === 'car') {
+    rr(x + 24, y - 62, w - 54, 28, 12); inkFill('#cfe7f2');
+    ctx.beginPath(); ctx.moveTo(x + 56, y - 62); ctx.lineTo(x + 56, y - 36); ctx.stroke();
+    rr(x, y - 42, w, 30, 12); inkFill(v.color);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x + 8, y - 38, w - 30, 6);
+    eye(x + w - 10, y - 30, 4);
+    wheel(x + 24, y - 10, 11); wheel(x + w - 26, y - 10, 11);
+  } else if (k === 'truck') {
+    rr(x, y - 84, w - 56, 64, 6); inkFill('#efe3c9');
+    ctx.fillStyle = INK; ctx.font = '15px "Patrick Hand"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(v.label, x + (w - 56) / 2, y - 52);
+    rr(x + w - 58, y - 60, 58, 42, 9); inkFill(v.color);
+    rr(x + w - 44, y - 54, 30, 16, 5); inkFill('#cfe7f2');
+    eye(x + w - 8, y - 28, 4);
+    wheel(x + 26, y - 12, 12); wheel(x + 70, y - 12, 12); wheel(x + w - 26, y - 12, 12);
+  } else if (k === 'ducks') {
+    for (let i = 0; i < 5; i++) {
+      const big = i === 0, s = big ? 1.4 : 0.85, dx = x + w - (big ? 30 : 58 + (i - 1) * 30), hop = moving ? Math.abs(Math.sin(t * 9 + i)) * 4 : 0;
+      ctx.save(); ctx.translate(dx, y - 6 - hop); ctx.scale(s, s);
+      ctx.beginPath(); ctx.ellipse(0, -10, 14, 10, 0, 0, 7); inkFill(big ? '#f3f0e6' : '#f6d743');
+      ctx.beginPath(); ctx.arc(10, -22, 7, 0, 7); inkFill(big ? '#f3f0e6' : '#f6d743');
+      ctx.beginPath(); ctx.moveTo(16, -23); ctx.lineTo(23, -21); ctx.lineTo(16, -19); inkFill('#f08a24');
+      eye(12, -24, 1.6); ctx.restore();
+    }
+  } else if (k === 'snail') {
+    ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + w, y - 6); ctx.lineTo(x + w + 6, y - 30); ctx.quadraticCurveTo(x + w - 6, y - 40, x + w - 30, y - 34); ctx.lineTo(x, y - 26); ctx.closePath(); inkFill('#c9b98f');
+    ctx.beginPath(); ctx.moveTo(x + w - 10, y - 34); ctx.lineTo(x + w - 4, y - 66); ctx.moveTo(x + w - 22, y - 34); ctx.lineTo(x + w - 22, y - 64); ctx.stroke();
+    eye(x + w - 4, y - 68, 5); eye(x + w - 22, y - 66, 5);
+    ctx.beginPath(); ctx.arc(x + 70, y - 46, 44, 0, 7); inkFill('#d9894a');
+    ctx.beginPath(); for (let a = 0; a < 12; a += 0.2) { const r = 40 - a * 3.1; ctx.lineTo(x + 70 + Math.cos(a) * r, y - 46 + Math.sin(a) * r); } ctx.stroke();
+    for (let i = 0; i < 3; i++) { rr(x + 38 + i * 24, y - 70, 16, 13, 4); inkFill('#cfe7f2'); }
+    ctx.fillStyle = INK; ctx.font = '13px "Patrick Hand"'; ctx.textAlign = 'center'; ctx.fillText('BUS', x + 70, y - 24);
+  } else if (k === 'icecream') {
+    rr(x, y - 70, w, 54, 10); inkFill('#fbd3df');
+    ctx.fillStyle = '#7bc8c0'; ctx.fillRect(x + 4, y - 34, w - 8, 8);
+    rr(x + w - 44, y - 64, 32, 20, 5); inkFill('#cfe7f2');
+    ctx.beginPath(); ctx.moveTo(x + 40, y - 70); ctx.lineTo(x + 60, y - 70); ctx.lineTo(x + 50, y - 88); ctx.closePath(); inkFill('#e3b06a');
+    ctx.beginPath(); ctx.arc(x + 50, y - 90, 13, Math.PI * 0.9, Math.PI * 2.1); ctx.closePath(); inkFill('#f6c2d2');
+    eye(x + w - 8, y - 26, 4);
+    wheel(x + 28, y - 12, 12); wheel(x + w - 30, y - 12, 12);
+  } else if (k === 'house') {
+    const step = moving ? Math.sin(t * 8) * 8 : 0;
+    ctx.beginPath(); ctx.moveTo(x + 40, y - 34); ctx.lineTo(x + 40 + step, y - 4); ctx.lineTo(x + 30 + step, y - 2);
+    ctx.moveTo(x + w - 40, y - 34); ctx.lineTo(x + w - 40 - step, y - 4); ctx.lineTo(x + w - 30 - step, y - 2);
+    ctx.strokeStyle = '#d98a1f'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    rr(x + 8, y - 96, w - 16, 62, 3); inkFill('#9fc3d9');
+    ctx.beginPath(); ctx.moveTo(x, y - 94); ctx.lineTo(x + w / 2, y - 134); ctx.lineTo(x + w, y - 94); ctx.closePath(); inkFill('#c45a3c');
+    rr(x + w - 32, y - 132, 14, 22, 2); inkFill('#8e8279');
+    rr(x + w / 2 - 12, y - 66, 24, 32, 3); inkFill('#8a5a3a');
+    rr(x + 18, y - 86, 22, 18, 3); inkFill('#fff2b0'); rr(x + w - 40, y - 86, 22, 18, 3); inkFill('#fff2b0');
+    eye(x + 29, y - 77, 3.5); eye(x + w - 29, y - 77, 3.5);
+  } else if (k === 'fans') {
+    for (let i = 0; i < 5; i++) {
+      const hop = Math.abs(Math.sin(t * 7 + i * 1.3)) * (moving ? 10 : 5);
+      drawFrog(x + 20 + i * 35, y - 2 - hop, 0.34, { cast: 0 });
+    }
+  } else if (k === 'cloud') {
+    ctx.beginPath(); ctx.moveTo(x + 20, y - 72); ctx.lineTo(x + 18, y - 26); ctx.moveTo(x + w - 20, y - 72); ctx.lineTo(x + w - 18, y - 26); ctx.stroke();
+    ctx.beginPath();
+    [[30, -52, 24], [62, -64, 30], [98, -60, 28], [124, -46, 22], [80, -38, 26], [44, -36, 22]].forEach(([dx, dy, r]) => { ctx.moveTo(x + dx + r, y + dy); ctx.arc(x + dx, y + dy, r, 0, 7); });
+    ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); [[30, -52, 24], [62, -64, 30], [98, -60, 28], [124, -46, 22], [80, -38, 26], [44, -36, 22]].forEach(([dx, dy, r]) => { ctx.moveTo(x + dx + r - 3, y + dy); ctx.arc(x + dx, y + dy, r - 3, 0, 7); }); ctx.fill();
+    eye(x + 96, y - 56, 3.5); eye(x + 116, y - 54, 3.5);
+    ctx.beginPath(); ctx.arc(x + 106, y - 46, 5, 0.2, Math.PI - 0.2); ctx.stroke();
+    if (v.stopped && !v.go) for (let i = 0; i < 3; i++) { const dy = ((t * 60 + i * 13) % 26); ctx.beginPath(); ctx.moveTo(x + 40 + i * 28, y - 16 + dy * 0.5); ctx.lineTo(x + 38 + i * 28, y - 10 + dy * 0.5); ctx.strokeStyle = '#4a90d9'; ctx.stroke(); ctx.strokeStyle = INK; }
+    wheel(x + 30, y - 12, 12); wheel(x + w - 30, y - 12, 12);
+  } else if (k === 'hotdog') {
+    ctx.beginPath(); ctx.ellipse(x + w / 2, y - 40, w / 2, 22, 0, 0, 7); inkFill('#e9b968');
+    ctx.beginPath(); ctx.ellipse(x + w / 2, y - 50, w / 2 - 6, 13, 0, 0, 7); inkFill('#c8553d');
+    ctx.beginPath(); for (let i = 0; i < 8; i++) { const px = x + 22 + i * 16; ctx.lineTo(px, y - 54 + (i % 2 ? 5 : -2)); } ctx.strokeStyle = '#f2d03a'; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    eye(x + w - 16, y - 42, 4);
+    wheel(x + 30, y - 12, 11); wheel(x + w - 30, y - 12, 11);
+  } else if (k === 'bathtub') {
+    ctx.beginPath(); ctx.arc(x + 70, y - 62, 16, 0, 7); inkFill('#a07a52');
+    eye(x + 64, y - 66, 2.5); eye(x + 77, y - 66, 2.5);
+    ctx.beginPath(); ctx.ellipse(x + 82, y - 58, 6, 4, 0, 0, 7); inkFill('#6d5242');
+    ctx.beginPath(); ctx.moveTo(x + 4, y - 56); ctx.lineTo(x + w - 4, y - 56); ctx.quadraticCurveTo(x + w - 6, y - 22, x + w - 30, y - 22); ctx.lineTo(x + 30, y - 22); ctx.quadraticCurveTo(x + 6, y - 22, x + 4, y - 56); ctx.closePath(); inkFill('#f7f7f2');
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x + 24 + i * 24, y - 58, 9, Math.PI, 0); ctx.fillStyle = '#e6f3fa'; ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(x + w - 30, y - 68, 7, 0, 7); inkFill('#f6d743'); ctx.beginPath(); ctx.moveTo(x + w - 24, y - 69); ctx.lineTo(x + w - 18, y - 67); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 30, y - 22); ctx.lineTo(x + 26, y - 10); ctx.moveTo(x + w - 30, y - 22); ctx.lineTo(x + w - 26, y - 10); ctx.stroke();
+    wheel(x + 26, y - 9, 9); wheel(x + w - 26, y - 9, 9);
+  } else if (k === 'piano') {
+    const step = moving ? Math.sin(t * 7) * 6 : 0;
+    ctx.beginPath(); ctx.moveTo(x + 24, y - 50); ctx.lineTo(x + 24 + step, y - 2); ctx.moveTo(x + w - 24, y - 50); ctx.lineTo(x + w - 24 - step, y - 2); ctx.moveTo(x + 80, y - 50); ctx.lineTo(x + 80 - step, y - 2); ctx.lineWidth = 6; ctx.stroke(); ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y - 50); ctx.lineTo(x + w, y - 50); ctx.lineTo(x + w, y - 72); ctx.quadraticCurveTo(x + w - 20, y - 74, x + 70, y - 76); ctx.quadraticCurveTo(x + 20, y - 80, x, y - 72); ctx.closePath(); inkFill('#2b2724');
+    ctx.beginPath(); ctx.moveTo(x + 10, y - 76); ctx.lineTo(x + 70, y - 108); ctx.stroke();
+    ctx.fillStyle = '#f7f2ea'; ctx.fillRect(x + w - 40, y - 60, 38, 8);
+    if (v.stopped && Math.sin(t * 3) > 0.6) { ctx.fillStyle = INK; ctx.font = 'bold 22px Gaegu'; ctx.textAlign = 'center'; ctx.fillText('♪', x + w / 2 + Math.sin(t) * 20, y - 96); }
+  } else if (k === 'fishbowl') {
+    ctx.beginPath(); ctx.arc(x + w / 2, y - 56, 40, 0, 7); ctx.fillStyle = 'rgba(160,215,240,.75)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x + w / 2, y - 92, 26, 6, 0, 0, 7); inkFill('#cfe7f2');
+    const fx = x + w / 2 + Math.sin(t * 2) * 10;
+    ctx.beginPath(); ctx.ellipse(fx, y - 56, 14, 9, 0, 0, 7); inkFill('#f28c28');
+    ctx.beginPath(); ctx.moveTo(fx - 13, y - 56); ctx.lineTo(fx - 24, y - 64); ctx.lineTo(fx - 24, y - 48); ctx.closePath(); inkFill('#f28c28');
+    eye(fx + 7, y - 58, 2.2);
+    rr(x, y - 26, w, 14, 6); inkFill('#d9534a');
+    wheel(x + 22, y - 10, 10); wheel(x + w - 22, y - 10, 10);
+  } else if (k === 'ufo') {
+    const hov = Math.sin(t * 3) * 6, cy = y - 80 + hov;
+    ctx.fillStyle = 'rgba(200,255,170,.35)'; ctx.beginPath(); ctx.moveTo(x + w / 2 - 20, cy + 10); ctx.lineTo(x + w / 2 + 20, cy + 10); ctx.lineTo(x + w / 2 + 50, y); ctx.lineTo(x + w / 2 - 50, y); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + w / 2, cy - 6, 30, Math.PI, 0); inkFill('#cfe7f2');
+    ctx.beginPath(); ctx.ellipse(x + w / 2, cy, w / 2, 16, 0, 0, 7); inkFill('#b8bcc4');
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x + 25 + i * 25, cy + 2, 4, 0, 7); ctx.fillStyle = (Math.floor(t * 4) + i) % 2 ? '#f5c518' : '#7bc47f'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(x + w / 2, cy - 14, 10, 0, 7); inkFill('#9bd36a'); eye(x + w / 2 - 4, cy - 16, 2.5); eye(x + w / 2 + 4, cy - 16, 2.5);
+  } else if (k === 'ghostbus') {
+    ctx.globalAlpha = 0.75 + 0.15 * Math.sin(t * 2);
+    rr(x, y - 90, w, 70, 12); inkFill('#d7e3f0');
+    for (let i = 0; i < 4; i++) {
+      rr(x + 14 + i * 38, y - 80, 30, 26, 5); inkFill('#3d3a63');
+      ctx.beginPath(); ctx.arc(x + 29 + i * 38, y - 64 + Math.sin(t * 3 + i) * 2, 9, Math.PI, 0); ctx.lineTo(x + 38 + i * 38, y - 56); ctx.lineTo(x + 20 + i * 38, y - 56); ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill();
+      eye(x + 26 + i * 38, y - 66, 1.6); eye(x + 32 + i * 38, y - 66, 1.6);
+    }
+    ctx.fillStyle = INK; ctx.font = '14px "Patrick Hand"'; ctx.textAlign = 'center'; ctx.fillText('ROUTE 13 ½', x + w / 2, y - 32);
+    wheel(x + 30, y - 14, 12); wheel(x + w - 30, y - 14, 12);
+    ctx.globalAlpha = 1;
+  } else if (k === 'dragon') {
+    const sw = Math.sin(t * 4) * 8;
+    ctx.beginPath(); ctx.moveTo(x + 10, y - 40); ctx.quadraticCurveTo(x - 20, y - 50 + sw, x - 10, y - 74 + sw); ctx.lineWidth = 9; ctx.strokeStyle = '#4f9a4a'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(x - 16, y - 74 + sw); ctx.lineTo(x - 4, y - 84 + sw); ctx.lineTo(x - 2, y - 70 + sw); ctx.closePath(); inkFill('#4f9a4a');
+    ctx.beginPath(); ctx.ellipse(x + w - 40, y - 82, 26, 20, 0, 0, 7); inkFill('#5fb35a');
+    ctx.beginPath(); ctx.moveTo(x + w - 52, y - 98); ctx.lineTo(x + w - 46, y - 112); ctx.lineTo(x + w - 38, y - 100); ctx.closePath(); inkFill('#f2d03a');
+    rr(x + w - 52, y - 90, 30, 10, 4); inkFill(INK);
+    rr(x, y - 66, w - 10, 46, 4); inkFill('#c9a46c');
+    ctx.fillStyle = INK; ctx.font = '15px "Patrick Hand"'; ctx.textAlign = 'center'; ctx.fillText('NORMAL CAR', x + (w - 10) / 2, y - 40);
+    ctx.beginPath(); ctx.arc(x + 30, y - 16, 11, 0, 7); ctx.arc(x + w - 40, y - 16, 11, 0, 7); ctx.strokeStyle = INK; ctx.fillStyle = '#efe3c9'; ctx.fill(); ctx.stroke();
+    if (v.stopped && Math.sin(t * 2) > 0.85) { ctx.beginPath(); ctx.arc(x + w - 6, y - 80, 8, 0, 7); ctx.fillStyle = 'rgba(160,160,160,.6)'; ctx.fill(); }
+  } else if (k === 'rival') {
+    ctx.save(); ctx.translate(x + w / 2, y);
+    ctx.beginPath(); ctx.ellipse(0, -28, 26, 28, 0, 0, 7); inkFill('#e8803a');
+    ctx.beginPath(); ctx.moveTo(-26, -20); ctx.quadraticCurveTo(-56, -10 + Math.sin(t * 5) * 6, -60, -30); ctx.lineWidth = 7; ctx.strokeStyle = '#e8803a'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = INK;
+    eye(-8, -36, 4); eye(10, -36, 4);
+    ctx.beginPath(); ctx.moveTo(-6, -22); ctx.quadraticCurveTo(2, -16, 10, -22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-24, -54); ctx.lineTo(24, -54); ctx.lineTo(18, -96); ctx.lineTo(-18, -96); ctx.closePath(); inkFill('#6fb3d9');
+    ctx.beginPath(); ctx.arc(0, -96, 18, Math.PI, 0); ctx.strokeStyle = '#8e8279'; ctx.stroke(); ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(26, -28); ctx.lineTo(44, -60); ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3;
+    sparkle(46, -64, 7 + Math.sin(t * 6) * 2, '#6fb3d9');
+    ctx.restore();
+  } else if (k === 'whale') {
+    rr(x, y - 32, w, 16, 4); inkFill('#8e8279');
+    rr(x + w - 50, y - 70, 50, 40, 8); inkFill('#4a90d9'); rr(x + w - 40, y - 64, 26, 14, 4); inkFill('#cfe7f2');
+    ctx.beginPath(); ctx.ellipse(x + 85, y - 80, 80, 44, 0, 0, 7); inkFill('#5d7fa8');
+    ctx.beginPath(); ctx.ellipse(x + 85, y - 64, 64, 20, 0, 0, Math.PI); ctx.fillStyle = '#b9cde0'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + 8, y - 86); ctx.lineTo(x - 18, y - 110); ctx.lineTo(x - 14, y - 72); ctx.closePath(); inkFill('#5d7fa8');
+    eye(x + 140, y - 86, 4);
+    const sp = Math.max(0, Math.sin(t * 2)); ctx.beginPath(); ctx.moveTo(x + 110, y - 124); ctx.lineTo(x + 104, y - 124 - sp * 26); ctx.moveTo(x + 110, y - 124); ctx.lineTo(x + 118, y - 124 - sp * 22); ctx.strokeStyle = '#6fb3d9'; ctx.stroke(); ctx.strokeStyle = INK;
+    wheel(x + 30, y - 12, 12); wheel(x + 120, y - 12, 12); wheel(x + w - 24, y - 12, 12);
+  } else if (k === 'sun') {
+    const cx = x + w / 2, cy = y - w / 2, r = w / 2 - 30;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.4);
+    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(-10, -r - 4); ctx.lineTo(0, -r - 26); ctx.lineTo(10, -r - 4); ctx.closePath(); inkFill('#f7a23b'); }
+    ctx.restore();
+    ctx.save(); ctx.shadowColor = 'rgba(255,210,90,.9)'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); inkFill('#ffd23f'); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+    rr(cx - 62, cy - 26, 52, 26, 10); inkFill(INK); rr(cx + 10, cy - 26, 52, 26, 10); inkFill(INK);
+    ctx.beginPath(); ctx.moveTo(cx - 10, cy - 18); ctx.lineTo(cx + 10, cy - 18); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy + 24, 22, 0.2, Math.PI - 0.2); ctx.lineWidth = 4; ctx.stroke(); ctx.lineWidth = 3;
+  } else if (k === 'moon') {
+    const cx = x + w / 2, cy = y - w / 2, r = w / 2 - 4;
+    ctx.save(); ctx.shadowColor = 'rgba(255,240,170,.8)'; ctx.shadowBlur = 30;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); inkFill('#f6eebb'); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+    const rot = v.x / r;
+    [[0.5, 40, 16], [2.1, 70, 12], [3.6, 55, 20], [4.9, 80, 10], [5.8, 30, 9]].forEach(([a, d, cr]) => {
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a + rot) * d, cy + Math.sin(a + rot) * d, cr, 0, 7); ctx.fillStyle = 'rgba(190,175,120,.45)'; ctx.fill(); ctx.stroke();
+    });
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx - 34, cy - 10, 12, 0.3, Math.PI - 0.3); ctx.moveTo(cx + 46, cy - 10); ctx.arc(cx + 34, cy - 10, 12, 0.3, Math.PI - 0.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy + 30, 10, 0.2, Math.PI - 0.2); ctx.stroke();
+    ctx.lineWidth = 3;
+  }
+  ctx.restore();
+}
+function drawRuneBox(v, active) {
+  const n = v.runes.length, sz = active ? 38 : 26, pad = 8, bw = n * sz + (n + 1) * pad, bh = sz + pad * 2;
+  const cx = v.x + v.w / 2, top = LANE - vh(v) - (active ? 26 : 16) - bh + (active ? Math.sin(S.t * 4) * 3 : 0);
+  const bx = Math.max(6, Math.min(W - bw - 6, cx - bw / 2));
+  ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK;
+  ctx.globalAlpha = active ? 1 : 0.75;
+  rr(bx, top, bw, bh, 10); inkFill('#fffdf6');
+  ctx.beginPath(); ctx.moveTo(cx - 7, top + bh); ctx.lineTo(cx, top + bh + 9); ctx.lineTo(cx + 7, top + bh); ctx.fillStyle = '#fffdf6'; ctx.fill(); ctx.stroke();
+  v.runes.forEach((r, i) => {
+    const rx = bx + pad + i * (sz + pad) + sz / 2, ry = top + pad + sz / 2;
+    if (i < v.done) { ctx.strokeStyle = '#7bc47f'; ctx.lineWidth = 4; }
+    else if (i === v.done && active) {
+      ctx.fillStyle = 'rgba(245,197,24,.35)'; ctx.beginPath(); ctx.arc(rx, ry, sz * 0.55, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#d4551d'; ctx.lineWidth = 4.5;
+    } else { ctx.strokeStyle = INK; ctx.lineWidth = 3; }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    runeIcon(r, rx, ry, sz * 0.38);
+  });
+  ctx.restore();
+}
+
+/* ---------- render ---------- */
+function render() {
+  const night = S.phase === 'title' ? 0 : S.phase === 'ending' || S.phase === 'end' ? SKIES.length - 1 : S.wave;
+  const sky = SKIES[night], dark = DARK[night];
+  ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const g = ctx.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (dark) { for (let i = 0; i < 40; i++) { const sx = (i * 197) % W, sy = (i * 83) % 230; ctx.fillStyle = `rgba(255,250,220,${0.4 + 0.4 * Math.sin(S.t * 2 + i)})`; ctx.fillRect(sx, sy, 2, 2); } }
+  else { ctx.beginPath(); ctx.arc(820, 80, 34, 0, 7); ctx.fillStyle = night === 5 || night === 4 ? '#f7a65b' : '#fbe27a'; ctx.fill(); ctx.stroke(); }
+  // hills
+  ctx.fillStyle = dark ? '#2f4a3c' : '#a9cf7a';
+  ctx.beginPath(); ctx.moveTo(0, 270); ctx.quadraticCurveTo(160, 200, 330, 262); ctx.quadraticCurveTo(520, 190, 700, 258); ctx.quadraticCurveTo(840, 210, 960, 250); ctx.lineTo(960, 300); ctx.lineTo(0, 300); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // pond with lily pads
+  ctx.beginPath(); ctx.ellipse(220, 282, 90, 14, 0, 0, 7); ctx.fillStyle = dark ? '#3c5a7a' : '#7cc0d8'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(196, 282, 14, 5, 0, 0, 7); ctx.ellipse(250, 284, 11, 4, 0, 0, 7); ctx.fillStyle = '#6aa84f'; ctx.fill();
+  // sidewalk + road
+  ctx.fillStyle = dark ? '#77706a' : '#d9d2c4'; ctx.fillRect(0, 290, W, 22); ctx.beginPath(); ctx.moveTo(0, 290); ctx.lineTo(W, 290); ctx.stroke();
+  ctx.fillStyle = dark ? '#3a3734' : '#6f6a64'; ctx.fillRect(0, 312, W, 118);
+  ctx.beginPath(); ctx.moveTo(0, 312); ctx.lineTo(W, 312); ctx.moveTo(0, 430); ctx.lineTo(W, 430); ctx.stroke();
+  ctx.strokeStyle = '#f3e7b8'; ctx.lineWidth = 4; ctx.setLineDash([26, 22]); ctx.beginPath(); ctx.moveTo(0, 424); ctx.lineTo(W, 424); ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = dark ? '#2b3f2e' : '#9cc76a'; ctx.fillRect(0, 432, W, H - 432);
+  for (let i = 0; i < 30; i++) { const gx = (i * 71) % W; ctx.beginPath(); ctx.moveTo(gx, 470 + (i % 3) * 22); ctx.lineTo(gx + 4, 460 + (i % 3) * 22); ctx.lineTo(gx + 8, 470 + (i % 3) * 22); ctx.stroke(); }
+  ctx.drawImage(grain, 0, 0, W, H);
+
+  // gate: a striped board (secretly a stick) that slides up
+  const gy = -S.gate * 130;
+  ctx.save(); ctx.translate(0, gy);
+  rr(GATE, 318, 16, 106, 4); ctx.save(); ctx.clip();
+  for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#f7f2ea' : '#ee6a2c'; ctx.fillRect(GATE, 318 + i * 14, 16, 14); }
+  ctx.restore(); ctx.stroke(); ctx.restore();
+  // sign
+  ctx.beginPath(); ctx.moveTo(560, 292); ctx.lineTo(560, 236); ctx.stroke();
+  rr(500, 206, 120, 36, 6); inkFill('#fffdf6');
+  ctx.fillStyle = INK; ctx.font = '17px "Patrick Hand"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('ROAD CLOSED', 560, 218); ctx.font = '13px "Patrick Hand"'; ctx.fillText('(by frog)', 560, 233);
+
+  // vehicles
+  for (const v of S.vehicles) drawVehicle(v);
+  const wv = waiting();
+  if (S.phase === 'play' || S.phase === 'nap') for (const v of S.vehicles) if (!v.go && v.x > -v.w * 0.6) drawRuneBox(v, v === wv);
+
+  // crate + frog
+  rr(640, 268, 100, 24, 3); inkFill('#c79a5e');
+  ctx.beginPath(); ctx.moveTo(660, 268); ctx.lineTo(660, 292); ctx.moveTo(720, 268); ctx.lineTo(720, 292); ctx.stroke();
+  drawFrog(690, 268, S.phase === 'title' ? 1.25 : 1.05, { sleep: S.phase === 'nap', vest: S.vest, cast: S.frogCast });
+  // decorative sparkles around the frog, like the doodle
+  [[620, 120, 12], [770, 110, 14], [628, 190, 0], [764, 200, 0]].forEach(([sx, sy, r], i) => {
+    const tw = 1 + 0.15 * Math.sin(S.t * 3 + i);
+    if (r) sparkle(sx, sy, r * tw, '#f5c518'); else plus(sx, sy, 7 * tw);
+  });
+  if (S.phase === 'ending' || S.phase === 'end') drawMole(S.moleX, 290);
+
+  // particles
+  for (const p of S.particles) {
+    const a = Math.max(0, p.life / p.max); ctx.globalAlpha = a;
+    if (p.type === 'spark') sparkle(p.x, p.y, p.r, p.col);
+    else if (p.type === 'puff') { ctx.beginPath(); ctx.arc(p.x, p.y, 10 * (1.4 - a), 0, 7); ctx.fillStyle = p.col; ctx.fill(); }
+    else { ctx.fillStyle = p.col; ctx.font = (p.text === 'z' ? 'bold 30px ' : 'bold 22px ') + 'Gaegu, cursive'; ctx.textAlign = 'center'; ctx.fillText(p.text, p.x, p.y); }
+    ctx.globalAlpha = 1;
+  }
+  // stroke trail
+  const st = S.stroke || (S.strokeFade > 0 ? S.oldStroke : null);
+  if (st && st.length > 1) {
+    ctx.save(); ctx.globalAlpha = S.stroke ? 1 : Math.max(0, S.strokeFade / 0.4);
+    ctx.shadowColor = '#fff3a0'; ctx.shadowBlur = 16; ctx.strokeStyle = '#f5c518'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(st[0].x, st[0].y); for (const p of st) ctx.lineTo(p.x, p.y); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  }
+
+  // overlays
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  if (S.phase === 'title') {
+    ctx.fillStyle = 'rgba(255,253,246,.0)';
+    ctx.font = 'bold 84px Gaegu, cursive'; ctx.lineWidth = 8; ctx.strokeStyle = '#fffdf6';
+    ctx.strokeText('Cone Wizard', 300, 150); ctx.fillStyle = '#ee6a2c'; ctx.fillText('Cone Wizard', 300, 150);
+    ctx.lineWidth = 3; ctx.strokeStyle = INK;
+    bubble('Click the road or press Space to put on the hat.', 300, 228, 600, 200, 320);
+  } else if (S.phase === 'banner') {
+    const a = Math.min(1, S.bannerT * 2, (3.4 - S.bannerT) * 3);
+    ctx.globalAlpha = Math.max(0, a);
+    rr(150, 56, 660, 152, 18); ctx.lineWidth = 3; inkFill('#fffdf6');
+    ctx.fillStyle = '#d4551d'; ctx.font = 'bold 46px Gaegu, cursive'; ctx.fillText(`Wave ${S.wave + 1}: ${WAVES[S.wave].name}`, 480, 112);
+    ctx.fillStyle = INK; ctx.font = '21px "Patrick Hand"';
+    wrap(WAVES[S.wave].intro, 600).forEach((l, i) => ctx.fillText(l, 480, 146 + i * 24));
+    ctx.globalAlpha = 1;
+  } else if (S.phase === 'nap') {
+    bubble('zzz… (stress nap)', 690, 92, 700, 112, 220);
+  } else if (S.phase === 'ending' && S.moleX <= 732) {
+    const ln = ENDING[Math.min(S.endStep, ENDING.length - 1)];
+    if (ln[0] === 'mole') bubble(ln[1], 760, 190, 740, 206, 300);
+    else bubble(ln[1], 690, 96, 690, 112, 200);
+    ctx.fillStyle = '#fffdf6'; ctx.font = '17px "Patrick Hand"'; ctx.fillText('click / Space ▸', 880, 520);
+  }
+}
+
+/* ---------- input ---------- */
+function toCanvas(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+cv.addEventListener('pointerdown', e => {
+  audio();
+  if (S.phase !== 'play') { advance(); return; }
+  e.preventDefault();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  S.stroke = [toCanvas(e)];
+});
+cv.addEventListener('pointermove', e => { if (S.stroke) { S.stroke.push(toCanvas(e)); if (S.stroke.length > 400) S.stroke.shift(); } });
+function endStroke() {
+  if (!S.stroke) return;
+  const pts = S.stroke; S.oldStroke = pts; S.stroke = null; S.strokeFade = 0.4;
+  const r = recognize(pts);
+  if (r) cast(r);
+  else if (pts.length > 3) toast('The frog squints. Try a bigger, clearer shape.', 1.8);
+}
+cv.addEventListener('pointerup', endStroke);
+cv.addEventListener('pointercancel', () => { S.stroke = null; });
+window.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return; e.preventDefault(); if (S.phase !== 'play') advance(); return; }
+  const i = ['1', '2', '3', '4', '5', '6', '7', '8'].indexOf(e.key);
+  if (i >= 0) { audio(); if (S.phase === 'play') cast(ORDER[i]); }
+  if (e.key === 'm' || e.key === 'M') $('mute').click();
+});
+
+/* ---------- loop ---------- */
+let last = 0;
+function loop(ts) {
+  const dt = last ? (ts - last) / 1000 : 0.016; last = ts;
+  update(dt); render(); syncPanel();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+window.CW = { get state() { return S; }, update, render, syncPanel, cast, recognize, advance, start, waiting, RUNES };
+}
+</script>
+</body>
+</html>

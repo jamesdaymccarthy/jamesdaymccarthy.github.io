@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cone Zone</title>
+<meta name="claude:search" content="A short silly block-pushing puzzle game where a frog in a traffic-cone hat puts the road crew's missing cones back on their orange X marks before rush hour. Push cones, hop over things because you are a frog, sink cones in the pond to make bridges, and slide cones across spilled slush, and tiptoe around sleeping geese. Twenty top-down puzzle levels with one-way arrows, on asphalt with undo and restart, like Sokoban.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: early-morning road crew paperwork, a frog taking the job very seriously
+   IDEA: a road-works site plan seen from above, stencilled and painted
+   PICTURE: the puzzle board itself: asphalt, orange X's, cones, a pond, one sleeping goose
+   COLOUR and TYPE: asphalt grey, safety orange, stencil white, frog lime, dawn pink; Rubik Mono One + Rubik
+   LAYOUT: board left, work-order column right, stacks under 940px */
+:root{color-scheme:light dark;--bg:light-dark(#ece9e4,#18191b);--ink:light-dark(#1d1a17,#efece6);--card:light-dark(#fffdf8,#25272a);--line:light-dark(#1d1a17,#55585c);--cone:#ee6a2c;--gold:#ffd23f;--frog:#8dc63f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Rubik Mono One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1260px;margin:0 auto;padding:clamp(10px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;width:100%;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#3a3836;box-shadow:0 6px 0 rgba(0,0,0,.18);user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-160%);background:#fffdf8;color:#1d1a17;border:2.5px solid #1d1a17;border-radius:12px;padding:6px 14px;font-size:clamp(13px,1.7vw,18px);max-width:88%;text-align:center;transition:transform .25s;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+.dpad{position:absolute;right:10px;bottom:10px;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}
+.has-touch .dpad{display:grid}
+.dp{border-radius:12px;border:3px solid #1d1a17;background:rgba(255,253,248,.88);color:#1d1a17;font-size:20px;font-weight:700;touch-action:none}
+.dp.u{grid-area:1/2}.dp.l{grid-area:2/1}.dp.r{grid-area:2/3}.dp.d{grid-area:3/2}.dp.h{grid-area:2/2;font-size:13px;background:#8dc63f}
+#endcard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,20,25,.5);padding:12px}
+#endcard[hidden]{display:none}
+.card{background:#fffdf8;color:#1d1a17;border:3px solid #1d1a17;border-radius:16px;padding:clamp(14px,3vw,26px);width:min(440px,100%);text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.card h2{font-size:clamp(18px,3vw,28px);color:#d4551d}
+.card .sub{margin:6px 0 12px;font-size:15px}
+.card dl{display:grid;grid-template-columns:1fr auto;gap:2px 14px;text-align:left;margin:0 auto 14px;max-width:300px}
+.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:6px 16px;border:2.5px solid #1d1a17;border-radius:12px;background:var(--gold);color:#1d1a17;cursor:pointer;box-shadow:0 3px 0 #1d1a17;font-weight:700}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1a17}
+.btn:focus-visible,.tool:focus-visible,.mute:focus-visible{outline:3px solid var(--cone);outline-offset:2px}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" width="960" height="540" aria-label="Cone Zone puzzle board"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="dpad">
+      <button class="dp u" data-d="0" aria-label="Up">▲</button><button class="dp l" data-d="3" aria-label="Left">◀</button>
+      <button class="dp h" data-a="hop">HOP</button>
+      <button class="dp r" data-d="1" aria-label="Right">▶</button><button class="dp d" data-d="2" aria-label="Down">▼</button>
+    </div>
+    <div id="endcard" hidden>
+      <div class="card">
+        <div class="sub">Work order closed. Performance review:</div>
+        <h2 id="rank">Employee of the Month</h2>
+        <div class="sub" id="rankLine"></div>
+        <dl id="stats"></dl>
+        <button class="btn" id="again">Clock in again</button>
+      </div>
+    </div>
+  </div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.side h1{font-size:28px;color:var(--cone)}
+.tag{margin:6px 0 0;font-size:15px;opacity:.85}
+.lbl{font-size:13px;opacity:.75;margin:0 0 4px;font-weight:700}
+.lv{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:320px;overflow-y:auto}
+.lv li{display:flex;align-items:center;gap:8px;padding:2px 8px;border-radius:8px;font-size:15px}
+.lv li.now{background:var(--gold);color:#1d1a17}
+.lv li.lock{opacity:.45}
+.md{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.md.g{background:#ffd23f}.md.s{background:#c9ced4}.md.b{background:#d08a4f}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nums b{display:block;font-family:"Rubik Mono One",Impact,sans-serif;font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+#hint{margin:8px 0 0;font-size:15px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{min-height:44px;border:2.5px solid var(--line);border-radius:12px;background:light-dark(#fff,#1b1c1e);cursor:pointer;font-weight:700}
+.tool.on{background:#8dc63f;color:#1d1a17}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mute{min-height:44px;padding:4px 12px;border:2.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
+.keys{font-size:13px;margin:0;opacity:.85}
+kbd{font:700 12px Rubik,sans-serif;border:2px solid var(--line);border-radius:5px;padding:0 5px}
+@media(max-width:940px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side>.panel:first-child{grid-column:1/-1}}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <aside class="side">
+    <div class="panel">
+      <h1>Cone Zone</h1>
+      <p class="tag">Somebody moved every cone in town overnight. Put them back on the orange X's before rush hour.</p>
+    </div>
+    <div class="panel">
+      <p class="lbl">Work orders</p>
+      <ul class="lv" id="lv"></ul>
+    </div>
+    <div class="panel">
+      <div class="nums"><div><span class="lbl">Moves</span><b id="moves">0</b></div><div><span class="lbl">Best possible</span><b id="par">–</b></div></div>
+      <div class="nums" style="margin-top:6px"><div><span class="lbl">Cones on X</span><b id="placed">0/0</b></div><div><span class="lbl">Medal pace</span><b id="pace">–</b></div></div>
+      <p id="hint">Click the board or press Space to clock in.</p>
+    </div>
+    <div class="panel">
+      <div class="tools">
+        <button class="tool" id="tHop">Hop (Space)</button>
+        <button class="tool" id="tHat">Hat (E)</button>
+        <button class="tool" id="tUndo">Undo (Z)</button>
+        <button class="tool" id="tReset">Restart (R)</button>
+      </div>
+    </div>
+    <div class="panel row">
+      <p class="keys"><kbd>←↑↓→</kbd> or <kbd>WASD</kbd> walk and push. <kbd>Space</kbd> then a direction to hop.</p>
+      <button class="mute" id="mute" aria-pressed="false">Sound: on</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+/* ENGINE-START */
+function parseLevel(L) {
+  const rows = L.map, h = rows.length, w = Math.max(...rows.map(r => r.length));
+  const grid = [], cones = [], targets = []; let frog = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = rows[y][x] || '#', i = y * w + x;
+    let g = c;
+    if (c === 'C') { g = '.'; cones.push(i); }
+    else if (c === 'K') { g = 'x'; cones.push(i); }
+    else if (c === 'F') { g = '.'; frog = i; }
+    else if (c === 'H') { g = 'x'; frog = i; }
+    grid.push(g); if (g === 'x') targets.push(i);
+  }
+  return { w, h, grid, targets, hatOK: !!L.hat, start: { f: frog, cones: cones.sort((a, b) => a - b), br: [], hat: true } };
+}
+const DIRS = ['up', 'right', 'down', 'left'];
+const ARROW = { '^': 0, '>': 1, 'v': 2, '<': 3 };
+const enterOK = (P, i, d) => !(P.grid[i] in ARROW) || ARROW[P.grid[i]] === d;
+function dv(P, d) { return [-P.w, 1, P.w, -1][d]; }
+function walkable(P, s, i) {
+  const g = P.grid[i];
+  if (g === '#' || g === 'G' || g === undefined) return false;
+  if (g === '~' && !s.br.includes(i)) return false;
+  return !s.cones.includes(i);
+}
+// act: {t:'move'|'hop'|'hat', d}
+function apply(P, s, a) {
+  const d = dv(P, a.d), n = s.f + d;
+  if (a.t === 'move') {
+    const g = P.grid[n];
+    if (g === '#' || g === 'G') return null;
+    if (!enterOK(P, n, a.d)) return null;
+    if (s.cones.includes(n)) {
+      const b = n + d, gb = P.grid[b];
+      if (gb === '#' || gb === 'G' || s.cones.includes(b) || !enterOK(P, b, a.d)) return null;
+      let cones = s.cones.filter(c => c !== n), br = s.br, sank = false, end = b, slid = false;
+      // on slush ('*') a pushed cone keeps sliding until something stops it
+      while (!(P.grid[end] === '~' && !br.includes(end)) && P.grid[end] === '*') {
+        const nx = end + d, gn = P.grid[nx];
+        if (gn === '#' || gn === 'G' || gn === undefined || cones.includes(nx) || !enterOK(P, nx, a.d)) break;
+        end = nx; slid = true;
+      }
+      if (P.grid[end] === '~' && !br.includes(end)) { br = [...br, end].sort((x, y) => x - y); sank = true; }
+      else cones = [...cones, end].sort((x, y) => x - y);
+      return { f: n, cones, br, hat: s.hat, ev: sank ? 'sink' : slid ? 'slide' : 'push', to: end };
+    }
+    if (!walkable(P, s, n)) return null;
+    return { f: n, cones: s.cones, br: s.br, hat: s.hat, ev: 'walk' };
+  }
+  if (a.t === 'hop') {
+    const m = n, l = s.f + 2 * d;
+    if (P.grid[m] === '#' || P.grid[m] === undefined) return null;
+    if (l < 0 || l >= P.grid.length || !walkable(P, s, l) || !enterOK(P, l, a.d)) return null;
+    return { f: l, cones: s.cones, br: s.br, hat: s.hat, ev: 'hop' };
+  }
+  if (a.t === 'hat') {
+    if (!P.hatOK || !s.hat || !walkable(P, s, n) || !enterOK(P, n, a.d)) return null;
+    return { f: s.f, cones: [...s.cones, n].sort((x, y) => x - y), br: s.br, hat: false, ev: 'hat' };
+  }
+  return null;
+}
+const won = (P, s) => P.targets.every(t => s.cones.includes(t));
+const keyOf = s => s.f + '|' + s.cones.join(',') + '|' + s.br.join(',') + '|' + (s.hat ? 1 : 0);
+/* ENGINE-END */
+const LEVELS = [
+  { name: 'Morning Shift', map: ['########', '#......#', '#.F.C.x#', '#......#', '########'],
+    radio: 'Kid. Somebody moved all my cones. Push them back onto the orange X\'s before rush hour. Walk into a cone to push it.',
+    tip: 'Walk into the cone to push it right, onto the X.' },
+  { name: 'There Are Always More', map: ['########', '#x.....#', '#..C...#', '#..#.C.#', '#F....x#', '########'],
+    radio: 'There are more. There are always more. If you push one into a corner, press Z to undo or R to restart.',
+    tip: 'Cones can only be pushed, never pulled. Push from the opposite side.' },
+  { name: 'Hop To It', map: ['##########', '#..CF...x#', '##########'],
+    radio: 'You\'re a frog. Frogs hop. Press Space, then a direction, to hop over one thing.',
+    tip: 'The cone is in your way. Hop over it (Space, then ←), then push it from behind.' },
+  { name: 'Pond Problems', map: ['##########', '#...~~...#', '#.C.~~.x.#', '#.CC~~...#', '#...~~...#', '#F..~~...#', '##########'],
+    radio: 'The pond. Your hat can\'t get wet, so no swimming. Push a cone in and it sinks, and you can walk on it. Don\'t ask how.',
+    tip: 'Sink two cones in the same row to make a full bridge, then push a third one across.' },
+  { name: 'Do Not Wake the Goose', map: ['#########', '#F..#...#', '#.C.G.C.#', '#...#...#', '##.###.##', '#x.....x#', '#########'],
+    radio: 'There\'s a goose. Do not wake the goose. It won\'t move, but you can hop over it.',
+    tip: 'The goose blocks the middle. Hop over it to reach the other side.' },
+  { name: 'Goose Family', map: ['##########', '#F..G...x#', '#.C.#.C..#', '#...G....#', '#x..#..G.#', '##########'],
+    radio: 'The goose brought its whole family. None of them are moving. Ever.',
+    tip: 'You can only hop over one thing at a time. Look for the gaps between geese.' },
+  { name: 'Rush Hour Approaches', map: ['##########', '#x...#..x#', '#.C..#.C.#', '#..#...#.#', '#.C.F..C.#', '#x..#...x#', '##########'],
+    radio: 'Rush hour is close. Four cones, four X\'s. Think before you push.',
+    tip: 'Plan which cone goes to which X before you push.' },
+  { name: 'Hop Scotch', map: ['##########', '#F.#....x#', '#.C#.##..#', '#..C.#.C.#', '#.##..#..#', '#x...C..x#', '##########'],
+    radio: 'Somebody built a maze out of barriers overnight. Probably the same somebody.',
+    tip: 'When walls box you in, hop over a cone to get behind it, then push it.' },
+  { name: 'Slushie Spill', map: ['##########', '#F.C***x.#', '#........#', '#.C***...#', '#.....x..#', '##########'],
+    radio: 'A slushie truck tipped over. Blue raspberry. Cones pushed onto the slush slide until something stops them.',
+    tip: 'A sliding cone stops on the first tile that isn\'t slush, or when it bumps into something.' },
+  { name: 'Slush Puppy Pond', map: ['##########', '#...**~..#', '#F.C**~.x#', '#..C**~..#', '#.....~..#', '##########'],
+    radio: 'The slush runs right down into the pond. Slide a cone in and you\'ve got a bridge.',
+    tip: 'Slide one cone into the pond to make a bridge, then get the other one across it.' },
+  { name: 'Skating Rink', map: ['##########', '#F.......#', '#.C.***..#', '#...***.x#', '#.C.***..#', '#.....x..#', '##########'],
+    radio: 'The whole lot is slush now. Figure out where each cone will stop before you push it.',
+    tip: 'Cones stop when they hit a wall or another cone. Sometimes you push a cone from the side to line it up.' },
+  { name: 'Goose on Ice', map: ['##########', '#F...G..x#', '#.C.***..#', '#...*G*..#', '#.C.***..#', '#x...G...#', '##########'],
+    radio: 'The geese found the slush and fell asleep on it. Good news: they make great stoppers.',
+    tip: 'A sliding cone stops right before a goose. Use them.' },
+  { name: 'The Overpass', map: ['###########', '#.....~~..#', '#...C.~~..#', '#F.C..~~.x#', '#...C.~~..#', '#.....~~.G#', '###########'],
+    radio: 'The overpass is out. One X on the far side of the pond, three cones on this side. Build a bridge out of two of them.',
+    tip: 'Push the middle cone into the pond. Push the top cone down into the middle row and sink it too. Then send the bottom cone across.' },
+  { name: 'One Way Street', map: ['##########', '#........#', '#F.C.<<.x#', '#........#', '#........#', '##########'],
+    radio: 'The paint crew got here first. One-way arrows everywhere. Nothing goes against an arrow: not you, not the cones.',
+    tip: 'The arrows point left, so the cone can\'t go right through them. Take it around through another row.' },
+  { name: 'Roundabout', map: ['###########', '#F..>>>...#', '#.C.^#v.C.#', '#...^#v...#', '#x..<<<..x#', '###########'],
+    radio: 'Somebody built a roundabout. Around and around, the right way only.',
+    tip: 'Cones can only be pushed onto an arrow in the direction it points. Follow the loop.' },
+  { name: 'Paint Meets Slush', map: ['##########', '#........#', '#F.C****<#', '#......x.#', '#..C****<#', '#.....x..#', '##########'],
+    radio: 'The paint crew and the slushie truck met. Bad day for everyone. Good news: an arrow pointing at a sliding cone stops it cold.',
+    tip: 'Slide a cone until the arrow stops it, then push it down onto the X.' },
+  { name: 'Painted Into a Corner', map: ['##########', '#F.......#', '#.C.***v.#', '#...***..#', '#.C.***^.#', '#...x.x..#', '##########'],
+    radio: 'Up arrows, down arrows. The paint crew was clearly having fun.',
+    tip: 'The arrows at the edge of the slush stop sliding cones. Work out which one stops where.' },
+  { name: 'Wrong Way', map: ['##########', '#...^^...#', '#F.C<<..x#', '#...vv...#', '#.C......#', '#x.......#', '##########'],
+    radio: 'A whole street painted the wrong way. That\'s illegal, apparently. Not my department.',
+    tip: 'The straight path is painted against you. Take the long way around through the bottom rows.' },
+  { name: 'Detour', map: ['###########', '#.........#', '#F.C.<<~.x#', '#..C....~.#', '#....>>~..#', '###########'],
+    radio: 'Last road before the end of the shift. There\'s a pond, there are arrows, there\'s a detour. Of course there is.',
+    tip: 'The middle row is painted the wrong way. Look for another row to bring a cone across.' },
+  { name: 'One More Cone', hat: true, map: ['#########', '#x..C..x#', '#...G...#', '#.C.F...#', '#...#..x#', '#########'],
+    radio: 'That\'s every cone in the city. But there\'s one more X… and one more cone. On your head. Press E, then a direction.',
+    tip: 'Two cones, three X\'s. Your own hat is the third cone (E, then a direction).' }
+];
+const PAR = [3,14,6,20,28,15,23,23,8,10,17,16,22,13,16,13,15,19,22,14];
+const ENDING = [['mole', 'Every cone, back on its X. Even yours.'], ['frog', '(looks up at its empty head)'], ['mole', 'Rules are rules. But employee of the month gets a new hat.'], ['mole', '(hands over a traffic barrel)'], ['frog', 'ribbit.']];
+const W = 960, H = 540, INK = '#1d1a17';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), $ = id => document.getElementById(id);
+function fit() { const d = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+fit(); window.addEventListener('resize', fit);
+
+/* ---------- state ---------- */
+let S, P;
+function fresh() { return { phase: 'title', lvl: 0, st: null, hist: [], armed: null, face: 1, medals: [], t: 0, anim: null, coneAnim: null, endStep: 0, endT: 0, barrel: false, gooseWarned: false,
+  stats: { moves: 0, undos: 0, hops: 0, restarts: 0 } }; }
+S = fresh();
+function loadLevel(i) {
+  S.lvl = i; P = parseLevel(LEVELS[i]); S.st = P.start; S.hist = []; S.armed = null; S.face = 1; S.anim = null; S.coneAnim = null; S.gooseWarned = false;
+  S.phase = 'radio';
+}
+
+/* ---------- audio ---------- */
+let AC = null, muted = false;
+function audio() { if (AC || muted) return; try { const A = window.AudioContext || window.webkitAudioContext; if (A) AC = new A(); } catch (e) { AC = null; } }
+function tone(f, d, type, vol, slide, delay) {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+  g.gain.setValueAtTime(vol || 0.1, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+}
+const SFX = {
+  walk: () => tone(320, 0.05, 'triangle', 0.06),
+  slide: () => tone(900, 0.35, 'sine', 0.05, 300),
+  push: () => { tone(140, 0.12, 'sawtooth', 0.05, 110); },
+  hop: () => tone(300, 0.18, 'sine', 0.12, 700),
+  sink: () => { tone(500, 0.25, 'sine', 0.1, 120); tone(220, 0.15, 'sine', 0.06, 0, 0.12); },
+  target: () => { tone(880, 0.1, 'triangle', 0.08); tone(1320, 0.16, 'triangle', 0.07, 0, 0.07); },
+  bump: () => tone(90, 0.08, 'square', 0.05),
+  undo: () => tone(600, 0.1, 'sine', 0.06, 300),
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'square', 0.05, 0, i * 0.1)),
+  honk: () => { tone(330, 0.12, 'square', 0.05); tone(300, 0.14, 'square', 0.05, 0, 0.14); },
+  ribbit: () => { tone(220, 0.08, 'square', 0.08, 160); tone(240, 0.1, 'square', 0.08, 170, 0.12); }
+};
+const sfx = n => SFX[n] && SFX[n]();
+
+/* ---------- toast + panel ---------- */
+let toastT = 0; const cache = {};
+function toast(m, s) { const e = $('toast'); e.textContent = m; e.classList.add('on'); toastT = s || 2.4; }
+function setText(id, v) { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } }
+function medalFor(i, moves) { return moves <= PAR[i] + 2 ? 'g' : moves <= Math.ceil(PAR[i] * 1.5) + 2 ? 's' : 'b'; }
+const placedCount = () => P ? P.targets.filter(t => S.st.cones.includes(t)).length : 0;
+function syncPanel() {
+  const key = S.lvl + '|' + S.medals.join() + '|' + S.phase;
+  if (cache.lv !== key) {
+    cache.lv = key;
+    $('lv').innerHTML = LEVELS.map((L, i) => {
+      const m = S.medals[i], now = i === S.lvl && S.phase !== 'title' && !m, lock = i > S.medals.length;
+      return `<li class="${now ? 'now' : lock ? 'lock' : ''}"><span class="md ${m || ''}"></span>${i + 1}. ${L.name}</li>`;
+    }).join('');
+  }
+  const inLvl = P && S.phase !== 'title';
+  setText('moves', inLvl ? String(S.hist.length) : '0');
+  setText('par', inLvl ? String(PAR[S.lvl]) : '–');
+  setText('placed', inLvl ? `${placedCount()}/${P.targets.length}` : '0/0');
+  setText('pace', inLvl ? ({ g: 'Gold', s: 'Silver', b: 'Bronze' })[medalFor(S.lvl, S.hist.length)] : '–');
+  let hint;
+  if (S.phase === 'title') hint = 'Click the board or press Space to clock in.';
+  else if (S.phase === 'radio') hint = 'Click or press Space to start this work order.';
+  else if (S.phase === 'play') hint = S.armed === 'hop' ? 'Hop armed: press a direction to hop over one tile (Space again to cancel).' : S.armed === 'hat' ? 'Hat off: press a direction to put your cone there.' : LEVELS[S.lvl].tip;
+  else if (S.phase === 'won') hint = 'Nice work! Next work order coming up…';
+  else if (S.phase === 'ending') hint = 'Click or press Space to continue.';
+  else hint = 'Shift complete.';
+  setText('hint', hint);
+  $('tHop').classList.toggle('on', S.armed === 'hop'); $('tHat').classList.toggle('on', S.armed === 'hat');
+}
+
+/* ---------- actions ---------- */
+function act(t, d) {
+  if (S.phase !== 'play') return null;
+  if (t === 'hat' && !P.hatOK) { toast('No way. That\'s your hat.'); S.armed = null; return null; }
+  if (t === 'hat' && !S.st.hat) { toast('You already took your hat off.'); S.armed = null; return null; }
+  S.face = d;
+  const n = apply(P, S.st, { t, d });
+  if (!n) {
+    const g = P.grid[S.st.f + dv(P, d)];
+    if (t === 'move' && g === 'G') { if (!S.gooseWarned) toast('Shh! Don\'t bump the goose. Hop over it (Space, then a direction).'); S.gooseWarned = true; sfx('honk'); }
+    else if (t === 'move' && g === '~') toast('Your hat can\'t get wet. Push a cone in to make a bridge, or hop.', 2);
+    else if (t === 'move' && g in ARROW) toast('One way! You can\'t go against the arrow.', 1.8);
+    else if (t === 'move' && S.st.cones.includes(S.st.f + dv(P, d)) && P.grid[S.st.f + 2 * dv(P, d)] in ARROW) toast('The cone won\'t go against the arrow either.', 1.8);
+    else if (t === 'hop') toast('Can\'t land there. You can only hop over one tile, onto an empty spot.', 2);
+    else sfx('bump');
+    S.armed = null; return null;
+  }
+  const before = placedCount(), from = S.st.f;
+  S.hist.push(S.st); S.st = n; S.armed = null; S.stats.moves++;
+  S.anim = { from, to: n.f, t: 0, dur: t === 'hop' ? 0.22 : 0.11, hop: t === 'hop' };
+  if (n.ev === 'push' || n.ev === 'sink' || n.ev === 'slide') { const dist = Math.abs(n.to - (from + dv(P, d))) / Math.abs(dv(P, d)); S.coneAnim = { from: from + dv(P, d), to: n.to, t: 0, sink: n.ev === 'sink', dur: 0.07 + dist * 0.06 }; }
+  else if (n.ev === 'hat') S.coneAnim = { from: S.st.f, to: S.st.f + dv(P, d), t: 0, hat: true };
+  else S.coneAnim = null;
+  if (t === 'hop') { S.stats.hops++; sfx('hop'); }
+  else if (n.ev === 'sink') { sfx('sink'); toast('Bloop. That cone is a bridge now.', 1.6); }
+  else if (n.ev === 'push') sfx('push');
+  else if (n.ev === 'slide') sfx('slide');
+  else if (n.ev === 'hat') { sfx('ribbit'); toast('You take off your cone. It feels drafty up there.'); }
+  else sfx('walk');
+  if (placedCount() > before) sfx('target');
+  if (won(P, S.st)) { S.phase = 'won'; S.winT = 1.6; const m = medalFor(S.lvl, S.hist.length); S.medals[S.lvl] = m; sfx('win');
+    toast(`Work order done in ${S.hist.length} moves: ${({ g: 'gold', s: 'silver', b: 'bronze' })[m]} cone!`, 2.4); }
+  return n.ev;
+}
+function undo() { if (S.phase !== 'play' || !S.hist.length) return false; S.st = S.hist.pop(); S.stats.undos++; S.anim = null; S.coneAnim = null; S.armed = null; sfx('undo'); return true; }
+function restart() { if (S.phase !== 'play') return; if (S.hist.length) S.stats.restarts++; S.st = P.start; S.hist = []; S.anim = null; S.coneAnim = null; S.armed = null; sfx('undo'); }
+function start() { audio(); S = fresh(); for (const k in cache) delete cache[k]; $('endcard').hidden = true; loadLevel(0); }
+function advance() {
+  audio();
+  if (S.phase === 'title' || S.phase === 'end') start();
+  else if (S.phase === 'radio') S.phase = 'play';
+  else if (S.phase === 'won') S.winT = 0;
+  else if (S.phase === 'ending' && S.endT > 0.5) {
+    S.endStep++; S.endT = 0;
+    if (S.endStep === 3) S.barrel = true;
+    if (ENDING[S.endStep] && ENDING[S.endStep][0] === 'frog') sfx('ribbit');
+    if (S.endStep >= ENDING.length) finish();
+  }
+}
+function finish() {
+  S.phase = 'end';
+  const golds = S.medals.filter(m => m === 'g').length;
+  const NL = LEVELS.length, [r, line] = golds === NL ? ['Employee of the Century', 'Every single cone, gold. The mole is weeping.'] : golds >= Math.ceil(NL * 0.6) ? ['Employee of the Month', 'Efficient, punctual, slightly damp.'] : golds >= Math.ceil(NL * 0.25) ? ['Valued Team Frog', 'Got there. Took the scenic route.'] : ['Enthusiastic Volunteer', 'Every cone placed. Eventually.'];
+  $('rank').textContent = r; $('rankLine').textContent = line;
+  $('stats').innerHTML = [['Gold / silver / bronze', `${golds} / ${S.medals.filter(m => m === 's').length} / ${S.medals.filter(m => m === 'b').length}`], ['Total moves', S.stats.moves], ['Hops', S.stats.hops], ['Undos', S.stats.undos], ['Restarts', S.stats.restarts]]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('endcard').hidden = false; sfx('win');
+}
+$('again').addEventListener('click', start);
+$('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = 'Sound: ' + (muted ? 'off' : 'on'); $('mute').setAttribute('aria-pressed', String(muted)); if (!muted) audio(); });
+$('tHop').addEventListener('click', () => { audio(); if (S.phase === 'play') S.armed = S.armed === 'hop' ? null : 'hop'; });
+$('tHat').addEventListener('click', () => { audio(); if (S.phase === 'play') { if (!P.hatOK) toast('No way. That\'s your hat.'); else S.armed = S.armed === 'hat' ? null : 'hat'; } });
+$('tUndo').addEventListener('click', () => { audio(); undo(); });
+$('tReset').addEventListener('click', () => { audio(); restart(); });
+
+/* ---------- update ---------- */
+function update(dt) {
+  dt = Math.min(dt, 0.05); S.t += dt;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  if (S.anim) { S.anim.t += dt; if (S.anim.t >= S.anim.dur) S.anim = null; }
+  if (S.coneAnim) { S.coneAnim.t += dt; if (S.coneAnim.t >= (S.coneAnim.dur || 0.12) + (S.coneAnim.sink ? 0.25 : 0)) S.coneAnim = null; }
+  if (S.phase === 'won') { S.winT -= dt; if (S.winT <= 0) { if (S.lvl < LEVELS.length - 1) loadLevel(S.lvl + 1); else { S.phase = 'ending'; S.endStep = 0; S.endT = 0; } } }
+  if (S.phase === 'ending') S.endT += dt;
+}
+
+/* ---------- drawing ---------- */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fill(c, lw) { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = lw || 3; ctx.strokeStyle = INK; ctx.stroke(); }
+function dot(x, y, r, c) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c || INK; ctx.fill(); }
+let T = 64, OX = 0, OY = 0;
+function layout() { T = Math.min(84, Math.floor(900 / P.w), Math.floor(440 / P.h)); OX = Math.round((W - P.w * T) / 2); OY = Math.round(70 + (450 - P.h * T) / 2); }
+const cx = i => OX + (i % P.w) * T + T / 2, cy = i => OY + Math.floor(i / P.w) * T + T / 2;
+function drawConeTop(x, y, s, onX) {
+  if (onX) { ctx.beginPath(); ctx.arc(x, y, s * 0.55, 0, 7); ctx.fillStyle = 'rgba(141,198,63,.45)'; ctx.fill(); }
+  rr(x - s * 0.42, y - s * 0.42, s * 0.84, s * 0.84, s * 0.1); fill('#c9471a', 2.5);
+  ctx.beginPath(); ctx.arc(x, y, s * 0.33, 0, 7); fill('#ee6a2c', 2.5);
+  ctx.beginPath(); ctx.arc(x, y, s * 0.22, 0, 7); ctx.lineWidth = s * 0.08; ctx.strokeStyle = '#f7f2ea'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, s * 0.09, 0, 7); fill('#f28a4c', 2);
+}
+function drawFrogTop(x, y, s, face, hat, barrel, lift) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(face * Math.PI / 2);
+  if (lift) { ctx.beginPath(); ctx.ellipse(0, s * 0.1 + lift * 8, s * 0.42, s * 0.3, 0, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill(); ctx.translate(0, -lift * 10); ctx.scale(1 + lift * 0.2, 1 + lift * 0.2); }
+  // legs
+  ctx.fillStyle = '#79b535'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  [[-1, 1], [1, 1]].forEach(([sx]) => { ctx.beginPath(); ctx.ellipse(sx * s * 0.36, s * 0.26, s * 0.13, s * 0.2, sx * 0.5, 0, 7); ctx.fill(); ctx.stroke(); });
+  ctx.beginPath(); ctx.ellipse(0, 0, s * 0.38, s * 0.4, 0, 0, 7);
+  const g = ctx.createRadialGradient(0, -s * 0.05, 2, 0, 0, s * 0.4); g.addColorStop(0, '#ede53f'); g.addColorStop(0.6, '#b5d63a'); g.addColorStop(1, '#79b535'); fill(g, 2.5);
+  // eyes at the front (up = facing)
+  ctx.beginPath(); ctx.arc(-s * 0.2, -s * 0.3, s * 0.11, 0, 7); fill('#b5d63a', 2.2); ctx.beginPath(); ctx.arc(s * 0.2, -s * 0.3, s * 0.11, 0, 7); fill('#b5d63a', 2.2);
+  dot(-s * 0.2, -s * 0.33, s * 0.06); dot(s * 0.2, -s * 0.33, s * 0.06);
+  if (barrel) { ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.3, 0, 7); fill('#ee6a2c', 2.5); ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.2, 0, 7); ctx.lineWidth = s * 0.06; ctx.strokeStyle = '#f7f2ea'; ctx.stroke(); ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.1, 0, 7); fill('#1d1a17', 1); }
+  else if (hat) { ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.27, 0, 7); fill('#ef6127', 2.5); ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.17, 0, 7); ctx.lineWidth = s * 0.06; ctx.strokeStyle = '#f7f2ea'; ctx.stroke(); ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.07, 0, 7); fill('#ee6a2c', 2); }
+  ctx.restore();
+}
+function drawGoose(x, y, s) {
+  ctx.beginPath(); ctx.ellipse(x, y + s * 0.05, s * 0.36, s * 0.28, 0, 0, 7); fill('#f7f7f2', 2.5);
+  ctx.beginPath(); ctx.ellipse(x - s * 0.08, y - s * 0.02, s * 0.2, s * 0.14, 0.4, 0, 7); fill('#ecebe4', 2);
+  ctx.beginPath(); ctx.moveTo(x + s * 0.1, y - s * 0.06); ctx.lineTo(x + s * 0.22, y - s * 0.02); ctx.lineTo(x + s * 0.1, y + 0.02 * s); fill('#f08a24', 2);
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(s * 0.22)}px Rubik`; ctx.textAlign = 'center'; const zz = (S.t * 0.8) % 1; ctx.globalAlpha = 1 - zz; ctx.fillText('z', x + s * 0.25 + zz * 8, y - s * 0.25 - zz * 14); ctx.globalAlpha = 1;
+}
+function drawBoard() {
+  layout();
+  const s = S.st;
+  for (let i = 0; i < P.grid.length; i++) {
+    const g = P.grid[i], x = OX + (i % P.w) * T, y = OY + Math.floor(i / P.w) * T;
+    if (g === '#') {
+      const border = (i % P.w) === 0 || (i % P.w) === P.w - 1 || i < P.w || i >= P.grid.length - P.w;
+      if (border) { ctx.fillStyle = '#7d9c5a'; ctx.fillRect(x, y, T, T); ctx.fillStyle = '#6a8a4b'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(x + T * (0.25 + k * 0.25), y + T * (0.3 + (k % 2) * 0.35), T * 0.18, 0, 7); ctx.fill(); } }
+      else { ctx.fillStyle = '#4a4744'; ctx.fillRect(x, y, T, T); rr(x + T * 0.08, y + T * 0.3, T * 0.84, T * 0.4, 5); ctx.save(); ctx.clip(); for (let k = -2; k < 6; k++) { ctx.fillStyle = k % 2 ? '#f7f2ea' : '#ee6a2c'; ctx.beginPath(); ctx.moveTo(x + k * T * 0.2, y + T * 0.7); ctx.lineTo(x + k * T * 0.2 + T * 0.1, y + T * 0.7); ctx.lineTo(x + k * T * 0.2 + T * 0.3, y + T * 0.3); ctx.lineTo(x + k * T * 0.2 + T * 0.2, y + T * 0.3); ctx.fill(); } ctx.restore(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); }
+      continue;
+    }
+    if (g === '~') {
+      ctx.fillStyle = '#3d8fb3'; ctx.fillRect(x, y, T, T);
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; const o = Math.sin(S.t * 2 + i) * 4;
+      ctx.beginPath(); ctx.arc(x + T * 0.35 + o, y + T * 0.4, T * 0.12, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.beginPath(); ctx.arc(x + T * 0.68 - o, y + T * 0.7, T * 0.1, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      if (s.br.includes(i)) { ctx.beginPath(); ctx.arc(x + T / 2, y + T / 2, T * 0.42, 0, 7); fill('#c9471a', 2.5); ctx.beginPath(); ctx.arc(x + T / 2, y + T / 2, T * 0.28, 0, 7); ctx.lineWidth = T * 0.07; ctx.strokeStyle = '#f7f2ea'; ctx.stroke(); ctx.beginPath(); ctx.arc(x + T / 2, y + T / 2, T * 0.12, 0, 7); fill('#ee6a2c', 2); }
+      continue;
+    }
+    if (g === '*') {
+      ctx.fillStyle = '#7fc4e8'; ctx.fillRect(x, y, T, T);
+      ctx.fillStyle = 'rgba(70,110,220,.35)'; ctx.beginPath(); ctx.arc(x + T * ((i * 31) % 7 + 2) / 10, y + T * ((i * 17) % 7 + 2) / 10, T * 0.14, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + T * 0.18, y + T * 0.32); ctx.lineTo(x + T * 0.42, y + T * 0.2); ctx.moveTo(x + T * 0.55, y + T * 0.78); ctx.lineTo(x + T * 0.82, y + T * 0.64); ctx.stroke();
+      continue;
+    }
+    ctx.fillStyle = (i + Math.floor(i / P.w)) % 2 ? '#575350' : '#5c5855'; ctx.fillRect(x, y, T, T);
+    ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fillRect(x + (i * 37) % T, y + (i * 53) % T, 3, 3);
+    if (g in ARROW) { ctx.save(); ctx.translate(x + T / 2, y + T / 2); ctx.rotate(ARROW[g] * Math.PI / 2); ctx.fillStyle = 'rgba(247,242,234,.9)'; ctx.beginPath(); ctx.moveTo(0, -T * 0.34); ctx.lineTo(T * 0.24, -T * 0.06); ctx.lineTo(T * 0.09, -T * 0.06); ctx.lineTo(T * 0.09, T * 0.32); ctx.lineTo(-T * 0.09, T * 0.32); ctx.lineTo(-T * 0.09, -T * 0.06); ctx.lineTo(-T * 0.24, -T * 0.06); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    if (g === 'x') { ctx.save(); ctx.translate(x + T / 2, y + T / 2); ctx.lineCap = 'round'; ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = T * 0.12; ctx.beginPath(); ctx.moveTo(-T * 0.26, -T * 0.26); ctx.lineTo(T * 0.26, T * 0.26); ctx.moveTo(T * 0.26, -T * 0.26); ctx.lineTo(-T * 0.26, T * 0.26); ctx.stroke(); ctx.restore(); }
+    if (g === 'G') drawGoose(x + T / 2, y + T / 2, T);
+  }
+  ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.strokeRect(OX, OY, P.w * T, P.h * T);
+  // cones
+  const ca = S.coneAnim;
+  for (const c of s.cones) {
+    let x = cx(c), y = cy(c);
+    if (ca && !ca.sink && ca.to === c) { const k = Math.min(1, ca.t / (ca.dur || 0.12)); x = cx(ca.from) + (x - cx(ca.from)) * k; y = cy(ca.from) + (y - cy(ca.from)) * k; }
+    drawConeTop(x, y, T, P.grid[c] === 'x');
+  }
+  if (ca && ca.sink) { const D = ca.dur || 0.12, m = Math.min(1, ca.t / D), k = Math.max(0, Math.min(1, (ca.t - D) / 0.25)); ctx.globalAlpha = 1 - k; drawConeTop(cx(ca.from) + (cx(ca.to) - cx(ca.from)) * m, cy(ca.from) + (cy(ca.to) - cy(ca.from)) * m, T * (1 - k * 0.4), false); ctx.globalAlpha = 1; }
+  // frog
+  let fx = cx(s.f), fy = cy(s.f), lift = 0;
+  if (S.anim) { const k = Math.min(1, S.anim.t / S.anim.dur); fx = cx(S.anim.from) + (fx - cx(S.anim.from)) * k; fy = cy(S.anim.from) + (fy - cy(S.anim.from)) * k; if (S.anim.hop) lift = Math.sin(k * Math.PI); }
+  drawFrogTop(fx, fy, T, S.face, s.hat, S.barrel, lift);
+  if (S.armed && S.phase === 'play') {
+    for (let d = 0; d < 4; d++) {
+      const st = S.armed === 'hop' ? 2 : 1, tgt = s.f + dv(P, d) * st, okk = !!apply(P, s, { t: S.armed, d });
+      if (tgt < 0 || tgt >= P.grid.length) continue;
+      ctx.beginPath(); ctx.arc(cx(tgt), cy(tgt), T * 0.16, 0, 7); ctx.fillStyle = okk ? 'rgba(141,198,63,.85)' : 'rgba(229,83,61,.5)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+    }
+  }
+}
+function wrap(text, maxW) { const ws = text.split(' '), out = []; let l = ''; for (const w of ws) { const tt = l ? l + ' ' + w : w; if (ctx.measureText(tt).width > maxW && l) { out.push(l); l = w; } else l = tt; } if (l) out.push(l); return out; }
+function drawMole(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.ellipse(0, 0, 30, 34, 0, 0, 7); fill('#8a6a55');
+  ctx.beginPath(); ctx.moveTo(-26, 10); ctx.lineTo(26, 10); ctx.lineTo(28, 34); ctx.lineTo(-28, 34); ctx.closePath(); fill('#f07a1a');
+  ctx.beginPath(); ctx.ellipse(0, 4, 9, 6, 0, 0, 7); fill('#f2a7a7'); dot(-11, -8, 3.5); dot(11, -8, 3.5);
+  ctx.beginPath(); ctx.arc(0, -22, 26, Math.PI, 0); ctx.closePath(); fill('#ffd23f');
+  ctx.restore();
+}
+function radioBox(lines, who) {
+  ctx.font = '500 19px Rubik'; const txt = wrap(lines, 600), h = Math.max(110, txt.length * 25 + 60);
+  rr(120, 160, 720, h, 16); fill('#fffdf8');
+  if (who === 'frog') drawFrogTop(185, 160 + h / 2, 70, 0, false, S.barrel, 0); else drawMole(185, 160 + h / 2, 1.1);
+  ctx.fillStyle = '#d4551d'; ctx.font = '15px "Rubik Mono One", Impact'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(who === 'frog' ? 'THE FROG' : 'FOREMAN MOLE (RADIO)', 240, 178);
+  ctx.fillStyle = INK; ctx.font = '500 19px Rubik'; txt.forEach((l, i) => ctx.fillText(l, 240, 204 + i * 25));
+  ctx.textBaseline = 'alphabetic';
+}
+function render() {
+  const dawn = S.phase === 'title' ? 0 : (S.lvl + (S.phase === 'won' || S.phase === 'ending' || S.phase === 'end' ? 1 : 0.5)) / LEVELS.length;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `hsl(${230 - dawn * 200},${40 + dawn * 30}%,${18 + dawn * 45}%)`); g.addColorStop(1, `hsl(${260 - dawn * 230},${35 + dawn * 30}%,${22 + dawn * 40}%)`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (S.phase === 'title') {
+    ctx.textAlign = 'center'; ctx.font = '64px "Rubik Mono One", Impact'; ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.strokeText('CONE ZONE', W / 2, 170); ctx.fillStyle = '#ee6a2c'; ctx.fillText('CONE ZONE', W / 2, 170);
+    for (let i = 0; i < 5; i++) drawConeTop(W / 2 - 200 + i * 100, 270, 70, i === 2);
+    drawFrogTop(W / 2, 370, 90, 0, true, false, Math.abs(Math.sin(S.t * 3)) * 0.4);
+    ctx.fillStyle = '#fff'; ctx.font = '700 20px Rubik'; ctx.fillText('Click or press Space to clock in.', W / 2, 470);
+    return;
+  }
+  // header strip
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, 56);
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '18px "Rubik Mono One", Impact'; ctx.fillText(`${S.lvl + 1}. ${LEVELS[S.lvl].name.toUpperCase()}`, 18, 36);
+  ctx.textAlign = 'right'; ctx.font = '700 17px Rubik'; ctx.fillText(`Moves ${S.hist.length} · best ${PAR[S.lvl]} · cones ${placedCount()}/${P.targets.length}`, W - 18, 35);
+  drawBoard();
+  if (S.phase === 'radio') radioBox(LEVELS[S.lvl].radio + '  (Click or Space)', 'mole');
+  if (S.phase === 'won') { ctx.textAlign = 'center'; ctx.font = '46px "Rubik Mono One", Impact'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText('ALL CONES SET!', W / 2, 300); ctx.fillStyle = '#ffd23f'; ctx.fillText('ALL CONES SET!', W / 2, 300); }
+  if (S.phase === 'ending') { const [who, line] = ENDING[Math.min(S.endStep, ENDING.length - 1)]; radioBox(line, who); }
+}
+
+/* ---------- input ---------- */
+const DIRK = { ArrowUp: 0, w: 0, W: 0, ArrowRight: 1, d: 1, D: 1, ArrowDown: 2, s: 2, S: 2, ArrowLeft: 3, a: 3, A: 3 };
+function dirInput(d) { if (S.phase !== 'play') { advance(); return; } act(S.armed || 'move', d); }
+window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  audio();
+  if (e.key === 'm' || e.key === 'M') { $('mute').click(); return; }
+  if (e.key in DIRK) { e.preventDefault(); dirInput(DIRK[e.key]); return; }
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'h' || e.key === 'H') { e.preventDefault(); if (S.phase === 'play') { if (e.key !== 'Enter') S.armed = S.armed === 'hop' ? null : 'hop'; } else if (!e.repeat) advance(); return; }
+  if (e.key === 'e' || e.key === 'E') { $('tHat').click(); return; }
+  if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { e.preventDefault(); undo(); return; }
+  if (e.key === 'r' || e.key === 'R') { restart(); return; }
+  if (e.key === 'Escape') S.armed = null;
+});
+// tap or swipe on the board
+let down = null;
+cv.addEventListener('pointerdown', e => { audio(); down = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointerup', e => {
+  if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
+  if (S.phase !== 'play') { advance(); return; }
+  const r = cv.getBoundingClientRect(), sc = W / r.width;
+  let d;
+  if (Math.hypot(dx, dy) * sc > 30) d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+  else { const px = (e.clientX - r.left) * sc - cx(S.st.f), py = (e.clientY - r.top) * sc - cy(S.st.f); if (Math.hypot(px, py) < T * 0.4) { S.armed = S.armed === 'hop' ? null : 'hop'; return; } d = Math.abs(px) > Math.abs(py) ? (px > 0 ? 1 : 3) : (py > 0 ? 2 : 0); }
+  act(S.armed || 'move', d);
+});
+for (const b of document.querySelectorAll('.dp')) b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); if (b.dataset.a) { if (S.phase === 'play') S.armed = S.armed === 'hop' ? null : 'hop'; else advance(); } else dirInput(+b.dataset.d); });
+try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('stage').classList.add('has-touch'); } catch (_) {}
+
+/* ---------- loop ---------- */
+let last = 0;
+function loop(ts) { const dt = last ? (ts - last) / 1000 : 0.016; last = ts; update(dt); render(); syncPanel(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.CZ = { get state() { return S; }, act, undo, restart, advance, update, render, syncPanel, LEVELS, PAR };
+}
+</script>
+</body>
+</html>

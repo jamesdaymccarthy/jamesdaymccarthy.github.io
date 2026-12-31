@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cone Frog Collection</title>
+<meta name="claude:search" content="A collection of four short silly browser games starring a frog who wears a traffic cone as a hat, with a hand-drawn title screen showing the frog surrounded by sparkles. Pick Cone Wizard (draw spell runes to wave traffic through), Tall Order (balance a tower of junk on your hat), CONE-CERT (a rhythm game where the cone is a megaphone) or Cone Zone (a Sokoban-style cone-pushing puzzle). A game launcher in a watercolor sketchbook style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sketchbook cover, proud of its one frog
+   IDEA: the original marker-and-watercolor doodle, blown up to poster size
+   PICTURE: the cone frog itself, big, with its sparkles
+   COLOUR and TYPE: paper white, cone orange, frog lime and yellow, black ink, gold sparkles; Gaegu + Patrick Hand
+   LAYOUT: frog left, title and four game buttons right; stacks under 760px; a game opens full-width with a back bar */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#1f1c18);--paper:light-dark(#fbf8f1,#2a2723);--ink:light-dark(#1d1a17,#efe9dc);--line:light-dark(#1d1a17,#5a544b);--cone:#ee6a2c;--gold:#f5c518;--frog:#8dc63f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Patrick Hand",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Gaegu,"Patrick Hand",cursive;font-weight:700;line-height:1.02;margin:0}
+button,a{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(12px,3vw,40px);align-items:center;max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,40px)}
+#home[hidden]{display:none}
+.art{position:relative;aspect-ratio:400/500;width:100%;max-height:88vh;margin:0 auto;background:var(--paper);border:3px solid var(--line);border-radius:18px;box-shadow:0 8px 0 rgba(0,0,0,.12);overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.frog{animation:bob 2.8s ease-in-out infinite;transform-origin:200px 430px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
+.tw{animation:tw 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.tw:nth-of-type(2n){animation-delay:-1.1s}
+@keyframes tw{50%{transform:scale(.78)}}
+.intro h1{font-size:clamp(44px,6.4vw,80px);color:var(--cone);text-wrap:balance}
+.intro h1 span{color:var(--frog);display:block}
+.intro p{margin:10px 0 20px;font-size:clamp(17px,1.8vw,20px);max-width:52ch}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{border-left:12px solid var(--acc) !important;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:12px;min-height:96px;border:3px solid var(--line);border-radius:16px;background:var(--paper);cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.game:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--line)}
+.game:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.game:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.game svg{width:64px;height:64px}
+.game b{display:block;font-family:Gaegu,cursive;font-size:26px;line-height:1}
+.game small{display:block;font-size:15px;opacity:.8;line-height:1.2;margin-top:3px}
+.game .go{display:inline-block;margin-top:6px;padding:1px 10px;border:2px solid var(--line);border-radius:999px;background:var(--gold);color:#1d1a17;font-size:15px}
+@media(max-width:760px){#home{grid-template-columns:minmax(0,1fr)}.art{max-width:420px;max-height:none}.intro{text-align:center}.intro p{margin-inline:auto}}
+@media(max-width:480px){.games{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="home">
+  <div class="art" aria-label="A frog wearing a traffic cone as a hat, surrounded by sparkles">
+    <svg viewBox="0 0 400 500" role="img" aria-hidden="true">
+      <defs>
+        <filter id="wc" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+        </filter>
+        <radialGradient id="frogG" cx="48%" cy="58%" r="62%"><stop offset="0" stop-color="#f1e63c"/><stop offset=".5" stop-color="#bcd83a"/><stop offset="1" stop-color="#76b334"/></radialGradient>
+        <linearGradient id="coneG" x1="0" x2="1"><stop offset="0" stop-color="#f27a35"/><stop offset=".5" stop-color="#ee6a2c"/><stop offset="1" stop-color="#d9551f"/></linearGradient>
+        <clipPath id="coneClip"><path d="M164 236 L198 58 Q205 46 212 58 L248 236 Z"/></clipPath>
+        <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".6" fill="rgba(80,60,40,.07)"/><circle cx="4" cy="5" r=".5" fill="rgba(80,60,40,.05)"/></pattern>
+      </defs>
+      <rect width="400" height="500" fill="url(#grain)"/>
+      <!-- sparkles, plus signs and dots, like the doodle -->
+      <g stroke="#1d1a17" stroke-width="3" stroke-linejoin="round">
+        <path class="tw" d="M86 118 Q86 142 104 142 Q86 142 86 166 Q86 142 68 142 Q86 142 86 118Z" fill="#f5c518"/>
+        <path class="tw" d="M318 196 Q318 224 340 224 Q318 224 318 252 Q318 224 296 224 Q318 224 318 196Z" fill="#f5c518"/>
+        <path class="tw" d="M90 258 Q90 274 98 274 Q90 274 90 290 Q90 274 82 274 Q90 274 90 258Z" fill="#1d1a17"/>
+        <path class="tw" d="M64 396 Q64 418 70 418 Q64 418 64 440 Q64 418 58 418 Q64 418 64 396Z" fill="#1d1a17"/>
+      </g>
+      <g stroke="#1d1a17" stroke-width="3.5" stroke-linecap="round" fill="none">
+        <path d="M300 88 v34 M288 104 h24"/><path d="M50 300 v36 M38 316 h24"/><path d="M340 380 v38 M328 398 h24"/>
+      </g>
+      <g fill="#1d1a17"><circle cx="58" cy="210" r="4"/><circle cx="150" cy="96" r="3.5"/><circle cx="348" cy="300" r="4"/><circle cx="330" cy="460" r="4"/><circle cx="120" cy="470" r="3.5"/><circle cx="268" cy="70" r="3"/></g>
+      <g class="frog" stroke="#1d1a17" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <!-- body -->
+        <path filter="url(#wc)" d="M120 300 C108 352 112 404 126 436 Q136 452 150 432 L162 412 Q172 448 188 430 L212 430 Q226 448 238 412 L252 432 Q266 452 278 434 C292 400 296 350 284 300 Z" fill="url(#frogG)"/>
+        <path d="M120 300 C108 352 112 404 126 436 Q136 452 150 432 L162 412 Q172 448 188 430 L212 430 Q226 448 238 412 L252 432 Q266 452 278 434 C292 400 296 350 284 300" fill="none"/>
+        <path d="M168 402 v34 M236 402 v34" fill="none"/>
+        <path d="M184 360 L222 358" fill="none"/>
+        <!-- cone -->
+        <path filter="url(#wc)" d="M164 236 L198 58 Q205 46 212 58 L248 236 Z" fill="url(#coneG)"/>
+        <g clip-path="url(#coneClip)" stroke="none"><rect x="150" y="104" width="120" height="30" fill="#f7f2ea"/><rect x="150" y="160" width="120" height="34" fill="#f7f2ea"/><rect x="150" y="40" width="120" height="26" fill="#e6e0d8"/><rect x="186" y="40" width="9" height="200" fill="rgba(255,255,255,.22)"/></g>
+        <path d="M164 236 L198 58 Q205 46 212 58 L248 236 Z" fill="none"/>
+        <!-- brim -->
+        <path filter="url(#wc)" d="M106 316 L132 236 L272 234 L298 314 Q204 290 106 316 Z" fill="#ef6127"/>
+        <path d="M106 316 L132 236 L272 234 L298 314 Q204 290 106 316 Z" fill="none"/>
+        <!-- eyes peeking under the brim -->
+        <circle cx="140" cy="300" r="19" fill="#1d1a17"/><circle cx="268" cy="298" r="19" fill="#1d1a17"/>
+        <circle cx="146" cy="293" r="4.5" fill="#fff" stroke="none"/><circle cx="274" cy="291" r="4.5" fill="#fff" stroke="none"/>
+      </g>
+    </svg>
+  </div>
+  <div class="intro">
+    <h1>The Cone Frog <span>Collection</span></h1>
+    <p>A frog found a traffic cone and never took it off. Four games about what happened next. Pick one.</p>
+    <div class="games" id="games"></div>
+  </div>
+</main>
+
+<style>
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#play[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:12px;padding:8px clamp(8px,2vw,16px);border-bottom:3px solid var(--line);background:var(--paper)}
+.back{min-height:44px;padding:4px 14px;border:2.5px solid var(--line);border-radius:12px;background:var(--gold);color:#1d1a17;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.back:focus-visible{outline:3px solid var(--cone);outline-offset:2px}
+.bar h2{font-size:clamp(22px,3vw,30px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .others{display:flex;gap:6px}
+.bar .others button{min-height:40px;padding:2px 10px;border:2px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;font-size:15px}
+.bar .others button[aria-current=true]{background:var(--frog);color:#1d1a17}
+@media(max-width:700px){.bar .others{display:none}}
+#frame{flex:1;width:100%;border:0;display:block;background:var(--bg)}
+</style>
+<section id="play" hidden>
+  <div class="bar">
+    <button class="back" id="back">◀ All games</button>
+    <h2 id="gameTitle">Game</h2>
+    <div class="others" id="others"></div>
+  </div>
+  <iframe id="frame" title="Game" allow="autoplay"></iframe>
+</section>
+
+<script>
+{
+const GAMES = [
+  { id: 'cone-wizard', name: 'Cone Wizard', file: 'games/cone-wizard.html', blurb: 'Draw magic runes to wave traffic past your barrier, all the way to sunrise.', color: '#f5c518',
+    icon: '<rect x="4" y="4" width="56" height="56" rx="14" fill="#2b2d4f"/><path d="M14 44 L32 18 L50 44 Z" fill="#ee6a2c" stroke="#1d1a17" stroke-width="3" stroke-linejoin="round"/><path d="M12 22 L24 22 L12 34 L24 34" fill="none" stroke="#f5c518" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 10 Q48 16 53 16 Q48 16 48 22 Q48 16 43 16 Q48 16 48 10Z" fill="#f5c518" stroke="#1d1a17" stroke-width="2"/>' },
+  { id: 'tall-order', name: 'Tall Order', file: 'games/tall-order.html', blurb: 'Catch falling junk on your hat and keep the tower balanced, up to space.', color: '#9fd4f7',
+    icon: '<rect x="4" y="4" width="56" height="56" rx="14" fill="#9fd4f7"/><g stroke="#1d1a17" stroke-width="2.5" stroke-linejoin="round"><rect x="24" y="44" width="16" height="12" rx="3" fill="#8dc63f"/><path d="M26 44 L30 30 L34 30 L38 44Z" fill="#ee6a2c"/><rect x="25" y="20" width="14" height="10" rx="2" fill="#f2c230"/><rect x="21" y="10" width="20" height="10" rx="3" fill="#f6c2d2" transform="rotate(8 31 15)"/></g>' },
+  { id: 'cone-cert', name: 'CONE-CERT', file: 'games/cone-cert.html', blurb: 'The cone is a megaphone now. Ribbit to the beat in a four-song rhythm show.', color: '#ff6fae',
+    icon: '<rect x="4" y="4" width="56" height="56" rx="14" fill="#4a2563"/><path d="M10 26 L34 16 L34 48 L10 38 Z" fill="#ee6a2c" stroke="#1d1a17" stroke-width="3" stroke-linejoin="round"/><g fill="#ff6fae" stroke="#1d1a17" stroke-width="2"><circle cx="44" cy="44" r="5"/><circle cx="54" cy="38" r="5"/></g><path d="M48 44 V24 L58 20 V38" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>' },
+  { id: 'cone-zone', name: 'Cone Zone', file: 'games/cone-zone.html', blurb: 'Push the cones back onto their X\'s. Hop, sink, and do not wake the goose.', color: '#8dc63f',
+    icon: '<rect x="4" y="4" width="56" height="56" rx="14" fill="#575350"/><path d="M14 14 L50 50 M50 14 L14 50" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round"/><rect x="18" y="18" width="28" height="28" rx="4" fill="#c9471a" stroke="#1d1a17" stroke-width="2.5"/><circle cx="32" cy="32" r="10" fill="#ee6a2c" stroke="#1d1a17" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="none" stroke="#f7f2ea" stroke-width="2.5"/>' }
+];
+const $ = id => document.getElementById(id);
+$('games').innerHTML = GAMES.map(g => `<button class="game" data-id="${g.id}" style="--acc:${g.color}"><svg viewBox="0 0 64 64" aria-hidden="true">${g.icon}</svg><span><b>${g.name}</b><small>${g.blurb}</small><span class="go">Play ▶</span></span></button>`).join('');
+$('others').innerHTML = GAMES.map(g => `<button data-id="${g.id}">${g.name}</button>`).join('');
+for (const b of document.querySelectorAll('[data-id]')) b.addEventListener('click', () => { location.hash = b.dataset.id; });
+$('back').addEventListener('click', () => { location.hash = ''; show(); });
+const frame = $('frame');
+frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) {} });
+let current = null;
+function show() {
+  const id = (location.hash || '').slice(1), g = GAMES.find(x => x.id === id);
+  if (g) {
+    $('home').hidden = true; $('play').hidden = false; $('gameTitle').textContent = g.name; document.title = g.name + ' · The Cone Frog Collection';
+    for (const b of $('others').children) b.setAttribute('aria-current', String(b.dataset.id === g.id));
+    if (current !== g.id) { frame.src = g.file; frame.title = g.name; current = g.id; }
+    try { frame.focus(); } catch (e) {}
+  } else {
+    $('play').hidden = true; $('home').hidden = false; document.title = 'The Cone Frog Collection';
+    frame.src = 'about:blank'; current = null; // stops the game's sound
+    const btn = document.querySelector('.game'); if (btn && document.activeElement === document.body) btn.focus({ preventScroll: true });
+  }
+}
+window.addEventListener('hashchange', show);
+show();
+}
+</script>
+</body>
+</html>

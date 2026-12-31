@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tall Order</title>
+<meta name="claude:search" content="A short silly browser game where a frog wearing a traffic cone builds the tallest hat in the world. Things fall from the sky and you catch them on top of a wobbly, ever-taller tower balanced on the frog's head, steering left and right like balancing a broom. The camera zooms out from the sidewalk past rooftops and clouds to the edge of space. A stacking and balancing game in a hand-inked sketchbook style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: deadpan ambition, a frog with a dream and terrible balance
+   IDEA: a construction-site sign meets a sketchbook doodle
+   PICTURE: the cone frog under a swaying tower of junk, the world shrinking below
+   COLOUR and TYPE: sky blue, cone orange, safety yellow, frog lime, black ink; Luckiest Guy + Nunito
+   LAYOUT: stage left, status column right, stacks under 940px */
+:root{color-scheme:light dark;--bg:light-dark(#e9eef0,#171a1d);--ink:light-dark(#1d1a17,#eef0ea);--card:light-dark(#fffdf6,#24282c);--line:light-dark(#1d1a17,#55595e);--cone:#ee6a2c;--gold:#ffd23f;--frog:#8dc63f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.5px}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1260px;margin:0 auto;padding:clamp(10px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;width:100%;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#9fd4f7;box-shadow:0 6px 0 rgba(0,0,0,.15);user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-150%);background:#fffdf6;color:#1d1a17;border:2.5px solid #1d1a17;border-radius:12px;padding:6px 14px;font-size:clamp(13px,1.7vw,18px);max-width:88%;text-align:center;transition:transform .25s;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#toast.on{transform:translate(-50%,0)}
+.touch{position:absolute;bottom:10px;display:none;gap:10px}
+.touch.l{left:10px}.touch.r{right:10px}
+.has-touch .touch{display:flex}
+.tb{width:clamp(52px,9vw,72px);height:clamp(52px,9vw,72px);border-radius:50%;border:3px solid #1d1a17;background:rgba(255,253,246,.85);color:#1d1a17;font-size:24px;font-weight:800;touch-action:none}
+.tb.on{background:var(--gold)}
+#endcard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,20,30,.45);padding:12px}
+#endcard[hidden]{display:none}
+.card{background:#fffdf6;color:#1d1a17;border:3px solid #1d1a17;border-radius:16px;padding:clamp(14px,3vw,26px);width:min(440px,100%);text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.card h2{font-size:clamp(26px,4.2vw,40px);color:#d4551d}
+.card .sub{margin:4px 0 12px;font-size:15px}
+.card dl{display:grid;grid-template-columns:1fr auto;gap:2px 14px;text-align:left;margin:0 auto 14px;max-width:300px}
+.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:6px 18px;border:2.5px solid #1d1a17;border-radius:12px;background:var(--gold);color:#1d1a17;cursor:pointer;box-shadow:0 3px 0 #1d1a17;font-weight:800}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1a17}
+.btn:focus-visible,.mute:focus-visible{outline:3px solid var(--cone);outline-offset:2px}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" width="960" height="540" aria-label="Tall Order game"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="touch l"><button class="tb" data-k="left" aria-label="Walk left">◀</button><button class="tb" data-k="right" aria-label="Walk right">▶</button></div>
+    <div class="touch r"><button class="tb" data-k="brace" aria-label="Brace">✋</button></div>
+    <div id="endcard" hidden>
+      <div class="card">
+        <div class="sub">Official hat certification:</div>
+        <h2 id="rank">Tallest Hat in the Known Universe</h2>
+        <div class="sub" id="rankLine"></div>
+        <dl id="stats"></dl>
+        <button class="btn" id="again">Start a new hat</button>
+      </div>
+    </div>
+  </div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.side h1{font-size:40px;color:var(--cone)}
+.tag{margin:4px 0 0;font-size:15px;opacity:.85}
+.lbl{font-size:13px;opacity:.75;margin:0 0 4px;font-weight:800}
+.big{font-family:"Luckiest Guy",Impact,sans-serif;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.stg{font-weight:800;font-size:18px}
+.meter{height:16px;border:2.5px solid var(--line);border-radius:9px;overflow:hidden;background:light-dark(#fff,#171a1d);margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8dc63f,#ffd23f)}
+.tilt{position:relative;height:22px;border:2.5px solid var(--line);border-radius:11px;background:linear-gradient(90deg,#e5533d 0 12%,#ffd23f 12% 30%,#bfe6a0 30% 70%,#ffd23f 70% 88%,#e5533d 88%)}
+.tilt i{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;left:50%;background:#1d1a17;border-radius:3px}
+#hint{margin:0;font-size:16px}
+#next{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mute{min-height:44px;padding:4px 12px;border:2.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
+.keys{font-size:14px;margin:0;opacity:.85}
+kbd{font:800 12px Nunito,sans-serif;border:2px solid var(--line);border-radius:5px;padding:0 5px}
+@media(max-width:940px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side>.panel:first-child{grid-column:1/-1}}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr)}.side h1{font-size:34px}}
+</style>
+  <aside class="side">
+    <div class="panel">
+      <h1>Tall Order</h1>
+      <p class="tag">One cone was never going to be enough. Build the tallest hat in the world, and please keep it balanced.</p>
+    </div>
+    <div class="panel">
+      <p class="lbl">Hat height</p>
+      <div class="big" id="height">1.5 m</div>
+      <div id="taller">Taller than: a frog</div>
+      <p class="lbl" style="margin-top:10px">Stage</p>
+      <div class="stg" id="stage-name">Not started</div>
+      <div class="meter"><i id="prog"></i></div>
+    </div>
+    <div class="panel">
+      <p class="lbl">Wobble</p>
+      <div class="tilt"><i id="tilt"></i></div>
+      <p class="lbl" style="margin-top:10px">Incoming</p>
+      <div id="next">Nothing yet</div>
+      <p id="hint" style="margin-top:6px">Click the game or press Space to start.</p>
+    </div>
+    <div class="panel row">
+      <p class="keys"><kbd>←</kbd><kbd>→</kbd> walk · <kbd>↓</kbd> or <kbd>Space</kbd> brace</p>
+      <button class="mute" id="mute" aria-pressed="false">Sound: on</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const W = 960, H = 540, GY = 482, INK = '#1d1a17';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), $ = id => document.getElementById(id);
+function fit() { const d = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+fit(); window.addEventListener('resize', fit);
+
+/* ---------- items: w,h in world units (1 unit = 1 cm) ---------- */
+const ITEMS = {
+  cone:      { name: 'a traffic cone', w: 44, h: 50 },
+  bucket:    { name: 'a mop bucket', w: 46, h: 40 },
+  barrel:    { name: 'a traffic barrel', w: 50, h: 62 },
+  mailbox:   { name: "somebody's mailbox", w: 44, h: 92 },
+  cake:      { name: 'a birthday cake (not yours)', w: 84, h: 62 },
+  flamingo:  { name: 'a lawn flamingo', w: 46, h: 100 },
+  frog2:     { name: 'a smaller frog', w: 56, h: 58 },
+  clock:     { name: 'a grandfather clock', w: 66, h: 205 },
+  tuba:      { name: 'a tuba', w: 84, h: 125 },
+  potty:     { name: 'a porta-potty', w: 104, h: 232 },
+  pigeon:    { name: 'a pigeon (alive)', w: 44, h: 42 },
+  kite:      { name: 'a kite', w: 170, h: 320 },
+  goose:     { name: 'a goose (furious)', w: 150, h: 200 },
+  balloon:   { name: 'a hot air balloon', w: 280, h: 450 },
+  weather:   { name: 'a weather balloon', w: 220, h: 500 },
+  blimp:     { name: 'a blimp', w: 1300, h: 700 },
+  satellite: { name: 'a satellite', w: 900, h: 600 },
+  glove:     { name: "an astronaut's lost glove", w: 620, h: 700 },
+  tinyfrog:  { name: 'one tiny frog in one tiny cone', w: 28, h: 46 }
+};
+const STAGES = [
+  { name: 'Sidewalk', target: 320, U: 0.9, wind: 0, list: ['cone', 'bucket', 'cone', 'bucket', 'cone', 'cone', 'bucket'],
+    intro: 'Catch things on top of your hat. Walk under them, but walking makes the tower lean.' },
+  { name: 'Block Party', target: 820, U: 1.2, wind: 0, list: ['barrel', 'mailbox', 'cake', 'flamingo', 'frog2', 'barrel', 'mailbox'],
+    intro: 'The neighbors have started donating. Some of these things are still being used.' },
+  { name: 'Rooftops', target: 2050, U: 1.5, wind: 0, list: ['clock', 'tuba', 'potty', 'pigeon', 'clock', 'potty', 'tuba', 'barrel'],
+    intro: 'Heavy stuff now. A pigeon has also moved in and walks around up there.' },
+  { name: 'Cloud Level', target: 4600, U: 1.4, wind: 0.35, list: ['kite', 'goose', 'weather', 'balloon', 'potty', 'kite', 'goose', 'balloon'],
+    intro: 'Wind gusts! You get a warning first: hold brace (↓) while it blows. Weather balloons make the tower floatier.' },
+  { name: 'Airspace', target: 9300, U: 1.55, wind: 0.5, list: ['blimp', 'satellite', 'glove', 'weather', 'blimp', 'satellite', 'glove', 'balloon'],
+    intro: 'Air traffic control has questions. Keep catching.' },
+  { name: 'The Very Top', target: 1e9, U: 1.55, wind: 0, list: ['tinyfrog'],
+    intro: 'One last thing is falling from somewhere even higher up. It is very small.' }
+];
+const LANDMARKS = [[0, 'a frog'], [160, 'a mailbox'], [450, 'a streetlight'], [800, 'a house'], [1500, 'the water tower'],
+  [3000, 'the clouds'], [6000, 'a passing plane'], [9000, 'pretty much everything']];
+const ENDLINES = ['nice hat.', '…', 'Hold on. What is your hat standing on?'];
+
+/* ---------- state ---------- */
+let S;
+const keys = { left: false, right: false, brace: false };
+function fresh() {
+  return {
+    phase: 'title', t: 0, stage: 0, stack: [], th: 0, om: 0, fx: 0, vs: 0, z: 1, camX: 0, camZ: 1,
+    item: null, nextIn: 1, listIdx: 0, ground: [], parts: [], bannerT: 0, toppleT: 0, wind: 0, gustT: 5, gustDir: 1, gustWarn: 0,
+    landmark: 0, revealT: 0, endStep: 0, maxH: 0,
+    stats: { caught: 0, missed: 0, topples: 0, time: 0 }
+  };
+}
+S = fresh();
+const stackH = () => S.stack.reduce((a, it) => a + ITEMS[it.k].h, 0);
+const totalH = () => 145 + stackH();
+
+/* ---------- audio ---------- */
+let AC = null, muted = false;
+function audio() { if (AC || muted) return; try { const A = window.AudioContext || window.webkitAudioContext; if (A) AC = new A(); } catch (e) { AC = null; } }
+function tone(f, d, type, vol, slide, delay) {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+  g.gain.setValueAtTime(vol || 0.12, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+  o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.02);
+}
+const SFX = {
+  catch: () => { tone(520, 0.09, 'square', 0.06); tone(780, 0.14, 'square', 0.06, 0, 0.07); },
+  miss: () => tone(260, 0.4, 'sawtooth', 0.07, 70),
+  topple: () => { tone(400, 1.1, 'sawtooth', 0.08, 60); tone(120, 0.6, 'square', 0.06, 50, 0.5); },
+  warn: () => tone(990, 0.08, 'triangle', 0.08),
+  stage: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'square', 0.05, 0, i * 0.1)),
+  creak: () => tone(140 + Math.random() * 60, 0.25, 'triangle', 0.05, 90),
+  wind: () => tone(300, 1.2, 'sine', 0.05, 600),
+  ribbit: () => { tone(220, 0.08, 'square', 0.08, 160); tone(240, 0.1, 'square', 0.08, 170, 0.12); }
+};
+const sfx = n => SFX[n] && SFX[n]();
+
+/* ---------- panel ---------- */
+let toastT = 0; const cache = {};
+function toast(m, s) { const e = $('toast'); e.textContent = m; e.classList.add('on'); toastT = s || 2.6; }
+function setText(id, v) { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } }
+function syncPanel() {
+  const h = totalH();
+  setText('height', (h / 100).toFixed(h < 1000 ? 1 : 0) + ' m');
+  let lm = LANDMARKS[0][1]; for (const [hh, n] of LANDMARKS) if (h >= hh) lm = n;
+  setText('taller', 'Taller than: ' + lm);
+  const st = STAGES[S.stage];
+  setText('stage-name', S.phase === 'title' ? 'Not started' : S.phase === 'reveal' || S.phase === 'end' ? 'The top' : `${S.stage + 1}/6 ${st.name}`);
+  const prevT = S.stage ? STAGES[S.stage - 1].target : 0;
+  const p = S.stage >= 5 ? (S.phase === 'reveal' || S.phase === 'end' ? 100 : 95) : Math.max(0, Math.min(100, (h - prevT) / (st.target - prevT) * 100));
+  const pr = Math.round(p); if (cache.prog !== pr) { cache.prog = pr; $('prog').style.width = pr + '%'; }
+  const tl = Math.round(50 + Math.max(-1, Math.min(1, S.th / 1.05)) * 48);
+  if (cache.tilt !== tl) { cache.tilt = tl; $('tilt').style.left = tl + '%'; }
+  setText('next', S.item ? ITEMS[S.item.k].name : 'Nothing yet');
+  let hint = '';
+  if (S.phase === 'title') hint = 'Click the game or press Space to start.';
+  else if (S.phase === 'banner') hint = 'Get ready… (click to skip)';
+  else if (S.phase === 'topple') hint = 'TIMBER. Regrouping.';
+  else if (S.phase === 'reveal') hint = 'Click or press Space to continue.';
+  else if (S.phase === 'end') hint = 'What a hat.';
+  else if (Math.abs(S.th) > 0.6) hint = S.th > 0 ? 'Leaning right! Walk right to get under it.' : 'Leaning left! Walk left to get under it.';
+  else if (S.item && S.item.state === 'warn') hint = 'Something is coming. Line your hat up with the dotted line.';
+  else if (S.item) hint = 'Get the top of your hat under it. Brace to stop wobbling.';
+  else hint = 'Hold ↓ or Space to brace and steady the tower.';
+  setText('hint', hint);
+}
+
+/* ---------- flow ---------- */
+function start() { audio(); S = fresh(); for (const k in cache) delete cache[k]; $('endcard').hidden = true; S.phase = 'banner'; S.bannerT = 3.4; sfx('stage'); }
+function nextStage() {
+  S.stage++; S.listIdx = 0; S.item = null; S.nextIn = 1.2; S.phase = 'banner'; S.bannerT = 3.4; S.th *= 0.5; S.om = 0;
+  sfx('stage');
+}
+function advance() {
+  audio();
+  if (S.phase === 'title' || S.phase === 'end') start();
+  else if (S.phase === 'banner') S.bannerT = 0;
+  else if (S.phase === 'reveal' && S.revealT > 1.2) {
+    S.endStep++;
+    if (S.endStep === 1) sfx('ribbit');
+    if (S.endStep >= ENDLINES.length + 1) finish();
+  }
+}
+function rankFor() {
+  const sc = S.stats.topples * 3 + S.stats.missed * 0.5;
+  if (sc <= 4) return ['Tallest Hat in the Known Universe', 'Not a single wobble worth mentioning.'];
+  if (sc <= 12) return ['Highly Decorated Frog', 'Some things fell. Some things were birthday cakes.'];
+  if (sc <= 24) return ['Hat Enthusiast', 'The neighborhood is now covered in your hat.'];
+  return ['Frog Under a Pile of Stuff', 'Technically still a hat.'];
+}
+function finish() {
+  S.phase = 'end';
+  const [r, line] = rankFor(), st = S.stats, m = Math.floor(st.time / 60), s = Math.floor(st.time % 60);
+  $('rank').textContent = r; $('rankLine').textContent = line;
+  $('stats').innerHTML = [['Final hat height', (totalH() / 100).toFixed(0) + ' m'], ['Things caught', st.caught], ['Things dropped', st.missed],
+    ['Topples', st.topples], ['Time', `${m}:${String(s).padStart(2, '0')}`]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('endcard').hidden = false; sfx('stage');
+}
+$('again').addEventListener('click', start);
+$('mute').addEventListener('click', () => { muted = !muted; $('mute').textContent = 'Sound: ' + (muted ? 'off' : 'on'); $('mute').setAttribute('aria-pressed', String(muted)); if (!muted) audio(); });
+
+/* ---------- geometry of the tower ---------- */
+// returns list of {x,y,a,k} bases (world coords, y up is negative) and the top point
+function chain() {
+  const total = Math.max(1, stackH());
+  let x = S.fx, y = -145, cum = 0; const out = [];
+  for (const it of S.stack) {
+    const h = ITEMS[it.k].h, a = S.th * Math.pow((cum + h / 2) / total, 0.6);
+    out.push({ x, y, a, k: it.k, it });
+    x += Math.sin(a) * h; y -= Math.cos(a) * h; cum += h;
+  }
+  return { parts: out, top: { x, y }, topW: S.stack.length ? ITEMS[S.stack[S.stack.length - 1].k].w : 30 };
+}
+
+/* ---------- spawning ---------- */
+function spawnItem() {
+  const st = STAGES[S.stage], k = st.list[S.listIdx % st.list.length]; S.listIdx++;
+  const c = chain(), z = S.z;
+  const off = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 190) / z;
+  const lx = k === 'tinyfrog' ? c.top.x + (Math.random() < 0.5 ? -1 : 1) * 120 / z : c.top.x + off;
+  S.item = { k, x: lx, y: 0, state: 'warn', t: 1.8, rot: 0 };
+  sfx('warn');
+}
+
+/* ---------- update ---------- */
+function update(dt) {
+  dt = Math.min(dt, 0.05);
+  S.t += dt;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  for (const p of S.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.rot += p.vr * dt; }
+  S.parts = S.parts.filter(p => p.life > 0);
+  const hTot = totalH();
+  // camera
+  const zt = S.phase === 'reveal' ? Math.max(0.0012, S.camZ * Math.pow(0.35, dt)) : Math.min(1.25, 360 / (hTot + 120));
+  S.camZ = S.phase === 'reveal' ? zt : S.camZ + (zt - S.camZ) * Math.min(1, dt * 2.5);
+  S.z = S.camZ;
+  S.camX += (S.fx - S.camX) * Math.min(1, dt * 4);
+
+  if (S.phase === 'banner') { S.bannerT -= dt; if (S.bannerT <= 0) S.phase = 'play'; }
+  if (S.phase === 'reveal') { S.revealT += dt; return; }
+  if (S.phase === 'topple') {
+    S.toppleT -= dt;
+    if (S.toppleT <= 0) { S.phase = 'play'; S.th = 0; S.om = 0; }
+    return;
+  }
+  if (S.phase !== 'play' && S.phase !== 'banner') return;
+  S.stats.time += dt;
+  const sub = 4, h = dt / sub;
+  for (let i = 0; i < sub; i++) physics(h);
+  if (S.phase === 'play') items(dt);
+  // landmarks
+  while (S.landmark + 1 < LANDMARKS.length && totalH() >= LANDMARKS[S.landmark + 1][0]) {
+    S.landmark++; toast(`Your hat is now taller than ${LANDMARKS[S.landmark][1]}!`);
+  }
+  S.maxH = Math.max(S.maxH, totalH());
+  if (S.phase === 'play' && S.stage < 5 && totalH() >= STAGES[S.stage].target && !S.item) nextStage();
+}
+function physics(dt) {
+  const brace = keys.brace, dir = brace ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  const v0 = S.vs, target = dir * 250, acc = dir ? 1100 : (brace ? 2600 : 1500);
+  if (S.vs < target) S.vs = Math.min(target, S.vs + acc * dt); else if (S.vs > target) S.vs = Math.max(target, S.vs - acc * dt);
+  const ax = (S.vs - v0) / dt;
+  S.fx += S.vs / S.z * dt;
+  if (!S.stack.length) { S.th = 0; S.om = 0; return; }
+  const weathers = S.stack.filter(it => it.k === 'weather').length;
+  let U = Math.max(0.45, STAGES[S.stage].U - 0.22 * weathers);
+  if (S.stack.length < 2) U *= 0.6;
+  // a small dead zone: the frog's neck handles tiny wobbles, bigger ones start to fall
+  const lean = Math.sign(S.th) * Math.max(0, Math.abs(S.th) - 0.1) * 1.15;
+  // walk toward a lean to push it back upright (walking away makes it worse); starting/stopping gives a small kick
+  let torque = U * Math.sin(lean) - S.vs * 0.004 * Math.min(1, Math.abs(S.th) / 0.15) - ax * 0.0008 - (brace ? 4 : 1.1) * S.om - (Math.abs(S.th) < 0.1 ? 0.8 * S.th : 0) - (brace ? 1.6 * S.th : 0);
+  if (S.stack.some(it => it.k === 'pigeon')) torque += 0.35 * Math.sin(S.t * 1.6);
+  torque += S.wind;
+  S.om += torque * dt; S.th += S.om * dt;
+  if (Math.abs(S.th) > 1.05 && S.phase === 'play') topple();
+}
+function items(dt) {
+  const st = STAGES[S.stage];
+  // wind gusts
+  if (st.wind) {
+    // calm -> warn (2.5 s heads-up) -> blow (1.4 s, eases in and out) -> calm
+    S.gustT -= dt;
+    if (S.gustWarn === 0 && S.gustT <= 0) {
+      if (S.item && S.item.state === 'fall') S.gustT = 0.5; // never start a gust mid-catch
+      else { S.gustWarn = 1; S.gustT = 2.5; S.gustDir = Math.random() < 0.5 ? -1 : 1; toast(`Gust coming ${S.gustDir > 0 ? '→' : '←'} Hold brace (↓) to ride it out!`, 2.4); }
+    } else if (S.gustWarn === 1 && S.gustT <= 0) { S.gustWarn = 2; S.gustT = 1.4; sfx('wind'); }
+    else if (S.gustWarn === 2) {
+      const f = Math.sin(Math.PI * Math.max(0, Math.min(1, 1 - S.gustT / 1.4)));
+      S.wind = st.wind * S.gustDir * f * (keys.brace ? 0.35 : 1);
+      if (S.gustT <= 0) { S.wind = 0; S.gustWarn = 0; S.gustT = 9 + Math.random() * 4; }
+    }
+  } else { S.wind = 0; S.gustWarn = 0; }
+  if (!S.item) { S.nextIn -= dt; if (S.nextIn <= 0) spawnItem(); return; }
+  const it = S.item, z = S.z, c = chain();
+  if (it.state === 'warn') {
+    it.t -= dt;
+    if (it.t <= 0) { it.state = 'fall'; it.y = (-60 - GY) / z + 0; }
+    return;
+  }
+  if (it.state === 'fall') {
+    const prevBottom = it.y;
+    it.y += 195 / z * dt;
+    it.rot = Math.sin(S.t * 3) * 0.1;
+    const tol = Math.max(ITEMS[it.k].w * 0.5, c.topW * 0.5, (it.k === 'tinyfrog' ? 60 : 48) / z);
+    if (prevBottom < c.top.y && it.y >= c.top.y) {
+      const dx = it.x - c.top.x;
+      if (Math.abs(dx) <= tol) { catchIt(dx / tol); return; }
+    }
+    if (it.y >= 0) { missIt(); }
+  }
+}
+function catchIt(rel) {
+  const k = S.item.k;
+  S.stack.push({ k, ph: Math.random() * 6 });
+  S.item = null; S.nextIn = 0.9; S.stats.caught++;
+  S.om += rel * (S.stage >= 3 ? 0.4 : 0.55) + (Math.random() - 0.5) * 0.2;
+  sfx('catch'); if (Math.abs(rel) > 0.6) sfx('creak');
+  if (k === 'pigeon') toast('The pigeon has claimed the top of your hat.');
+  else if (k === 'weather') toast('Weather balloon! The tower feels floatier.');
+  else if (k === 'goose') toast('The goose is furious, but it is now part of the hat.');
+  else if (k === 'frog2') toast('The smaller frog seems happy to be here.');
+  else if (k === 'tinyfrog') reveal();
+}
+function missIt() {
+  const it = S.item; S.item = null; S.nextIn = 1.0; S.stats.missed++;
+  S.parts.push({ k: it.k, x: it.x, y: 0, vx: (Math.random() - 0.5) * 60 / S.z, vy: -200 / S.z, g: 900 / S.z, rot: 0, vr: (Math.random() - 0.5) * 6, life: 1.4 });
+  sfx('miss');
+  const msgs = { cake: 'The cake did not survive. Happy birthday to someone.', clock: 'The grandfather clock is now a grandfather puzzle.', goose: 'The goose escaped. It will remember this.',
+    tinyfrog: 'Missed! The tiny frog bounces right back up. Try again.' };
+  toast(msgs[it.k] || `Missed ${ITEMS[it.k].name}. It is on the ground now.`, 2);
+  if (it.k === 'tinyfrog') { S.listIdx = 0; S.nextIn = 1.4; }
+}
+function topple() {
+  S.phase = 'topple'; S.toppleT = 1.6; S.stats.topples++; S.item = null; S.nextIn = 1.4; S.wind = 0;
+  const c = chain(), keep = Math.max(1, Math.floor(S.stack.length / 2));
+  c.parts.slice(keep).forEach(p => S.parts.push({ k: p.k, x: p.x, y: p.y, vx: Math.sin(S.th) * (120 + Math.random() * 200) / S.z, vy: -60 / S.z, g: 900 / S.z, rot: p.a, vr: Math.sign(S.th) * (2 + Math.random() * 3), life: 1.6 }));
+  S.stack = S.stack.slice(0, keep);
+  S.landmark = 0; for (let i = 0; i < LANDMARKS.length; i++) if (totalH() >= LANDMARKS[i][0]) S.landmark = i;
+  toast('TIMBER! The top half went flying. You kept the bottom half.', 3);
+  sfx('topple');
+}
+function reveal() { S.phase = 'reveal'; S.revealT = 0; S.endStep = 0; S.th *= 0.3; S.om = 0; toast('You caught it!', 2); }
+
+/* ---------- drawing ---------- */
+let LW = 3;
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fill(c) { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = LW; ctx.strokeStyle = INK; ctx.stroke(); }
+function dot(x, y, r, c) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c || INK; ctx.fill(); }
+function sparkle(x, y, r, col) {
+  ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r * 0.6, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r * 0.6, y); ctx.quadraticCurveTo(x, y, x, y - r);
+  fill(col);
+}
+function coneShape(w, h) {
+  ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(w / 2, -h * 0.12); ctx.lineTo(-w / 2, -h * 0.12); ctx.closePath(); fill('#e85a22');
+  ctx.beginPath(); ctx.moveTo(-w * 0.36, -h * 0.12); ctx.lineTo(-w * 0.08, -h); ctx.lineTo(w * 0.08, -h); ctx.lineTo(w * 0.36, -h * 0.12); ctx.closePath();
+  ctx.save(); ctx.clip(); ctx.fillStyle = '#ee6a2c'; ctx.fillRect(-w, -h, w * 2, h); ctx.fillStyle = '#f7f2ea'; ctx.fillRect(-w, -h * 0.62, w * 2, h * 0.16); ctx.restore(); ctx.stroke();
+}
+function drawFrog(s, o) {
+  ctx.save(); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const L = LW / s, keep = LW; LW = L;
+  ctx.beginPath(); ctx.moveTo(-32, -2); ctx.bezierCurveTo(-38, -30, -32, -58, 0, -60); ctx.bezierCurveTo(32, -58, 38, -30, 32, -2);
+  ctx.quadraticCurveTo(26, 8, 18, 0); ctx.lineTo(-18, 0); ctx.quadraticCurveTo(-26, 8, -32, -2); ctx.closePath();
+  const gr = ctx.createRadialGradient(-4, -24, 4, 0, -24, 42); gr.addColorStop(0, '#ede53f'); gr.addColorStop(0.55, '#b5d63a'); gr.addColorStop(1, '#79b535'); fill(gr);
+  ctx.beginPath(); ctx.moveTo(-11, -12); ctx.lineTo(-11, 0); ctx.moveTo(11, -12); ctx.lineTo(11, 0); ctx.stroke();
+  ctx.beginPath(); if (o.worry) { ctx.moveTo(-8, -27); ctx.quadraticCurveTo(0, -32, 8, -27); } else { ctx.moveTo(-8, -29); ctx.lineTo(8, -29); } ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-24, -62); ctx.lineTo(-5, -142); ctx.quadraticCurveTo(0, -149, 5, -142); ctx.lineTo(24, -62); ctx.closePath();
+  ctx.save(); ctx.clip(); ctx.fillStyle = '#ee6a2c'; ctx.fillRect(-30, -150, 60, 90); ctx.fillStyle = '#f7f2ea'; ctx.fillRect(-30, -103, 60, 15); ctx.fillRect(-30, -130, 60, 11); ctx.restore(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-46, -34); ctx.lineTo(-34, -66); ctx.lineTo(34, -66); ctx.lineTo(46, -34); ctx.quadraticCurveTo(0, -44, -46, -34); ctx.closePath(); fill('#ef6127');
+  const lk = o.look || 0;
+  if ((S.t % 3.7) < 0.12) { ctx.beginPath(); ctx.moveTo(-32, -40); ctx.lineTo(-18, -40); ctx.moveTo(18, -40); ctx.lineTo(32, -40); ctx.stroke(); }
+  else { dot(-25, -41, 8.5); dot(25, -41, 8.5); dot(-22 + lk * 3, -44, 2.2, '#fff'); dot(28 + lk * 3, -44, 2.2, '#fff'); }
+  LW = keep; ctx.restore();
+}
+function drawItem(k, ph) {
+  const it = ITEMS[k], w = it.w, h = it.h, t = S.t + (ph || 0);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  switch (k) {
+    case 'cone': coneShape(w, h); break;
+    case 'bucket':
+      ctx.beginPath(); ctx.moveTo(-w / 2, -h); ctx.lineTo(w / 2, -h); ctx.lineTo(w * 0.38, 0); ctx.lineTo(-w * 0.38, 0); ctx.closePath(); fill('#f2c230');
+      ctx.beginPath(); ctx.arc(0, -h, w * 0.42, Math.PI, 0); ctx.lineWidth = LW; ctx.stroke(); break;
+    case 'barrel':
+      rr(-w / 2, -h, w, h, w * 0.2); fill('#ee6a2c'); ctx.fillStyle = '#f7f2ea'; ctx.fillRect(-w / 2 + LW, -h * 0.72, w - 2 * LW, h * 0.14); ctx.fillRect(-w / 2 + LW, -h * 0.38, w - 2 * LW, h * 0.14); break;
+    case 'mailbox':
+      rr(-4, -h * 0.55, 8, h * 0.55, 2); fill('#8a6a55');
+      ctx.beginPath(); ctx.moveTo(-w / 2, -h * 0.55); ctx.lineTo(w / 2, -h * 0.55); ctx.lineTo(w / 2, -h * 0.85); ctx.arc(0, -h * 0.85, w / 2, 0, Math.PI, true); ctx.closePath(); fill('#4a7fc1');
+      rr(w / 2 - 4, -h * 0.98, 4, 18, 1); fill('#e5533d'); break;
+    case 'cake':
+      rr(-w / 2, -h * 0.5, w, h * 0.5, 6); fill('#f6c2d2'); rr(-w * 0.32, -h * 0.85, w * 0.64, h * 0.35, 5); fill('#fff1f5');
+      for (let i = -1; i <= 1; i++) { rr(i * w * 0.18 - 2, -h, 4, h * 0.15, 1); fill('#7bc8c0'); dot(i * w * 0.18, -h - 4 - Math.sin(t * 9 + i) * 1.5, 3, '#ffb21f'); } break;
+    case 'flamingo':
+      ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(-4, -h * 0.4); ctx.moveTo(4, 0); ctx.lineTo(6, -h * 0.4); ctx.lineWidth = LW; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.48, w * 0.5, h * 0.12, -0.2, 0, 7); fill('#f27aa5');
+      ctx.beginPath(); ctx.moveTo(w * 0.3, -h * 0.52); ctx.quadraticCurveTo(w * 0.6, -h * 0.8, w * 0.15, -h * 0.9); ctx.lineWidth = LW * 2.2; ctx.strokeStyle = '#f27aa5'; ctx.stroke(); ctx.strokeStyle = INK;
+      ctx.beginPath(); ctx.arc(w * 0.12, -h * 0.92, 7, 0, 7); fill('#f27aa5'); dot(w * 0.14, -h * 0.94, 1.6); break;
+    case 'frog2':
+      ctx.save(); ctx.scale(0.62, 0.62); ctx.translate(0, 34); drawFrog(1, { look: Math.sin(t) }); ctx.restore(); break;
+    case 'clock':
+      rr(-w / 2, -h, w, h, 6); fill('#8a5a3a'); ctx.beginPath(); ctx.arc(0, -h * 0.8, w * 0.32, 0, 7); fill('#f7f2ea');
+      ctx.beginPath(); ctx.moveTo(0, -h * 0.8); ctx.lineTo(0, -h * 0.8 - w * 0.22); ctx.moveTo(0, -h * 0.8); ctx.lineTo(w * 0.16, -h * 0.8); ctx.stroke();
+      rr(-w * 0.25, -h * 0.55, w * 0.5, h * 0.42, 4); fill('#c79a5e');
+      ctx.beginPath(); const sw = Math.sin(t * 3) * 0.4; ctx.moveTo(0, -h * 0.55); ctx.lineTo(Math.sin(sw) * h * 0.3, -h * 0.55 + Math.cos(sw) * h * 0.3); ctx.stroke(); dot(Math.sin(sw) * h * 0.3, -h * 0.55 + Math.cos(sw) * h * 0.3, 6, '#f2c230'); break;
+    case 'tuba':
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.4, w * 0.32, h * 0.38, 0, 0, 7); fill('#f2c230');
+      ctx.beginPath(); ctx.moveTo(-w * 0.15, -h * 0.75); ctx.lineTo(-w * 0.5, -h); ctx.lineTo(w * 0.5, -h); ctx.lineTo(w * 0.15, -h * 0.75); ctx.closePath(); fill('#f7d65a');
+      ctx.beginPath(); ctx.ellipse(0, -h, w * 0.5, h * 0.06, 0, 0, 7); fill('#8a6a2a'); break;
+    case 'potty':
+      rr(-w / 2, -h, w, h, 8); fill('#3d7cc9'); rr(-w * 0.35, -h * 0.82, w * 0.7, h * 0.8, 4); fill('#5592da');
+      ctx.beginPath(); ctx.arc(0, -h * 0.7, 9, 0.7, 5.6); ctx.lineWidth = LW; ctx.stroke(); dot(w * 0.22, -h * 0.4, 4); break;
+    case 'pigeon': {
+      const px = Math.sin(t * 1.6) * (S.stack.length ? 10 : 0);
+      ctx.save(); ctx.translate(px, 0);
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.45, w * 0.5, h * 0.35, 0, 0, 7); fill('#9aa3ad');
+      ctx.beginPath(); ctx.arc(w * 0.38, -h * 0.85, 9, 0, 7); fill('#7d8892'); dot(w * 0.42, -h * 0.88, 1.8);
+      ctx.beginPath(); ctx.moveTo(w * 0.52, -h * 0.84); ctx.lineTo(w * 0.66, -h * 0.8); ctx.stroke(); ctx.restore(); break; }
+    case 'kite':
+      ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(w / 2, -h * 0.65); ctx.lineTo(0, -h * 0.2); ctx.lineTo(-w / 2, -h * 0.65); ctx.closePath(); fill('#e5533d');
+      ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(0, -h * 0.2); ctx.moveTo(-w / 2, -h * 0.65); ctx.lineTo(w / 2, -h * 0.65); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -h * 0.2); for (let i = 1; i <= 6; i++) ctx.lineTo(Math.sin(t * 4 + i) * 16, -h * 0.2 + i * h * 0.033); ctx.stroke(); break;
+    case 'goose':
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-10, -h * 0.25); ctx.moveTo(10, 0); ctx.lineTo(10, -h * 0.25); ctx.lineWidth = LW * 1.5; ctx.strokeStyle = '#f08a24'; ctx.stroke(); ctx.strokeStyle = INK;
+      ctx.beginPath(); ctx.ellipse(-w * 0.08, -h * 0.4, w * 0.42, h * 0.18, 0, 0, 7); fill('#f7f7f2');
+      ctx.beginPath(); ctx.moveTo(w * 0.22, -h * 0.45); ctx.quadraticCurveTo(w * 0.32 + Math.sin(t * 5) * 8, -h * 0.8, w * 0.2, -h * 0.9); ctx.lineWidth = LW * 5; ctx.stroke(); ctx.lineWidth = LW * 3.4; ctx.strokeStyle = '#f7f7f2'; ctx.stroke(); ctx.strokeStyle = INK;
+      ctx.beginPath(); ctx.arc(w * 0.2, -h * 0.9, 16, 0, 7); fill('#f7f7f2'); dot(w * 0.24, -h * 0.93, 3);
+      ctx.beginPath(); ctx.moveTo(w * 0.3, -h * 0.92); ctx.lineTo(w * 0.46, -h * 0.88); ctx.lineTo(w * 0.3, -h * 0.85); fill('#f08a24');
+      ctx.beginPath(); ctx.moveTo(w * 0.15, -h * 0.98); ctx.lineTo(w * 0.27, -h * 0.95); ctx.stroke(); break;
+    case 'balloon':
+      rr(-w * 0.22, -h * 0.18, w * 0.44, h * 0.18, 6); fill('#c79a5e');
+      ctx.beginPath(); ctx.moveTo(-w * 0.2, -h * 0.18); ctx.lineTo(-w * 0.3, -h * 0.42); ctx.moveTo(w * 0.2, -h * 0.18); ctx.lineTo(w * 0.3, -h * 0.42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-w * 0.3, -h * 0.42); ctx.bezierCurveTo(-w * 0.62, -h * 0.7, -w * 0.4, -h * 1.0, 0, -h); ctx.bezierCurveTo(w * 0.4, -h * 1.0, w * 0.62, -h * 0.7, w * 0.3, -h * 0.42); ctx.closePath();
+      ctx.save(); ctx.clip(); for (let i = 0; i < 7; i++) { ctx.fillStyle = ['#e5533d', '#ffd23f', '#4a90d9', '#7bc47f'][i % 4]; ctx.fillRect(-w * 0.5 + i * w / 7, -h, w / 7 + 1, h); } ctx.restore(); ctx.stroke(); break;
+    case 'weather':
+      rr(-w * 0.1, -h * 0.12, w * 0.2, h * 0.12, 4); fill('#f7f2ea');
+      ctx.beginPath(); ctx.moveTo(0, -h * 0.12); ctx.lineTo(0, -h * 0.5); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.75, w * 0.5, h * 0.25, 0, 0, 7); fill('#fbfbfb');
+      ctx.beginPath(); ctx.ellipse(-w * 0.18, -h * 0.85, w * 0.1, h * 0.05, -0.5, 0, 7); ctx.fillStyle = 'rgba(160,200,230,.6)'; ctx.fill(); break;
+    case 'blimp':
+      ctx.beginPath(); ctx.moveTo(-w * 0.42, -h * 0.55); ctx.lineTo(-w * 0.52, -h * 0.85); ctx.lineTo(-w * 0.34, -h * 0.6); ctx.moveTo(-w * 0.42, -h * 0.45); ctx.lineTo(-w * 0.52, -h * 0.2); ctx.lineTo(-w * 0.34, -h * 0.4); fill('#9aa3ad');
+      rr(-w * 0.08, -h * 0.16, w * 0.16, h * 0.16, 12); fill('#d9d2c4');
+      ctx.beginPath(); ctx.ellipse(0, -h * 0.5, w * 0.45, h * 0.34, 0, 0, 7); fill('#c4cbd2');
+      ctx.fillStyle = INK; ctx.font = `${h * 0.17}px "Luckiest Guy"`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BLIMP', 0, -h * 0.5); break;
+    case 'satellite':
+      rr(-w * 0.5, -h * 0.62, w * 0.33, h * 0.24, 4); fill('#3d5fa8'); rr(w * 0.17, -h * 0.62, w * 0.33, h * 0.24, 4); fill('#3d5fa8');
+      ctx.beginPath(); ctx.moveTo(-w * 0.33, -h * 0.62); ctx.lineTo(-w * 0.33, -h * 0.38); ctx.moveTo(w * 0.33, -h * 0.62); ctx.lineTo(w * 0.33, -h * 0.38); ctx.stroke();
+      rr(-w * 0.15, -h * 0.85, w * 0.3, h * 0.85, 10); fill('#e0c25a');
+      ctx.beginPath(); ctx.arc(0, -h * 0.88, w * 0.12, Math.PI, 0); fill('#f7f2ea'); dot(-w * 0.05, -h * 0.55, h * 0.03); dot(w * 0.05, -h * 0.55, h * 0.03); break;
+    case 'glove':
+      ctx.beginPath(); ctx.moveTo(-w * 0.3, 0); ctx.lineTo(-w * 0.34, -h * 0.5);
+      [-0.34, -0.17, 0, 0.17].forEach(f => { ctx.lineTo(w * f, -h * 0.92); ctx.quadraticCurveTo(w * (f + 0.08), -h * 1.02, w * (f + 0.16), -h * 0.92); ctx.lineTo(w * (f + 0.16), -h * 0.55); });
+      ctx.lineTo(w * 0.45, -h * 0.5); ctx.lineTo(w * 0.3, 0); ctx.closePath(); fill('#f7f7f2');
+      rr(-w * 0.34, -h * 0.12, w * 0.68, h * 0.12, 10); fill('#c4cbd2'); break;
+    case 'tinyfrog':
+      ctx.save(); ctx.scale(0.3, 0.3); drawFrog(1, {}); ctx.restore(); break;
+  }
+}
+
+function skyColors(h) {
+  const stops = [[0, '#9fd4f7', '#e9f6ff'], [2500, '#b8e2fb', '#f2fbff'], [5000, '#5d8fd6', '#b9dcf7'], [7500, '#2a3a7a', '#5d7fc6'], [9500, '#120f2e', '#2a2a5e']];
+  let a = stops[0], b = stops[stops.length - 1];
+  for (let i = 0; i < stops.length - 1; i++) if (h >= stops[i][0] && h < stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
+  if (h >= stops[stops.length - 1][0]) a = b;
+  const f = a === b ? 0 : (h - a[0]) / (b[0] - a[0]);
+  const mix = (c1, c2) => { const p = s => [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16)); const x = p(c1), y = p(c2); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(',')})`; };
+  return [mix(a[1], b[1]), mix(a[2], b[2])];
+}
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function render() {
+  const z = S.z, cx = S.camX;
+  const viewTop = (0 - GY) / z; // world y at top of screen
+  const [s0, s1] = skyColors(-viewTop * 0.8);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, s0); g.addColorStop(1, s1);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (-viewTop > 7000) for (let i = 0; i < 70; i++) { ctx.fillStyle = `rgba(255,250,220,${Math.min(1, (-viewTop - 7000) / 3000) * (0.5 + 0.4 * Math.sin(S.t * 2 + i))})`; ctx.fillRect(rnd(i) * W, rnd(i + 99) * H * 0.8, 2, 2); }
+
+  ctx.save(); ctx.translate(W / 2, GY); ctx.scale(z, z); ctx.translate(-cx, 0);
+  LW = 3 / z;
+  const left = cx - W / 2 / z - 600, right = cx + W / 2 / z + 600;
+  // clouds and planes
+  const CS = 1100;
+  if (z < 0.6 && z > 0.002) for (let k = Math.floor(left / CS); k <= right / CS; k++) {
+    const cy = -2600 - rnd(k) * 3000, cxx = k * CS + rnd(k + 5) * 500, r = 160 + rnd(k + 9) * 140;
+    ctx.beginPath(); [[0, 0, 1], [r * 0.9, 20, 0.8], [-r * 0.9, 30, 0.7], [r * 0.3, -r * 0.4, 0.75]].forEach(([dx, dy, s]) => { ctx.moveTo(cxx + dx + r * s, cy + dy); ctx.arc(cxx + dx, cy + dy, r * s, 0, 7); });
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+  }
+  if (z < 0.12 && z > 0.002) {
+    const px = cx + ((S.t * 400) % 30000) - 15000, py = -6400;
+    ctx.save(); ctx.translate(px, py);
+    rr(-300, -60, 600, 120, 60); fill('#f7f7f2'); ctx.beginPath(); ctx.moveTo(-60, 0); ctx.lineTo(60, 0); ctx.lineTo(-40, 220); ctx.closePath(); fill('#c4cbd2');
+    ctx.beginPath(); ctx.moveTo(-280, -40); ctx.lineTo(-360, -170); ctx.lineTo(-230, -50); fill('#e5533d');
+    for (let i = 0; i < 6; i++) dot(-160 + i * 60, -14, 14, '#5d8fd6');
+    ctx.restore();
+  }
+  // town
+  if (z > 0.01) {
+    const HS = 520;
+    for (let k = Math.floor(left / HS); k <= right / HS; k++) {
+      const hx = k * HS + 120, hh = 240 + rnd(k) * 120, hw = 260 + rnd(k + 3) * 60, col = ['#e8c07a', '#a9cbe0', '#e8a3a0', '#b9d99a', '#d9c2e8'][Math.floor(rnd(k + 7) * 5)];
+      if (Math.abs(hx - S.fx) < 160) continue;
+      rr(hx - hw / 2, -hh, hw, hh, 4); fill(col);
+      ctx.beginPath(); ctx.moveTo(hx - hw / 2 - 20, -hh); ctx.lineTo(hx, -hh - 120); ctx.lineTo(hx + hw / 2 + 20, -hh); ctx.closePath(); fill('#c45a3c');
+      rr(hx - 30, -100, 60, 100, 4); fill('#8a5a3a'); rr(hx - hw / 2 + 30, -hh + 40, 60, 50, 4); fill('#fff2b0'); rr(hx + hw / 2 - 90, -hh + 40, 60, 50, 4); fill('#fff2b0');
+      const lx = k * HS - 140; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, -440); ctx.lineTo(lx + 50, -440); ctx.lineWidth = LW * 1.4; ctx.stroke(); dot(lx + 50, -430, 12, '#ffe58a');
+    }
+    if (left < 1600 && right > 1600) { ctx.beginPath(); ctx.moveTo(1500, 0); ctx.lineTo(1540, -1100); ctx.moveTo(1700, 0); ctx.lineTo(1660, -1100); ctx.stroke(); ctx.beginPath(); ctx.ellipse(1600, -1260, 240, 180, 0, 0, 7); fill('#a9b8c4'); ctx.fillStyle = INK; ctx.font = '70px "Luckiest Guy"'; ctx.textAlign = 'center'; ctx.fillText('TOWN', 1600, -1240); }
+  }
+  // ground
+  ctx.fillStyle = '#d9d2c4'; ctx.fillRect(left, 0, right - left, 26); ctx.fillStyle = '#6f6a64'; ctx.fillRect(left, 26, right - left, 2000 / Math.max(z, 0.05));
+  ctx.beginPath(); ctx.moveTo(left, 0); ctx.lineTo(right, 0); ctx.stroke();
+
+  // giant frog reveal (the whole town sits on a frog)
+  if (S.phase === 'reveal' || S.phase === 'end') {
+    const a = Math.min(1, S.revealT / 3); ctx.globalAlpha = a;
+    ctx.save(); ctx.translate(cx, 0); const GS = 900; ctx.scale(GS, GS); LW = 3 / (z * GS);
+    ctx.beginPath(); ctx.ellipse(0, 70, 120, 70, 0, Math.PI, 0); ctx.closePath();
+    const gr = ctx.createRadialGradient(0, 30, 10, 0, 60, 120); gr.addColorStop(0, '#ede53f'); gr.addColorStop(0.6, '#b5d63a'); gr.addColorStop(1, '#79b535'); fill(gr);
+    dot(-70, 20, 16); dot(70, 20, 16); dot(-64, 14, 4, '#fff'); dot(76, 14, 4, '#fff');
+    ctx.beginPath(); ctx.moveTo(-16, 46); ctx.lineTo(16, 46); ctx.stroke();
+    ctx.restore(); LW = 3 / z; ctx.globalAlpha = 1;
+  }
+
+  // falling item: dotted guide + item
+  const c = chain();
+  if (S.item && (S.phase === 'play')) {
+    const it = S.item;
+    ctx.setLineDash([12 / z, 12 / z]); ctx.beginPath(); ctx.moveTo(it.x, viewTop); ctx.lineTo(it.x, 0); ctx.lineWidth = 2.5 / z; ctx.strokeStyle = it.state === 'warn' ? 'rgba(229,83,61,.9)' : 'rgba(29,26,23,.45)'; ctx.stroke(); ctx.setLineDash([]); ctx.strokeStyle = INK;
+    if (it.state === 'fall') {
+      ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot); drawItem(it.k, 0); ctx.restore();
+      if (ITEMS[it.k].h * z < 30) { ctx.beginPath(); ctx.arc(it.x, it.y - ITEMS[it.k].h / 2, 26 / z, 0, 7); ctx.lineWidth = 3 / z; ctx.strokeStyle = '#e5533d'; ctx.stroke(); ctx.strokeStyle = INK; }
+    }
+  }
+  // dropped and flying parts
+  for (const p of S.parts) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.5); ctx.translate(p.x, p.y); ctx.rotate(p.rot); drawItem(p.k, 0); ctx.restore(); }
+  ctx.globalAlpha = 1;
+  // the frog and the tower
+  ctx.save(); ctx.translate(S.fx, 0);
+  const step = Math.abs(S.vs) > 5 ? Math.sin(S.t * 14) * 2 : 0;
+  ctx.translate(0, -Math.abs(step));
+  drawFrog(1, { worry: Math.abs(S.th) > 0.5, look: Math.max(-1, Math.min(1, S.th * 2)) });
+  ctx.restore();
+  for (const p of c.parts) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); drawItem(p.k, p.it.ph); ctx.restore(); }
+  // tiny marker at top when zoomed out
+  if (z < 0.2 && S.phase === 'play') { ctx.beginPath(); ctx.arc(c.top.x, c.top.y, 8 / z, 0, 7); ctx.fillStyle = 'rgba(255,210,63,.85)'; ctx.fill(); ctx.lineWidth = 2 / z; ctx.stroke(); }
+  ctx.restore();
+
+  // screen-space overlays
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  if (S.item && S.item.state === 'warn' && S.phase === 'play') {
+    const sx = W / 2 + (S.item.x - cx) * z, cl = Math.max(30, Math.min(W - 30, sx));
+    ctx.beginPath(); ctx.moveTo(cl - 14, 14); ctx.lineTo(cl + 14, 14); ctx.lineTo(cl, 34); ctx.closePath(); LW = 3; fill(Math.floor(S.t * 6) % 2 ? '#ffd23f' : '#e5533d');
+  }
+  if (S.wind || S.gustWarn) {
+    const d = S.gustDir; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 4;
+    for (let i = 0; i < 6; i++) { const y = 80 + i * 55, x = ((S.t * 300 * d + i * 170) % (W + 200) + W + 200) % (W + 200) - 100; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 60 * d, y); ctx.lineTo(x + 48 * d, y - 8); ctx.stroke(); }
+    ctx.strokeStyle = INK;
+  }
+  LW = 3;
+  if (S.phase === 'title') {
+    ctx.font = '86px "Luckiest Guy", Impact'; ctx.lineWidth = 10; ctx.strokeStyle = '#fffdf6'; ctx.strokeText('TALL ORDER', W / 2, 130); ctx.fillStyle = '#ee6a2c'; ctx.fillText('TALL ORDER', W / 2, 130);
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    bubble('One cone is not enough. Click or press Space to begin.', W / 2, 220, W / 2, 250, 420);
+  } else if (S.phase === 'banner') {
+    const a = Math.max(0, Math.min(1, S.bannerT * 2, (3.4 - S.bannerT) * 3)); ctx.globalAlpha = a;
+    rr(140, 52, 680, 140, 18); LW = 3; fill('#fffdf6');
+    ctx.fillStyle = '#d4551d'; ctx.font = '44px "Luckiest Guy", Impact'; ctx.fillText(`Stage ${S.stage + 1}: ${STAGES[S.stage].name}`, W / 2, 106);
+    ctx.fillStyle = INK; ctx.font = '600 20px Nunito'; wrap(STAGES[S.stage].intro, 620).forEach((l, i) => ctx.fillText(l, W / 2, 140 + i * 24));
+    ctx.globalAlpha = 1;
+  } else if (S.phase === 'reveal') {
+    if (S.endStep >= 1 && S.endStep <= ENDLINES.length) bubble(ENDLINES[S.endStep - 1], W / 2, 120, W / 2, 140, 360);
+    if (S.endStep === 0 && S.revealT > 1.2) bubble('(the tiny frog at the very top clears its throat)', W / 2, 120, W / 2, 140, 380);
+    if (S.revealT > 5) { ctx.font = '40px "Luckiest Guy", Impact'; ctx.lineWidth = 8; ctx.strokeStyle = '#fffdf6'; ctx.strokeText('It is frogs all the way down.', W / 2, 500); ctx.fillStyle = '#ee6a2c'; ctx.fillText('It is frogs all the way down.', W / 2, 500); ctx.strokeStyle = INK; }
+    ctx.fillStyle = '#fffdf6'; ctx.font = '800 15px Nunito'; ctx.textAlign = 'right'; ctx.fillText('click / Space ▸', W - 14, 24); ctx.textAlign = 'center';
+  }
+}
+function wrap(text, maxW) { const ws = text.split(' '), out = []; let l = ''; for (const w of ws) { const t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > maxW && l) { out.push(l); l = w; } else l = t; } if (l) out.push(l); return out; }
+function bubble(text, x, y, tx, ty, maxW) {
+  ctx.font = '700 20px Nunito'; const lines = wrap(text, maxW), lh = 24;
+  const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 28, h = lines.length * lh + 16, bx = Math.max(8, Math.min(W - w - 8, x - w / 2)), by = y - h;
+  LW = 3; rr(bx, by, w, h, 14); fill('#fffdf6');
+  ctx.beginPath(); ctx.moveTo(tx - 9, by + h); ctx.lineTo(tx, ty); ctx.lineTo(tx + 9, by + h); fill('#fffdf6');
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, bx + 14, by + 9 + i * lh));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+}
+
+/* ---------- input ---------- */
+const KEYMAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowDown: 'brace', s: 'brace', S: 'brace', ' ': 'brace' };
+window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === 'm' || e.key === 'M') { $('mute').click(); return; }
+  if ((e.key === ' ' || e.key === 'Enter') && S.phase !== 'play') { e.preventDefault(); if (!e.repeat) advance(); return; }
+  const k = KEYMAP[e.key]; if (k) { e.preventDefault(); keys[k] = true; audio(); }
+});
+window.addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) keys[k] = false; });
+window.addEventListener('blur', () => { keys.left = keys.right = keys.brace = false; });
+cv.addEventListener('pointerdown', e => {
+  audio();
+  if (S.phase !== 'play') { advance(); return; }
+  // on the canvas itself: left third walks left, right third walks right, middle braces
+  const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width;
+  const k = fx < 0.33 ? 'left' : fx > 0.67 ? 'right' : 'brace'; keys[k] = true; cv._k = k;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+});
+const up = () => { if (cv._k) { keys[cv._k] = false; cv._k = null; } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+for (const b of document.querySelectorAll('.tb')) {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); if (S.phase !== 'play') { advance(); return; } keys[k] = true; b.classList.add('on'); });
+  const off = () => { keys[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+}
+try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('stage').classList.add('has-touch'); } catch (_) {}
+
+/* ---------- loop ---------- */
+let last = 0;
+function loop(ts) { const dt = last ? (ts - last) / 1000 : 0.016; last = ts; update(dt); render(); syncPanel(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.TO = { get state() { return S; }, keys, update, render, syncPanel, advance, start, chain, totalH, STAGES, ITEMS };
+}
+</script>
+</body>
+</html>

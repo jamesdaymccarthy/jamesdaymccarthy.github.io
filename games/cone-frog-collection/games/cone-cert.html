@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONE-CERT</title>
+<meta name="claude:search" content="A short silly rhythm game where a frog discovers its traffic-cone hat works as a megaphone and gives a concert at the pond. Notes slide along three lanes and you hit them on the beat; every hit is the frog's ribbit, so you sing the melody over a synth backing track. Four songs, a growing audience of tadpoles, ducks, moles and the Moon. Night-stage neon look with a hand-inked frog.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a tiny frog playing the biggest gig of its life, completely deadpan
+   IDEA: a gig poster and a night stage at the pond
+   PICTURE: the frog under a spotlight, cone tipped forward as a megaphone, notes sliding in
+   COLOUR and TYPE: night purple, spotlight gold, cone orange, frog lime, three neon lane colours; Bungee + Nunito
+   LAYOUT: stage left, setlist column right, stacks under 940px */
+:root{color-scheme:light dark;--bg:light-dark(#efe8f4,#15101d);--ink:light-dark(#1d1a17,#f1ecf6);--card:light-dark(#fffdf9,#221a2d);--line:light-dark(#1d1a17,#5a4d6b);--cone:#ee6a2c;--gold:#ffd23f;--frog:#8dc63f;--pink:#ff6fae;--teal:#3fd6c6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1260px;margin:0 auto;padding:clamp(10px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;width:100%;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#2a1b4a;box-shadow:0 6px 0 rgba(0,0,0,.2);user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#toast{position:absolute;left:50%;top:12px;transform:translate(-50%,-150%);background:#fffdf9;color:#1d1a17;border:2.5px solid #1d1a17;border-radius:12px;padding:6px 14px;font-size:clamp(13px,1.7vw,18px);max-width:88%;text-align:center;transition:transform .25s;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+.pads{position:absolute;right:10px;bottom:10px;display:none;flex-direction:column;gap:8px}
+.has-touch .pads{display:flex}
+.pad{width:clamp(56px,10vw,78px);height:clamp(44px,7vw,58px);border-radius:14px;border:3px solid #1d1a17;font-weight:800;color:#1d1a17;touch-action:none}
+.pad.on{filter:brightness(1.3);transform:scale(.95)}
+#endcard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,10,30,.55);padding:12px}
+#endcard[hidden]{display:none}
+.card{background:#fffdf9;color:#1d1a17;border:3px solid #1d1a17;border-radius:16px;padding:clamp(14px,3vw,26px);width:min(440px,100%);text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.card h2{font-size:clamp(22px,3.6vw,34px);color:#d4551d}
+.card .sub{margin:4px 0 12px;font-size:15px}
+.card dl{display:grid;grid-template-columns:1fr auto;gap:2px 14px;text-align:left;margin:0 auto 14px;max-width:300px}
+.card dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.btn{min-height:44px;padding:6px 18px;border:2.5px solid #1d1a17;border-radius:12px;background:var(--gold);color:#1d1a17;cursor:pointer;box-shadow:0 3px 0 #1d1a17;font-weight:800}
+.btn:focus-visible,.mute:focus-visible{outline:3px solid var(--cone);outline-offset:2px}
+</style>
+<main class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" width="960" height="540" aria-label="CONE-CERT rhythm game"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div class="pads">
+      <button class="pad" data-l="2" style="background:#ff6fae">A / J</button>
+      <button class="pad" data-l="1" style="background:#ffd23f">S / K</button>
+      <button class="pad" data-l="0" style="background:#3fd6c6">D / L</button>
+    </div>
+    <div id="endcard" hidden>
+      <div class="card">
+        <div class="sub">The reviews are in:</div>
+        <h2 id="rank">Legendary Cone-Voice</h2>
+        <div class="sub" id="rankLine"></div>
+        <dl id="stats"></dl>
+        <button class="btn" id="again">Play the whole show again</button>
+      </div>
+    </div>
+  </div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:2.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.side h1{font-size:34px;color:var(--cone)}
+.tag{margin:4px 0 0;font-size:15px;opacity:.85}
+.lbl{font-size:13px;opacity:.75;margin:0 0 4px;font-weight:800}
+.set{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.set li{display:flex;justify-content:space-between;gap:8px;padding:3px 8px;border-radius:8px}
+.set li.now{background:var(--gold);color:#1d1a17}
+.set li.done{opacity:.6}
+.set small{font-variant-numeric:tabular-nums}
+.meter{height:18px;border:2.5px solid var(--line);border-radius:9px;overflow:hidden;background:light-dark(#fff,#15101d)}
+.meter i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#ff6fae,#ffd23f,#8dc63f)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.nums b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+#hint{margin:0;font-size:16px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mute{min-height:44px;padding:4px 12px;border:2.5px solid var(--line);border-radius:12px;background:transparent;cursor:pointer}
+.keys{font-size:14px;margin:0;opacity:.85}
+kbd{font:800 12px Nunito,sans-serif;border:2px solid var(--line);border-radius:5px;padding:0 5px}
+@media(max-width:940px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side>.panel:first-child{grid-column:1/-1}}
+@media(max-width:600px){.side{grid-template-columns:minmax(0,1fr)}}
+</style>
+  <aside class="side">
+    <div class="panel">
+      <h1>CONE-CERT</h1>
+      <p class="tag">The frog found out its cone works as a megaphone. Now it has a lot to say, to the beat.</p>
+    </div>
+    <div class="panel">
+      <p class="lbl">Tonight's setlist</p>
+      <ul class="set" id="set"></ul>
+    </div>
+    <div class="panel">
+      <p class="lbl">Crowd hype</p>
+      <div class="meter"><i id="hype"></i></div>
+      <div class="nums"><div><span class="lbl">Combo</span><b id="combo">0</b></div><div><span class="lbl">Accuracy</span><b id="acc">–</b></div></div>
+      <p id="hint" style="margin-top:8px">Click the stage or press Space to start.</p>
+    </div>
+    <div class="panel row">
+      <p class="keys">Top <kbd>A</kbd>/<kbd>J</kbd> · middle <kbd>S</kbd>/<kbd>K</kbd> · bottom <kbd>D</kbd>/<kbd>L</kbd>. Or tap a lane.</p>
+      <button class="mute" id="mute" aria-pressed="false">Sound: on</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const W = 960, H = 540, INK = '#1d1a17', HITX = 270, LANEY = [382, 322, 262], LANEC = ['#3fd6c6', '#ffd23f', '#ff6fae'], SPEED = 430;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), $ = id => document.getElementById(id);
+function fit() { const d = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+fit(); window.addEventListener('resize', fit);
+
+/* ---------- songs ---------- */
+const SONGS = [
+  { name: 'Ribbit in C', bpm: 92, beats: 48, lvl: 1, key: 0, prog: [0, 4, 5, 3], seed: 11,
+    intro: 'Opening number. One ribbit per beat. Three tadpoles and a snail have shown up.', crowd: 'Tadpoles and a snail' },
+  { name: 'Lily Pad Shuffle', bpm: 108, beats: 64, lvl: 2, key: 5, prog: [0, 3, 4, 3], seed: 23,
+    intro: 'Some notes come in pairs now, twice as fast. A duck family has waddled over.', crowd: 'A duck family' },
+  { name: 'Road Work Blues', bpm: 116, beats: 64, lvl: 3, key: 7, prog: [0, 0, 3, 0, 4, 3, 0, 4], seed: 37,
+    intro: 'Chords! Two lanes at once: press both. The road crew brought a jackhammer for percussion.', crowd: 'The road crew' },
+  { name: 'Moon Ballad', bpm: 100, beats: 72, lvl: 4, key: 0, prog: [5, 3, 0, 4], seed: 51,
+    intro: 'The big closer. Off-beats and quick runs. Something is coming down from the sky to listen.', crowd: 'The Moon' }
+];
+const SCALE = [0, 2, 4, 5, 7, 9, 11];
+function chordSemis(song, beat) {
+  const d = song.prog[Math.floor(Math.max(0, beat) / 4) % song.prog.length];
+  return [0, 2, 4].map(i => SCALE[(d + i) % 7] + 12 * Math.floor((d + i) / 7) + song.key);
+}
+const hz = semi => 130.81 * Math.pow(2, semi / 12);
+function laneFreq(song, beat, lane) { const c = chordSemis(song, beat); return hz([c[0] + 12, c[1] + 12, c[2] + 12][lane]); }
+
+function makeRand(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function chart(song) {
+  const r = makeRand(song.seed), spb = 60 / song.bpm, out = [];
+  let lane = 1;
+  const walk = () => { lane = Math.max(0, Math.min(2, lane + [-1, 0, 1][Math.floor(r() * 3)])); return lane; };
+  const add = (beat, l) => out.push({ beat, t: beat * spb, lane: l, done: false, res: null });
+  for (let b = 0; b < song.beats - 1; b++) {
+    const phraseEnd = b % 8 === 7;
+    if (song.lvl === 1) { if (!phraseEnd && r() < 0.9) add(b, walk()); continue; }
+    if (phraseEnd && r() < 0.6) continue;
+    const onP = song.lvl === 4 ? 0.85 : 1;
+    if (r() < onP) {
+      const l = walk(); add(b, l);
+      if (song.lvl >= 3 && b % 2 === 0 && r() < (song.lvl === 3 ? 0.3 : 0.22)) { let l2 = (l + 1 + Math.floor(r() * 2)) % 3; add(b, l2); }
+    }
+    if (song.lvl === 4 && r() < 0.12 && !phraseEnd) { add(b + 0.5, walk()); add(b + 0.75, walk()); continue; }
+    const offP = [0, 0, 0.35, 0.4, 0.5][song.lvl];
+    if (!phraseEnd && r() < offP) add(b + 0.5, walk());
+  }
+  const fb = song.beats - 1; add(fb, 0); add(fb, 1); add(fb, 2);
+  return out.sort((a, b) => a.t - b.t || a.lane - b.lane);
+}
+
+/* ---------- state ---------- */
+let S;
+function fresh() {
+  return {
+    phase: 'title', t: 0, song: 0, notes: [], sim: 0, useAC: false, startAt: 0, nextStep: 0, hype: 60, combo: 0,
+    pops: [], waves: [], lastHit: -9, frightT: 0, endT: 0, cdUntil: 0, finStep: 0, finT: 0, shake: 0, flash: [0, 0, 0],
+    songStats: [], cur: null,
+    stats: { perfect: 0, good: 0, miss: 0, maxCombo: 0, frights: 0, score: 0 }
+  };
+}
+S = fresh();
+const SONG = () => SONGS[S.song];
+const spb = () => 60 / SONG().bpm;
+
+/* ---------- audio ---------- */
+let AC = null, master = null, noise = null, muted = false;
+function audio() {
+  if (!AC) {
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      AC = new A(); master = AC.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(AC.destination);
+      noise = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended' && AC.resume) AC.resume();
+}
+const lat = () => AC ? (AC.outputLatency || 0) + (AC.baseLatency || 0) : 0;
+function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function osc(type, f, t, dur, peak, slideTo, dest) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur); env(g, t, 0.005, peak, dur);
+  o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + 0.05);
+}
+function noiseHit(t, dur, peak, hp) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noise;
+  f.type = 'highpass'; f.frequency.value = hp; env(g, t, 0.002, peak, dur); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05);
+}
+const kick = t => osc('sine', 150, t, 0.18, 0.55, 40);
+const snare = t => { noiseHit(t, 0.14, 0.22, 1500); osc('triangle', 220, t, 0.08, 0.12, 140); };
+const hat = (t, v) => noiseHit(t, 0.03, v || 0.06, 7000);
+const bass = (t, f, d) => osc('triangle', f, t, d, 0.22);
+const click = (t, hi) => osc('sine', hi ? 1500 : 1100, t, 0.05, 0.2);
+function ribbit(t, f, big) {
+  if (!AC || muted) return;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(master);
+  osc('square', f * 1.35, t, 0.06, big ? 0.16 : 0.11, f, lp);
+  osc('square', f * 1.5, t + 0.075, 0.09, big ? 0.16 : 0.11, f * 1.02, lp);
+}
+const croak = t => { if (AC && !muted) osc('sawtooth', 120, t, 0.28, 0.09, 70); };
+function cheer(t, len) { if (!AC || muted) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.18, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + len); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + 0.1); }
+
+// schedule one eighth-note step of the backing band
+function schedStep(step) {
+  const song = SONG(), sp = spb(), beat = step / 2, at = S.startAt + beat * sp;
+  if (beat < 0) { if (step % 2 === 0) click(at, step === -8); return; }
+  if (beat >= song.beats) return;
+  const inBar = beat % 4, c = chordSemis(song, beat);
+  if (step % 2 === 0) {
+    if (inBar === 0 || inBar === 2 || (song.lvl >= 2 && inBar === 2.5)) kick(at);
+    if (inBar === 1 || inBar === 3) snare(at);
+    bass(at, hz(c[0] - 12), sp * 0.9);
+  } else if (song.lvl >= 2) bass(at, hz(c[2] - 12), sp * 0.4);
+  hat(at, step % 2 ? 0.04 : 0.07);
+  if (song.lvl === 3) { hat(at + sp / 4, 0.05); if (inBar === 3 && step % 2) noiseHit(at, 0.25, 0.08, 300); }
+  if (song.lvl === 4 && step % 4 === 0) { // soft pad
+    const g = AC.createGain(); g.connect(master);
+    c.forEach(s => osc('sine', hz(s), at, sp * 2, 0.035, 0, g));
+  }
+}
+
+/* ---------- time ---------- */
+function now() { return S.useAC && AC ? AC.currentTime - S.startAt - lat() : S.sim; }
+function beginSongAt(beat) {
+  // start the clock so that "beat" lands after a 4-beat count-in
+  const sp = spb(), lead = 0.15;
+  S.useAC = !!(AC && AC.state === 'running');
+  if (S.useAC) S.startAt = AC.currentTime + lead - (beat - 4) * sp;
+  S.sim = (beat - 4) * sp - lead;
+  S.nextStep = (beat - 4) * 2;
+  S.cdUntil = beat * sp;
+}
+
+/* ---------- toast + panel ---------- */
+let toastT = 0; const cache = {};
+function toast(m, s) { const e = $('toast'); e.textContent = m; e.classList.add('on'); toastT = s || 2.6; }
+function setText(id, v) { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } }
+function accuracy() { const st = S.stats, n = st.perfect + st.good + st.miss; return n ? Math.round((st.perfect + st.good * 0.5) / n * 100) : null; }
+function syncPanel() {
+  const key = S.song + '|' + S.phase + '|' + S.songStats.length;
+  if (cache.set !== key) {
+    cache.set = key;
+    $('set').innerHTML = SONGS.map((s, i) => {
+      const done = i < S.songStats.length, now = i === S.song && !done && S.phase !== 'title';
+      return `<li class="${now ? 'now' : done ? 'done' : ''}"><span>${i + 1}. ${s.name}</span><small>${done ? S.songStats[i] + '%' : s.bpm + ' bpm'}</small></li>`;
+    }).join('');
+  }
+  const h = Math.round(S.hype); if (cache.hype !== h) { cache.hype = h; $('hype').style.width = h + '%'; }
+  setText('combo', String(S.combo)); const a = accuracy(); setText('acc', a === null ? '–' : a + '%');
+  let hint = '';
+  if (S.phase === 'title') hint = 'Click the stage or press Space to start.';
+  else if (S.phase === 'intro') hint = 'Click or press Space when you are ready. The band counts you in.';
+  else if (S.phase === 'play') hint = now() < S.cdUntil ? 'Here it comes… hit each note as it reaches the circles.' : S.hype < 25 ? 'The crowd is losing it! Hit a few in a row.' : 'Hit notes as they reach the circles. Two notes stacked? Press both.';
+  else if (S.phase === 'fright') hint = 'Stage fright. The frog sips some water. Back to the last checkpoint.';
+  else if (S.phase === 'songEnd') hint = 'Applause!';
+  else if (S.phase === 'finale') hint = 'Click or press Space to continue.';
+  else hint = 'What a show.';
+  setText('hint', hint);
+}
+
+/* ---------- flow ---------- */
+function start() { audio(); S = fresh(); for (const k in cache) delete cache[k]; $('endcard').hidden = true; toIntro(0); }
+function toIntro(i) { S.song = i; S.phase = 'intro'; S.notes = chart(SONGS[i]); S.cur = { p: 0, g: 0, m: 0 }; }
+function startSong() { audio(); S.phase = 'play'; S.hype = Math.max(S.hype, 55); beginSongAt(0); }
+function advance() {
+  audio();
+  if (S.phase === 'title' || S.phase === 'end') start();
+  else if (S.phase === 'intro') startSong();
+  else if (S.phase === 'finale' && S.finT > 0.8) {
+    S.finStep++; S.finT = 0;
+    if (S.finStep === 2) { S.shake = 1.2; ribbit(AC ? AC.currentTime : 0, 98, true); ribbit(AC ? AC.currentTime + 0.02 : 0, 65, true); }
+    if (S.finStep >= FINALE.length) finish();
+  }
+}
+const FINALE = [['moon', 'Encore.'], ['frog', '(lowers the cone)'], ['frog', 'RIBBIT.'], ['moon', '…Okay. The cone was for everyone else\'s protection.']];
+function rankFor() {
+  const a = accuracy() || 0, f = S.stats.frights;
+  if (a >= 92 && f === 0) return ['Legendary Cone-Voice', 'The Moon has requested a signed cone.'];
+  if (a >= 78) return ['Big Pond Star', 'The ducks are starting a fan club.'];
+  if (a >= 60) return ['Open Mic Frog', 'Loud, proud, mostly on the beat.'];
+  return ['Just Very Loud', 'Rhythm is optional. Volume is not.'];
+}
+function finish() {
+  S.phase = 'end';
+  const [r, line] = rankFor(), st = S.stats;
+  $('rank').textContent = r; $('rankLine').textContent = line;
+  $('stats').innerHTML = [['Score', st.score.toLocaleString()], ['Accuracy', (accuracy() || 0) + '%'], ['Perfect', st.perfect], ['Good', st.good], ['Missed', st.miss],
+    ['Best combo', st.maxCombo], ['Stage frights', st.frights]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  $('endcard').hidden = false;
+  cheer(AC ? AC.currentTime : 0, 3);
+}
+$('again').addEventListener('click', start);
+$('mute').addEventListener('click', () => { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.9; $('mute').textContent = 'Sound: ' + (muted ? 'off' : 'on'); $('mute').setAttribute('aria-pressed', String(muted)); });
+
+/* ---------- judging ---------- */
+const PERFECT = 0.06, GOOD = 0.13, LATE = 0.15;
+function hit(lane) {
+  S.flash[lane] = 0.15;
+  if (S.phase !== 'play') return 'idle';
+  const t = now();
+  let best = null;
+  for (const n of S.notes) { if (n.done || n.lane !== lane) continue; const d = t - n.t; if (d < -GOOD) break; if (Math.abs(d) <= GOOD) { best = n; break; } }
+  if (!best) { S.hype = Math.max(0, S.hype - 1); return 'flub'; }
+  const d = Math.abs(t - best.t), perfect = d <= PERFECT;
+  best.done = true; best.res = perfect ? 'p' : 'g';
+  S.combo++; S.stats.maxCombo = Math.max(S.stats.maxCombo, S.combo);
+  if (perfect) { S.stats.perfect++; S.cur.p++; S.hype = Math.min(100, S.hype + 2.5); S.stats.score += Math.round(100 * (1 + S.combo / 50)); }
+  else { S.stats.good++; S.cur.g++; S.hype = Math.min(100, S.hype + 1.2); S.stats.score += 50; }
+  S.lastHit = S.t;
+  ribbit(AC ? AC.currentTime : 0, laneFreq(SONG(), best.beat, lane), perfect);
+  S.pops.push({ x: HITX, y: LANEY[lane] - 34, text: perfect ? 'PERFECT' : 'nice', col: perfect ? '#ffd23f' : '#ffffff', life: 0.6 });
+  S.waves.push({ life: 0.5, lane });
+  if (S.combo > 0 && S.combo % 25 === 0) toast(`${S.combo} in a row! The crowd is losing its mind.`, 1.8);
+  return perfect ? 'perfect' : 'good';
+}
+function miss(n) {
+  n.done = true; n.res = 'm'; S.stats.miss++; S.cur.m++; S.combo = 0;
+  S.hype = Math.max(0, S.hype - (SONG().lvl === 1 ? 5 : 6));
+  S.pops.push({ x: HITX, y: LANEY[n.lane] - 34, text: 'croak…', col: '#9a8fb0', life: 0.6 });
+  croak(AC ? AC.currentTime : 0);
+}
+function fright() {
+  S.phase = 'fright'; S.frightT = 2.6; S.stats.frights++; S.combo = 0;
+  toast('Stage fright! The frog takes a sip of water…', 2.4);
+}
+function rewind() {
+  // back to the start of the 16-beat section you were in
+  const firstOpen = S.notes.find(n => n.res === null || n.res === 'm');
+  let cp = 0;
+  const lastDone = [...S.notes].reverse().find(n => n.done);
+  if (lastDone) cp = Math.floor(lastDone.beat / 16) * 16;
+  for (const n of S.notes) if (n.beat >= cp) { if (n.res === 'p') { S.stats.perfect--; S.cur.p--; } if (n.res === 'g') { S.stats.good--; S.cur.g--; } if (n.res === 'm') { S.stats.miss--; S.cur.m--; } n.done = false; n.res = null; }
+  S.hype = 60; S.phase = 'play';
+  beginSongAt(cp);
+  toast(cp ? `Back to the checkpoint at beat ${cp}. You've got this.` : 'From the top! You\'ve got this.', 2.2);
+  return firstOpen;
+}
+
+/* ---------- update ---------- */
+function update(dt) {
+  dt = Math.min(dt, 0.05); S.t += dt; S.sim += dt;
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); }
+  for (const p of S.pops) { p.life -= dt; p.y -= 40 * dt; } S.pops = S.pops.filter(p => p.life > 0);
+  for (const w of S.waves) w.life -= dt; S.waves = S.waves.filter(w => w.life > 0);
+  for (let i = 0; i < 3; i++) S.flash[i] = Math.max(0, S.flash[i] - dt);
+  if (S.shake > 0) S.shake -= dt;
+  if (S.phase === 'fright') { S.frightT -= dt; if (S.frightT <= 0) rewind(); return; }
+  if (S.phase === 'songEnd') {
+    S.endT -= dt;
+    if (S.endT <= 0) { if (S.song < SONGS.length - 1) toIntro(S.song + 1); else { S.phase = 'finale'; S.finStep = 0; S.finT = 0; } }
+    return;
+  }
+  if (S.phase === 'finale') { S.finT += dt; return; }
+  if (S.phase !== 'play') return;
+  const t = now();
+  if (S.useAC && AC) { while ((S.nextStep / 2) * spb() < t + lat() + 0.25) { schedStep(S.nextStep); S.nextStep++; } }
+  for (const n of S.notes) { if (n.done) continue; if (t - n.t > LATE) miss(n); else break; }
+  if (S.hype <= 0) { fright(); return; }
+  const last = S.notes[S.notes.length - 1];
+  if (t > last.t + 0.8 && S.notes.every(n => n.done)) {
+    const c = S.cur, n = c.p + c.g + c.m, pct = n ? Math.round((c.p + c.g * 0.5) / n * 100) : 0;
+    S.songStats.push(pct); S.phase = 'songEnd'; S.endT = 3.2;
+    toast(`"${SONG().name}": ${pct}% · ${c.p} perfect, ${c.g} nice, ${c.m} croaks`, 3);
+    cheer(AC ? AC.currentTime : 0, 2.6);
+  }
+}
+
+/* ---------- drawing ---------- */
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function fill(c, lw) { ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = lw || 3; ctx.strokeStyle = INK; ctx.stroke(); }
+function dot(x, y, r, c) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c || INK; ctx.fill(); }
+function beatPhase() { if (S.phase !== 'play') return (S.t * 1.5) % 1; const b = now() / spb(); return ((b % 1) + 1) % 1; }
+function bob(off) { const p = (beatPhase() + (off || 0)) % 1; return -Math.pow(1 - p, 3) * 6; }
+
+function drawFrog(x, y, s, mega) {
+  ctx.save(); ctx.translate(x, y + bob() * 0.5); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = INK;
+  ctx.beginPath(); ctx.moveTo(-32, -2); ctx.bezierCurveTo(-38, -30, -32, -58, 0, -60); ctx.bezierCurveTo(32, -58, 38, -30, 32, -2);
+  ctx.quadraticCurveTo(26, 8, 18, 0); ctx.lineTo(-18, 0); ctx.quadraticCurveTo(-26, 8, -32, -2); ctx.closePath();
+  const gr = ctx.createRadialGradient(-4, -24, 4, 0, -24, 42); gr.addColorStop(0, '#ede53f'); gr.addColorStop(0.55, '#b5d63a'); gr.addColorStop(1, '#79b535'); fill(gr, 3.2);
+  ctx.beginPath(); ctx.moveTo(-11, -12); ctx.lineTo(-11, 0); ctx.moveTo(11, -12); ctx.lineTo(11, 0); ctx.stroke();
+  // mouth: open when singing
+  if (mega > 0.5) { ctx.beginPath(); ctx.ellipse(4, -27, 9, 5, 0, 0, 7); fill('#7a2d2d', 2.5); } else { ctx.beginPath(); ctx.moveTo(-8, -29); ctx.lineTo(8, -29); ctx.stroke(); }
+  // the cone tips forward into a megaphone
+  ctx.save(); ctx.translate(0, -58); ctx.rotate(mega * 1.35);
+  ctx.beginPath(); ctx.moveTo(-24, -4); ctx.lineTo(-5, -84); ctx.quadraticCurveTo(0, -91, 5, -84); ctx.lineTo(24, -4); ctx.closePath();
+  ctx.save(); ctx.clip(); ctx.fillStyle = '#ee6a2c'; ctx.fillRect(-30, -92, 60, 90); ctx.fillStyle = '#f7f2ea'; ctx.fillRect(-30, -45, 60, 15); ctx.fillRect(-30, -72, 60, 11); ctx.restore(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-46, 24); ctx.lineTo(-34, -8); ctx.lineTo(34, -8); ctx.lineTo(46, 24); ctx.quadraticCurveTo(0, 14, -46, 24); ctx.closePath(); fill('#ef6127', 3.2);
+  ctx.restore();
+  const blink = (S.t % 3.3) < 0.1;
+  if (blink) { ctx.beginPath(); ctx.moveTo(-32, -40); ctx.lineTo(-18, -40); ctx.moveTo(18, -40); ctx.lineTo(32, -40); ctx.lineWidth = 3.2; ctx.stroke(); }
+  else { dot(-25, -41, 8.5); dot(25, -41, 8.5); dot(-22, -44, 2.2, '#fff'); dot(28, -44, 2.2, '#fff'); }
+  ctx.restore();
+}
+function drawMoon(x, y, r, talk) {
+  ctx.save(); ctx.shadowColor = 'rgba(255,240,170,.7)'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#f6eebb'; ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  [[0.5, 0.45, 0.16], [2.4, 0.6, 0.12], [4.1, 0.5, 0.18]].forEach(([a, d, cr]) => { ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * d, y + Math.sin(a) * r * d, r * cr, 0, 7); ctx.fillStyle = 'rgba(190,175,120,.45)'; ctx.fill(); });
+  ctx.lineWidth = Math.max(2, r * 0.04);
+  ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.1, r * 0.12, 0.3, Math.PI - 0.3); ctx.moveTo(x + r * 0.42, y - r * 0.1); ctx.arc(x + r * 0.3, y - r * 0.1, r * 0.12, 0.3, Math.PI - 0.3); ctx.stroke();
+  ctx.beginPath(); if (talk) ctx.ellipse(x, y + r * 0.3, r * 0.1, r * 0.07, 0, 0, 7); else ctx.arc(x, y + r * 0.25, r * 0.12, 0.2, Math.PI - 0.2); ctx.stroke();
+}
+function drawCrowd() {
+  const s = S.phase === 'finale' || S.phase === 'end' ? 4 : S.song;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // tadpoles + snail
+  for (let i = 0; i < 3; i++) { const x = 420 + i * 46, y = 500 + bob(i * 0.1); ctx.beginPath(); ctx.ellipse(x, y, 14, 11, 0, 0, 7); fill('#3b3b48'); ctx.beginPath(); ctx.moveTo(x + 12, y); ctx.quadraticCurveTo(x + 30, y - 6 + Math.sin(S.t * 8 + i) * 6, x + 38, y + 2); ctx.lineWidth = 4; ctx.stroke(); dot(x - 5, y - 3, 2.5, '#fff'); }
+  { const x = 580, y = 512 + bob(0.3); ctx.beginPath(); ctx.moveTo(x - 30, y); ctx.lineTo(x + 26, y); ctx.lineTo(x + 30, y - 14); ctx.lineTo(x - 30, y - 8); ctx.closePath(); fill('#c9b98f'); ctx.beginPath(); ctx.arc(x - 10, y - 18, 16, 0, 7); fill('#d9894a'); ctx.beginPath(); ctx.moveTo(x + 24, y - 12); ctx.lineTo(x + 30, y - 34); ctx.stroke(); dot(x + 30, y - 36, 4); }
+  if (s >= 1) for (let i = 0; i < 4; i++) { const big = i === 0, x = 650 + i * (big ? 0 : 34) + (big ? 0 : 30), y = 508 + bob(0.2 + i * 0.05), k = big ? 1.4 : 0.85; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.beginPath(); ctx.ellipse(0, -10, 14, 10, 0, 0, 7); fill(big ? '#f3f0e6' : '#f6d743'); ctx.beginPath(); ctx.arc(10, -22, 7, 0, 7); fill(big ? '#f3f0e6' : '#f6d743'); ctx.beginPath(); ctx.moveTo(16, -23); ctx.lineTo(23, -21); ctx.lineTo(16, -19); fill('#f08a24'); dot(12, -24, 1.6); ctx.restore(); }
+  if (s >= 2) for (let i = 0; i < 3; i++) {
+    const x = 820 + i * 50, y = 520 + bob(0.4 + i * 0.1) * 1.4;
+    ctx.beginPath(); ctx.ellipse(x, y - 24, 20, 26, 0, 0, 7); fill('#8a6a55'); ctx.beginPath(); ctx.moveTo(x - 18, y - 30); ctx.lineTo(x + 18, y - 30); ctx.lineTo(x + 19, y - 8); ctx.lineTo(x - 19, y - 8); ctx.closePath(); fill('#f07a1a');
+    ctx.beginPath(); ctx.arc(x - 2, y - 46, 15, Math.PI, 0); ctx.closePath(); fill('#ffd23f'); dot(x - 8, y - 38, 2.5); dot(x + 4, y - 38, 2.5);
+    if (i === 1) { const j = S.phase === 'play' && SONG().lvl === 3 ? Math.sin(S.t * 60) * 2 : 0; rr(x + 20 + j, y - 46, 8, 40, 2); fill('#9aa3ad'); }
+  }
+}
+function drawNotes(t) {
+  // chord connectors first
+  const vis = S.notes.filter(n => !n.done && n.t - t < 1.9 && n.t - t > -0.2);
+  const byT = {}; vis.forEach(n => (byT[n.t] = byT[n.t] || []).push(n));
+  for (const k in byT) if (byT[k].length > 1) { const x = HITX + (byT[k][0].t - t) * SPEED, ys = byT[k].map(n => LANEY[n.lane]); ctx.beginPath(); ctx.moveTo(x, Math.min(...ys)); ctx.lineTo(x, Math.max(...ys)); ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.stroke(); }
+  for (const n of vis) {
+    const x = HITX + (n.t - t) * SPEED, y = LANEY[n.lane];
+    ctx.beginPath(); ctx.arc(x, y, 21, 0, 7); fill(LANEC[n.lane]);
+    ctx.fillStyle = INK; ctx.font = '800 22px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♪', x - 1, y + 1);
+  }
+}
+function render() {
+  const t = S.phase === 'play' ? now() : 0;
+  ctx.save();
+  if (S.shake > 0) ctx.translate((Math.random() - 0.5) * 20 * S.shake, (Math.random() - 0.5) * 20 * S.shake);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b1236'); g.addColorStop(0.6, '#4a2563'); g.addColorStop(1, '#6b2f63');
+  ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+  for (let i = 0; i < 50; i++) { const sx = (i * 197) % W, sy = (i * 71) % 220; ctx.fillStyle = `rgba(255,250,220,${0.35 + 0.35 * Math.sin(S.t * 2 + i)})`; ctx.fillRect(sx, sy, 2, 2); }
+  // moon: far in the sky, descends during the last song
+  let my = 70, mr = 34;
+  if (S.song === 3 && S.phase === 'play') { const p = Math.max(0, Math.min(1, t / (SONGS[3].beats * spb()))); my = 70 + p * 60; mr = 34 + p * 50; }
+  if (S.phase === 'songEnd' && S.song === 3 || S.phase === 'finale' || S.phase === 'end') { my = 140; mr = 90; }
+  drawMoon(840, my, mr, S.phase === 'finale' && FINALE[Math.min(S.finStep, FINALE.length - 1)][0] === 'moon');
+  // treeline + pond
+  ctx.fillStyle = '#1e1430'; ctx.beginPath(); ctx.moveTo(0, 230); for (let x = 0; x <= W; x += 40) ctx.lineTo(x, 214 + Math.sin(x * 0.05) * 14 + ((x / 40) % 2) * 10); ctx.lineTo(W, 460); ctx.lineTo(0, 460); ctx.fill();
+  ctx.fillStyle = '#1f4b5a'; ctx.fillRect(0, 440, W, 100); ctx.beginPath(); ctx.moveTo(0, 440); ctx.lineTo(W, 440); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  // spotlight
+  const sg = ctx.createLinearGradient(0, 0, 0, 470); sg.addColorStop(0, 'rgba(255,225,120,0)'); sg.addColorStop(1, 'rgba(255,225,120,.35)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(110, -10); ctx.lineTo(170, -10); ctx.lineTo(240, 480); ctx.lineTo(40, 480); ctx.closePath(); ctx.fill();
+  // highway
+  for (let l = 0; l < 3; l++) {
+    const y = LANEY[l]; ctx.fillStyle = 'rgba(20,10,35,.55)'; ctx.fillRect(HITX - 30, y - 26, W - HITX + 40, 52);
+    ctx.strokeStyle = LANEC[l]; ctx.globalAlpha = 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(HITX, y); ctx.lineTo(W, y); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // beat lines
+  if (S.phase === 'play') { const sp = spb(); for (let b = Math.ceil(t / sp); b * sp < t + 1.9; b++) { const x = HITX + (b * sp - t) * SPEED; ctx.strokeStyle = b % 4 === 0 ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, LANEY[2] - 26); ctx.lineTo(x, LANEY[0] + 26); ctx.stroke(); } }
+  // hit circles
+  const keysL = ['D·L', 'S·K', 'A·J'];
+  for (let l = 0; l < 3; l++) {
+    const y = LANEY[l], f = S.flash[l] / 0.15;
+    ctx.beginPath(); ctx.arc(HITX, y, 25 + f * 4, 0, 7); ctx.fillStyle = f > 0 ? LANEC[l] : 'rgba(255,255,255,.12)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = LANEC[l]; ctx.stroke();
+    ctx.fillStyle = f > 0 ? INK : '#fff'; ctx.font = '800 12px Nunito'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(keysL[l], HITX, y);
+  }
+  if (S.phase === 'play') drawNotes(t);
+  // sound waves out of the megaphone
+  for (const w of S.waves) { const a = w.life / 0.5, rad = 30 + (1 - a) * 60; ctx.globalAlpha = a; ctx.strokeStyle = LANEC[w.lane]; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(222, 372, rad, -0.7, 0.5); ctx.stroke(); ctx.globalAlpha = 1; }
+  // lily pad stage + frog
+  ctx.beginPath(); ctx.ellipse(120, 470, 86, 20, 0, 0.25, Math.PI * 2 - 0.1); ctx.lineTo(120, 470); ctx.closePath(); fill('#4f9a4a');
+  const singing = S.phase === 'play' && S.t - S.lastHit < 0.18;
+  const lowered = S.phase === 'finale' && S.finStep >= 1 || S.phase === 'end';
+  drawFrog(120, 468, 1.25, lowered ? 0 : singing ? 1 : (S.phase === 'play' ? 0.55 : 0));
+  if (lowered) { ctx.save(); ctx.translate(205, 468); ctx.rotate(1.4); ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(-4, -70); ctx.lineTo(4, -70); ctx.lineTo(20, 0); ctx.closePath(); fill('#ee6a2c'); ctx.restore(); }
+  drawCrowd();
+  // judgement pops
+  for (const p of S.pops) { ctx.globalAlpha = Math.min(1, p.life * 3); ctx.font = '18px Bungee, Impact'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeText(p.text, p.x, p.y); ctx.fillStyle = p.col; ctx.fillText(p.text, p.x, p.y); ctx.globalAlpha = 1; }
+  // HUD
+  ctx.textBaseline = 'alphabetic';
+  if (S.phase === 'play' && S.combo >= 5) { ctx.font = '30px Bungee, Impact'; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.strokeText(S.combo + ' COMBO', 600, 220); ctx.fillStyle = '#ffd23f'; ctx.fillText(S.combo + ' COMBO', 600, 220); }
+  if (S.phase === 'play') { rr(16, 16, 200, 18, 9); fill('rgba(0,0,0,.3)', 2.5); ctx.fillStyle = S.hype < 25 ? '#ff6f6f' : '#8dc63f'; rr(18, 18, 196 * S.hype / 100, 14, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '800 13px Nunito'; ctx.textAlign = 'left'; ctx.fillText('HYPE', 224, 30); }
+  if (S.phase === 'play' && t < S.cdUntil) { const n = Math.ceil((S.cdUntil - t) / spb()); if (n >= 1 && n <= 4) { ctx.font = '80px Bungee, Impact'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText(String(n), 600, 200); ctx.fillStyle = '#fff'; ctx.fillText(String(n), 600, 200); } }
+  ctx.textAlign = 'center';
+  if (S.phase === 'title') {
+    ctx.font = '82px Bungee, Impact'; ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.strokeText('CONE-CERT', 600, 150); ctx.fillStyle = '#ee6a2c'; ctx.fillText('CONE-CERT', 600, 150);
+    ctx.font = '800 22px Nunito'; ctx.fillStyle = '#fff'; ctx.fillText('One frog. One cone. One night only.', 600, 190);
+    bubble('Click or press Space to take the stage.', 600, 250, 600, 260, 400);
+  } else if (S.phase === 'intro') {
+    rr(300, 40, 620, 170, 18); fill('#fffdf9');
+    ctx.fillStyle = '#d4551d'; ctx.font = '30px Bungee, Impact'; ctx.fillText(`Song ${S.song + 1}: ${SONG().name}`, 610, 88);
+    ctx.fillStyle = INK; ctx.font = '700 18px Nunito'; wrap(SONG().intro, 560).forEach((l, i) => ctx.fillText(l, 610, 120 + i * 23));
+    ctx.font = '800 16px Nunito'; ctx.fillStyle = '#7a4fb0'; ctx.fillText(`${SONG().bpm} bpm · click or press Space to start`, 610, 192);
+  } else if (S.phase === 'fright') {
+    ctx.font = '44px Bungee, Impact'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText('STAGE FRIGHT', 600, 170); ctx.fillStyle = '#ff6fae'; ctx.fillText('STAGE FRIGHT', 600, 170);
+    bubble('*sips water* …okay. Okay. From the checkpoint.', 300, 200, 190, 300, 320);
+  } else if (S.phase === 'songEnd') {
+    ctx.font = '40px Bungee, Impact'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.strokeText('APPLAUSE!', 600, 180); ctx.fillStyle = '#ffd23f'; ctx.fillText('APPLAUSE!', 600, 180);
+  } else if (S.phase === 'finale') {
+    const [who, line] = FINALE[Math.min(S.finStep, FINALE.length - 1)];
+    if (who === 'moon') bubble(line, 640, 300, 780, 210, 300); else bubble(line, 260, 200, 170, 260, 260);
+    ctx.font = '800 15px Nunito'; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText('click / Space ▸', W - 14, 24); ctx.textAlign = 'center';
+  }
+  ctx.restore();
+}
+function wrap(text, maxW) { const ws = text.split(' '), out = []; let l = ''; for (const w of ws) { const tt = l ? l + ' ' + w : w; if (ctx.measureText(tt).width > maxW && l) { out.push(l); l = w; } else l = tt; } if (l) out.push(l); return out; }
+function bubble(text, x, y, tx, ty, maxW) {
+  ctx.font = '700 20px Nunito'; const lines = wrap(text, maxW), lh = 24;
+  const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 28, h = lines.length * lh + 16, bx = Math.max(8, Math.min(W - w - 8, x - w / 2)), by = y - h;
+  rr(bx, by, w, h, 14); fill('#fffdf9');
+  const ax = Math.max(bx + 16, Math.min(bx + w - 16, tx)), below = ty > by + h;
+  ctx.beginPath(); if (below) { ctx.moveTo(ax - 9, by + h); ctx.lineTo(tx, ty); ctx.lineTo(ax + 9, by + h); } else { ctx.moveTo(ax - 9, by); ctx.lineTo(tx, ty); ctx.lineTo(ax + 9, by); } fill('#fffdf9');
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; lines.forEach((l, i) => ctx.fillText(l, bx + 14, by + 9 + i * lh)); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+}
+
+/* ---------- input ---------- */
+const KEYS = { a: 2, j: 2, s: 1, k: 1, d: 0, l: 0, ArrowUp: 2, ArrowRight: 1, ArrowDown: 0 };
+window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === 'm' || e.key === 'M') { $('mute').click(); return; }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat && S.phase !== 'play') advance(); return; }
+  const l = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (l !== undefined && !e.repeat) { e.preventDefault(); hit(l); }
+});
+cv.addEventListener('pointerdown', e => {
+  audio();
+  if (S.phase !== 'play') { advance(); return; }
+  const r = cv.getBoundingClientRect(), y = (e.clientY - r.top) * H / r.height;
+  let best = 0, bd = 1e9; LANEY.forEach((ly, i) => { const d = Math.abs(y - ly); if (d < bd) { bd = d; best = i; } });
+  hit(best);
+});
+for (const b of document.querySelectorAll('.pad')) {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); audio(); b.classList.add('on'); if (S.phase !== 'play') advance(); else hit(+b.dataset.l); });
+  const off = () => b.classList.remove('on'); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off);
+}
+try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) $('stage').classList.add('has-touch'); } catch (_) {}
+
+/* ---------- loop ---------- */
+let last = 0;
+function loop(ts) { const dt = last ? (ts - last) / 1000 : 0.016; last = ts; update(dt); render(); syncPanel(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.CC = { get state() { return S; }, update, render, syncPanel, advance, hit, now, chart, SONGS };
+}
+</script>
+</body>
+</html>
