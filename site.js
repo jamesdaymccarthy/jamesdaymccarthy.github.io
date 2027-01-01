@@ -31,9 +31,13 @@ let hearts = loadList("hearts");  // folders of games this visitor ❤️'d
 // "2026-10-05" -> "October 5, 2026"
 // We say timeZone "UTC" because JavaScript reads "2026-10-05" as midnight in
 // London. Without it, in America it would show up as October 4!
+// If the game is from THIS year, we leave the year off: "October 5".
 function prettyDate(isoDate) {
+  const thisYear = new Date().getFullYear();
+  const gameYear = Number(isoDate.slice(0, 4));
   return new Date(isoDate).toLocaleDateString("en-US", {
-    year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+    year: gameYear === thisYear ? undefined : "numeric",
+    month: "long", day: "numeric", timeZone: "UTC",
   });
 }
 
