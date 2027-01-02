@@ -1254,7 +1254,7 @@ class EarStage extends Stage{
     this.vib=0;this.vibS=0;this.vibK=1;this.vibAxis=new V3(1,0,0);this.events=[];this.nextEvent=14;this.vibHist=new Float32Array(120);
     this.blobs=[];this.items=[];this.deposits=[];this.colonies=[];this.mites=[];this.loc=this.canal.newLoc();this.spawnS=ctx.fromWhite?4:11;
     this.goalR=1.0;this.barrier=1;
-    this.buildCanal();this.buildEardrum();this.buildBoundary();this.buildEntrance();this.buildHairs();this.buildItems();this.buildDeposits();this.buildMicrobes();this.buildMites();this.buildMotes();this.buildDrops();this.buildRings();this.buildLights();
+    this.buildCanal();this.buildEardrum();this.buildBoundary();this.buildEntrance();this.buildHairs();this.buildRoots();this.buildItems();this.buildDeposits();this.buildMicrobes();this.buildMites();this.buildMotes();this.buildDrops();this.buildRings();this.buildLights();
   }
   startPos(R){const C=this.canal;return C.wallPoint(this.spawnS,C.floorTheta(this.spawnS),R*1.02,new V3());}
   startYaw(){const f=this.canal.frameAt(this.spawnS,newFrame());return Math.atan2(f.T.x,f.T.z);}
@@ -1338,6 +1338,38 @@ class EarStage extends Stage{
       fragmentShader:GLSL_NOISE+'uniform float uTime; uniform float uB; varying vec2 vUv; void main(){ vec2 p=vUv-0.5; float r=length(p)*2.0; float n=kFbm(vec3(p*6.0,uTime*0.15)); float keep=smoothstep(1.0-uB-0.05,1.0-uB+0.05,n*1.05); float a=keep*smoothstep(1.0,0.97,r); vec3 c=mix(vec3(1.0,0.97,0.93),vec3(1.0,0.9,0.75),n); gl_FragColor=vec4(c*1.4,a); }'});
     const m=new THREE.Mesh(new THREE.CircleGeometry(17,64),mat);m.position.copy(f.P);m.quaternion.setFromUnitVectors(new V3(0,0,1),f.T);m.renderOrder=6;this.root.add(m);this.barrierMesh=m;
     const sky=new THREE.Mesh(new THREE.CircleGeometry(19,48),new THREE.MeshBasicMaterial({color:0xfff6ee,fog:false}));const f2=C.frameAt(-3,newFrame());sky.position.copy(f2.P);sky.quaternion.setFromUnitVectors(new V3(0,0,1),f2.T);this.root.add(sky);
+  }
+  buildRoots(){
+    // little plant roots poking down through the ceiling of the canal
+    const C=this.canal,r=mulberry32(this.seed+77),f=newFrame(),limit=C.L*.6,grp=new THREE.Group();
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0});
+    const spawnP=C.wallPoint(this.spawnS,C.floorTheta(this.spawnS),0,new V3());
+    const makeRoot=(start,dir,side,len,rad,depth)=>{
+      const pts=[start.clone()],p=start.clone(),d=dir.clone(),n=7;
+      for(let i=1;i<=n;i++){d.addScaledVector(side,(r()-.5)*.7).addScaledVector(dir,.25).normalize();p.addScaledVector(d,len/n);pts.push(p.clone());}
+      const curve=new THREE.CatmullRomCurve3(pts),seg=20,rs=7;
+      const geo=new THREE.TubeGeometry(curve,seg,rad,rs,false);
+      const pos=geo.attributes.position,col=new Float32Array(pos.count*3),c=new V3();
+      for(let i=0;i<=seg;i++){const t=i/seg,cp=curve.getPointAt(t),tap=(Math.pow(1-t,.8)*.92+.08)*(1+.9*Math.exp(-t*14));
+        for(let j=0;j<=rs;j++){const k=i*(rs+1)+j;c.fromBufferAttribute(pos,k).sub(cp).multiplyScalar(tap).add(cp);pos.setXYZ(k,c.x,c.y,c.z);
+          const knob=.9+.2*Math.sin(t*23+j);col[k*3]=lin(lerp(.36,.78,t)*knob);col[k*3+1]=lin(lerp(.24,.62,t)*knob);col[k*3+2]=lin(lerp(.13,.42,t)*knob);}}
+      geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
+      const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;grp.add(m);
+      if(depth<2){const kids=depth?2:3+Math.floor(r()*3);for(let q=0;q<kids;q++){const t=.25+r()*.55,bp=curve.getPointAt(t),bd=curve.getTangentAt(t).addScaledVector(side,(r()<.5?-1:1)*(.8+r()*.6)).normalize();
+        makeRoot(bp,bd,new V3().crossVectors(bd,side).normalize(),len*(.35+r()*.3),rad*(1-t)*.65,depth+1);}}
+    };
+    const count=14+Math.floor(r()*5);
+    for(let k=0;k<count;k++){
+      const s=2.5+(k+r()*.8)/count*(limit-2.5);C.frameAt(s,f);
+      const th=C.floorTheta(s)+Math.PI+(r()-.5)*1.1,R=C.R(s,th),c=Math.cos(th),sn=Math.sin(th);
+      const er=new V3().copy(f.N).multiplyScalar(c).addScaledVector(f.B,sn),eth=new V3().copy(f.N).multiplyScalar(-sn).addScaledVector(f.B,c);
+      const base=f.P.clone().addScaledVector(er,R+.15);if(base.distanceTo(spawnP)<2)continue;
+      const dir=er.clone().negate().addScaledVector(f.T,(r()-.5)*.5).normalize();
+      makeRoot(base,dir,eth,R*(.5+r()*.25),.32+r()*.14,0);
+      // a second, thinner root from the same spot sometimes
+      if(r()<.5)makeRoot(base.clone().addScaledVector(eth,.3),dir.clone().addScaledVector(eth,.4).normalize(),eth,R*(.3+r()*.2),.2,1);
+    }
+    this.root.add(grp);this.rootsGrp=grp;
   }
   buildHairs(){
     const C=this.canal,r=mulberry32(this.seed+11),limit=C.L*.43,count=this.q.hairs,hairs=[];
@@ -1715,6 +1747,12 @@ function buildBoy(){
   for(const x of[-9.6,9.6])h.add(PR.sph,skin,SURF.skin,[x,0,1],[0,0,0],[1.6,3,2.2]);
   for(const x of[-3.4,3.4]){h.add(PR.sph,0xffffff,SURF.glossy,[x,1.5,-8.6],[0,0,0],[2,1.4,1]);h.add(PR.sph,0x3a2416,SURF.glossy,[x,1.5,-9.4],[0,0,0],[1,1,.6]);h.add(primBox(3.6,.7,.8,.3),hair,SURF.matte,[x,4.4,-9],[0,0,x>0?-.1:.1]);}
   h.add(PR.sph,skin,SURF.skin,[0,-1,-10],[0,0,0],[1.4,2,1.6]);
+  // a little flower bud growing out of the top of his head
+  h.limb([0,11.6,1],[.6,15.2,1.6],.32,0x4f8a34,SURF.matte);
+  h.add(PR.sph,0x5a9a3a,SURF.matte,[-.6,13.6,1.2],[0,0,.9],[.9,.3,.5]);
+  h.add(PR.sph,0xe67aa8,SURF.glossy,[.7,16.6,1.7],[0,0,-.12],[1.05,1.7,1.05]);
+  for(let i=0;i<4;i++){const a=i/4*TAU+.4;h.add(PR.sph,0x5f9e3c,SURF.matte,[.62+Math.cos(a)*.55,15.7,1.7+Math.sin(a)*.55],[Math.sin(a)*.5,0,-Math.cos(a)*.5],[.42,1.05,.42]);}
+
   h.add(primBox(4.6,.6,.8,.3),0xa8574f,SURF.skin,[0,-5,-9.2]);
   const head=new THREE.Mesh(h.geometry(),KIT_MAT);head.castShadow=true;head.position.set(0,64,0);g.add(head);
   g.userData.head=head;g.userData.body=body;
