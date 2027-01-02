@@ -8642,6 +8642,38 @@ try {
   };
 } catch (e) { console.warn('mr loam', e); }
 
+/* ---------- a tiny, faint Flippo in the Watcher's pupil (he looks through the Watcher) ---------- */
+try {
+  let flippoTex = null;
+  const flippoTexture = () => flippoTex || (flippoTex = canvasTex('flippo_in_pupil', 128, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = '#3aa040'; g.lineWidth = 7; g.beginPath(); g.moveTo(64, 70); g.quadraticCurveTo(58, 100, 64, 124); g.stroke();
+    g.fillStyle = '#3aa040'; g.beginPath(); g.ellipse(50, 104, 12, 5, -0.5, 0, 7); g.fill();
+    g.fillStyle = '#ff7ab8'; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.beginPath(); g.ellipse(64 + Math.cos(a) * 26, 52 + Math.sin(a) * 26, 14, 9, a, 0, 7); g.fill(); }
+    g.fillStyle = '#ffd34a'; g.beginPath(); g.arc(64, 52, 20, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(64, 52, 13, 11, 0, 0, 7); g.fill();
+    g.fillStyle = '#2a7ae8'; g.beginPath(); g.arc(64, 52, 7.5, 0, 7); g.fill();
+    g.fillStyle = '#000000'; g.beginPath(); g.arc(64, 52, 3.5, 0, 7); g.fill();
+  }));
+  const addFlippo = (eye) => {
+    if (!eye || !eye.face || !eye.iris || eye.face.userData.flippo) return;
+    const R = eye.R || 0.5, ir = eye.iris.geometry.parameters ? eye.iris.geometry.parameters.radius : R * 0.5;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: flippoTexture(), transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false }));
+    m.position.z = eye.iris.position.z - 0.07 * R + 0.006 * R; m.renderOrder = 1; eye.face.add(m);
+    eye.face.userData.flippo = { m, ir };
+  };
+  const isWatcher = n => { const id = String(n.id || ''), d = n.def || {}; return id.includes('watcher') || d.behave === 'watcher' || d.name === '???' || /watcher/i.test(d.name || ''); };
+  const _flipMU = G.modeUpdate;
+  G.modeUpdate = function (dt) {
+    _flipMU.call(this, dt);
+    try {
+      const S = this.stage; if (!S || !S.npcs) return;
+      for (const n of S.npcs) { if (!n.eye || !isWatcher(n)) continue; addFlippo(n.eye); const f = n.eye.face.userData.flippo; if (!f) continue;
+        const s = f.ir * (n.eye.pupil || 0.4) * 1.5; f.m.scale.set(s, s, 1); f.m.material.opacity = 0.16 + Math.sin(this.t * 0.7) * 0.05; }
+    } catch (e) { }
+  };
+} catch (e) { console.warn('flippo pupil', e); }
+
 
 boot();
 </script>
